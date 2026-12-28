@@ -65,3 +65,13 @@ test('possessives are independent audit entries with straight and curly apostrop
  assert.equal(list.find(w=>w.word==='christ').count,1);
  assert.equal(list.find(w=>w.word==="christ's").count,2);
 });
+
+test('temporary review candidates include all other printed occurrences without search filtering',async()=>{
+ const {unitReviewCandidates,buildWordList}=await import('./wordAudit.js');
+ const books=[{abbr:'PHM',apiName:'Philemon',shortName:'Philemon'}];
+ const rows=buildWordList(books,{Philemon:{1:[{verse:1,text:'Paul and Timothy, Paul'},{verse:2,text:'Timothy'}]}});
+ const verse=rows.find(r=>r.word==='paul').refs[0];
+ const candidates=unitReviewCandidates(rows,verse);
+ assert.deepEqual(candidates.map(c=>[c.row.word,c.row.refs[c.index].occurrence]),[['paul',1],['and',1],['timothy',1],['paul',2]]);
+ assert.ok(candidates.every(c=>c.row.refs[c.index].ref==='PHM:1:1'));
+});

@@ -138,3 +138,20 @@ export function planUnitApproval(words,unit,marks={}){
   }
   return {total,remaining,events};
 }
+
+// Temporary review cards resolve from the full canonical inventory rather
+// than search/category filters. The key contains the exact printed occurrence.
+export function unitReviewCandidates(words,unit){
+  if(!unit)return [];
+  const byWord=new Map(words.map(row=>[row.word,row]));
+  const plain=printedText(unit.text), seen=new Map(), result=[];
+  for(const token of wordTokens(unit.text)){
+    const occurrence=(seen.get(token.word)||0)+1;seen.set(token.word,occurrence);
+    const row=byWord.get(token.word);
+    const index=row?.refs.findIndex(v=>v.ref===unit.ref&&v.occurrence===occurrence&&v.start===token.start)??-1;
+    if(index<0)continue;
+    const verse=row.refs[index];
+    result.push({row,index,key:row.word+'|'+occurrenceKey(verse),label:plain.slice(token.start,token.end)+(verse.occurrenceCount>1?' ('+occurrence+'/'+verse.occurrenceCount+')':'')});
+  }
+  return result;
+}
