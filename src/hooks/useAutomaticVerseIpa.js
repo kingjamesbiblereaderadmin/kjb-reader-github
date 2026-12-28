@@ -6,7 +6,7 @@ import {auditIpaQueueCounts,nextAuditIpaJob,rememberAuditIpaResult} from '@/lib/
 // A single queue per audit page. Finish the one active recording before
 // starting another, and prioritise the currently focused/playing verse next.
 // Navigation does not terminate the worker or discard the warm model.
-export default function useAutomaticVerseIpa({jobs,enabled,busy,setBusy}){
+export default function useAutomaticVerseIpa({jobs=[],enabled,busy,setBusy}){
   const queueKey='auto-ipa-queue';
   const [completed,setCompleted]=useState(()=>new Map());
   const [active,setActive]=useState(null);

@@ -6,7 +6,7 @@ import {cancelPhonemeDetection,loadStoredIpaEvidence,recognizeStoredIpa} from '@
 const button='rounded-lg border border-border px-3 py-2 text-xs disabled:opacity-40';
 const reading=value=>!value?'—':value==='original:'?'Original spelling':value.startsWith('direct:')?'Respell: '+value.slice(7):'/'+value+'/';
 
-export default function VerseIpaPanel({unit: selected,busy,setBusy,onReviewWord,reviewState,revision,scope}){
+export default function VerseIpaPanel({unit: selected,busy,setBusy,onReviewWord,reviewState,revision,scope,autoInspect=false}){
   const selectedRef=selected?.ref;
   const [status,setStatus]=useState('');
   const [error,setError]=useState('');
@@ -27,10 +27,10 @@ export default function VerseIpaPanel({unit: selected,busy,setBusy,onReviewWord,
     return cancel;
   },[selectedRef,revision]);
   const inspect=async(withAcoustic)=>{
-    if(!selected||busy)return;
+    if(!selected||pending.current||(withAcoustic&&busy))return;
     const controller=new AbortController();
     const task={controller,key,acoustic:withAcoustic};pending.current=task;
-    setBusy(key);setStatus('Finding saved recording…');setError('');
+    if(withAcoustic)setBusy(key);setStatus('Finding saved recording…');setError('');
     const notify=value=>{if(!controller.signal.aborted)setStatus(value);};
     try{
       const evidence=await loadStoredIpaEvidence(selected,null,notify,controller.signal);
@@ -58,9 +58,9 @@ export default function VerseIpaPanel({unit: selected,busy,setBusy,onReviewWord,
   return <section className="rounded-lg border border-border p-3 space-y-2" aria-label="Verse IPA">
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="font-medium text-sm mr-1">{selected.verse>0?'Verse IPA':'Section IPA'}</h3>
-        <button className={button} disabled={!!busy} onClick={()=>inspect(false)}>{loaded?'Refresh IPA instructions':'Show IPA instructions'}</button>
-        <button className={button} disabled={!!busy} onClick={()=>inspect(true)}>Detect recorded IPA by word</button>
-        {busy===key&&<button className={button} onClick={()=>{cancel();setStatus('Inspection cancelled.');}}>Cancel</button>}
+        <button className={button} disabled={!!status} onClick={()=>inspect(false)}>{loaded?'Refresh IPA instructions':'Show IPA instructions'}</button>
+        {!autoInspect&&<button className={button} disabled={!!busy||!!status} onClick={()=>inspect(true)}>Detect recorded IPA by word</button>}
+        {!!status&&pending.current&&<button className={button} onClick={()=>{cancel();setStatus('Inspection cancelled.');}}>Cancel</button>}
       </div>
       {!loaded&&<p className="text-xs text-muted-foreground">Instructions and dictionary references are read-only. Acoustic detection runs locally and is approximate; the first use downloads about 355 MB. No Azure synthesis.</p>}
       {status&&<p className="text-xs text-muted-foreground" role="status">{status}</p>}

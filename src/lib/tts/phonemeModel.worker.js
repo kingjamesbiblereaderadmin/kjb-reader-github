@@ -59,7 +59,7 @@ self.onmessage=async({data})=>{
       const from=Math.max(0,at-overlap),to=Math.min(total,at+step+overlap);
       const chunk=samples.slice(Math.round(from*rate),Math.round(to*rate));
       if(chunk.length<400)continue;
-      progress('Analysing recording… '+Math.min(Math.ceil(total),Math.ceil(at+step))+' of '+Math.ceil(total)+' seconds of audio');
+      progress('Analysing recording… part '+(Math.floor(at/step)+1)+'/'+Math.ceil(total/step));
       const result=await session.run({audio:new ort.Tensor('float32',normalizePhonemeAudio(chunk),[1,chunk.length])});
       const tensor=result.logits;
       if(!tensor||tensor.dims.length!==3)throw new Error('Unexpected phoneme model output.');
