@@ -551,7 +551,7 @@ export default function BibleNamePronunciationTester() {
     const ipaJob=ipaJobsByGroup.get(key);
     const queueUnits=anchor&&!anchor.extra&&!selectedUnit?matchingVerses(anchor.row):[];
     const matchIndex=selectedUnit?selectedUnitIndex:matchedUnits.findIndex(v=>v.ref===unit.ref);
-    const unitNavigation=sharedRefs&&!singleWordBrowse&&matchIndex>=0&&matchedUnits.length>1;
+    const unitNavigation=!wordByWord&&sharedRefs&&!singleWordBrowse&&matchIndex>=0&&matchedUnits.length>1;
     const navigation=unitNavigation?<div className="audit-player-nav-row">
       <button type="button" className={button+' audit-action-nav'} disabled={matchIndex===0} onClick={()=>moveSharedUnit(matchIndex-1)} title="Previous matching verse or section"><ChevronLeft className="h-4 w-4"/>Previous</button>
       <span className="audit-nav-count">Unit {matchIndex+1} / {matchedUnits.length}</span>
