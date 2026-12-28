@@ -8,7 +8,7 @@ categories=json.loads(categories_file.read_text())
 source=(root/'base44/shared/verbEndings.ts').read_text()
 dictionary=(root/'base44/shared/wiktionaryArchaic.ts').read_text()
 pins=(root/'base44/shared/pinTargets.ts').read_text()
-pce=(root/'public/pce-bible.txt').read_text()
+pce=(root/'public/pce-bible.txt').read_text(encoding='latin-1')
 def key(w):
     return w.lower().replace('æ','ae').replace('-','')
 words={key(w) for w in re.findall(r"[A-Za-zÆæ]+(?:[-'][A-Za-zÆæ]+)*",pce)}
