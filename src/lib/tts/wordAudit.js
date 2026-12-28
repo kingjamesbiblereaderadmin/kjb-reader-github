@@ -51,6 +51,15 @@ export function migrateMarks(marks,words){
 export function verseMark(mark,ref,occurrence=1){
   return mark?.occurrences?.[ref+'#'+occurrence]??mark?.verses?.[ref]??(mark?.allPassed?{result:'pass'}:undefined);
 }
+// A verse is Passed only once every occurrence of the word in it has passed.
+export function verseStatus(row,mark,ref){
+  const results=row.refs.filter(v=>v.ref===ref).map(v=>verseMark(mark,ref,v.occurrence)?.result);
+  const total=results.length, fixes=results.filter(r=>r==='fix').length;
+  const done=fixes+results.filter(r=>r==='pass').length;
+  if(!done)return '';
+  if(done<total)return done+'/'+total+' done';
+  return fixes?'Fix':'Passed';
+}
 export function markVerse(mark,verse,result,ipa=''){
   const next={...mark,allPassed:!!mark?.allPassed,verses:{...mark?.verses}};
   next.verses[verse.ref]={result,ipa,label:displayRef(verse)};
