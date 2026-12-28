@@ -39,7 +39,7 @@ export default function VerseIpaPanel({unit: selected,busy,setBusy,onReviewWord,
       setLoaded(evidence);setAcoustic(null);
       if(withAcoustic){
         if(!evidence.evidence.timing){setStatus('No measured word timestamps for this recording. Listen or inspect the saved instructions.');return;}
-        const result=await recognizeStoredIpa(evidence.recording,notify,controller.signal);
+        const result=await recognizeStoredIpa(evidence.recording,notify,controller.signal,selected);
         if(controller.signal.aborted)return;
         setAcoustic(result);
       }

@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.63';
+import {readAuditMp3} from '../../shared/auditRecordingDownload.ts';
 import { buildSsml } from '../../shared/speechSsml.ts';
 import { speechText, IPA_NAMES } from '../../shared/speechText.ts';
 import { WIKTIONARY_IPA } from '../../shared/wiktionaryIpa.ts';
@@ -22,8 +23,8 @@ export default async function(req) {
     if(user?.role!=='admin') return Response.json({error:'Forbidden'},{status:403});
     const {ref,word,text,recordingRef,url,mode='word',occurrence:requestedOccurrence=1}=await req.json().catch(()=>({}));
     if(typeof ref!=='string'|| !/^[A-Z0-9]{3}:\d{1,3}:(?:[1-9]\d{0,2}|title|book-full|chapter|sub|col|h\d+|end)$/.test(ref) ||
-      (mode!=='verse'&&mode!=='overrides'&&(typeof word!=='string'|| !/^[a-z][a-z'-]{0,79}$/i.test(word))) ||
-      typeof text!=='string'|| !text.trim()||text.length>1500||
+      (mode!=='verse'&&mode!=='overrides'&&mode!=='audio'&&(typeof word!=='string'|| !/^[a-z][a-z'-]{0,79}$/i.test(word))) ||
+      (mode!=='audio'&&(typeof text!=='string'|| !text.trim()||text.length>1500))||
       typeof recordingRef!=='string'||!sameRef(recordingRef,ref)||
       typeof url!=='string'||url.length>1024||!/^https:\/\//.test(url))
       return Response.json({error:'Invalid verse or stored recording'},{status:400});
@@ -35,6 +36,12 @@ export default async function(req) {
     const clip=rows[0];
     if(!clip||clip.url!==url||canonical(clip.ref)!==canonical(recordingRef))
       return Response.json({error:'The recording has changed. Detect IPA again.'},{status:409});
+    if(mode==='audio'){
+      try{
+        const audioBase64=await readAuditMp3(clip.url);
+        return Response.json({ref:clip.ref,url:clip.url,audioBase64},{headers:{'Cache-Control':'no-store'}});
+      }catch(error){return Response.json({error:String(error.message||error).slice(0,240)},{status:502});}
+    }
     // Only the exact stored take's override metadata can establish that a
     // custom reading was used. Current engine rules are references, not proof.
     let overrides={},metadataAvailable=false;

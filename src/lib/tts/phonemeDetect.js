@@ -1,4 +1,5 @@
-import {getSavedAuditRecording} from './savedAuditRecording';
+import {getSavedAuditRecording,invalidateSavedAuditRecording} from './savedAuditRecording';
+import {downloadAuditAudio} from './auditAudioDownload';
 import {base44} from '@/api/base44Client';
 import {lookupExactRecordedTiming} from '@/lib/tts/recordedTimingLookup';
 import {ipaDeadline} from './ipaDeadline';
@@ -95,16 +96,23 @@ export async function loadRecordingForIpa(unit,knownUrl,notify=()=>{},signal){
   const timing=await ipaDeadline('Word timestamp lookup',20000,signal,()=>lookupExactRecordedTiming(base44.entities.AudioTiming,unit.ref,recording.url));
   return {recording,timing};
 }
-export async function recognizeStoredIpa(recording,notify=()=>{},signal){
+export async function recognizeStoredIpa(recording,notify=()=>{},signal,unit){
   let result=recordings.get(recording.url);
   if(!result){
     notify('Downloading saved MP3…');
-    const bytes=await ipaDeadline('Saved audio download',30000,signal,async s=>{
-      const file=await fetch(recording.url,{signal:s});
-      if(!file.ok)throw new Error('Saved MP3 could not be downloaded.');
-      return file.arrayBuffer();
-    });
-    if(!bytes.byteLength||bytes.byteLength>1500000)throw new Error('Recording exceeds analysis size limit.');
+    const bytes=await downloadAuditAudio(recording,{signal,notify,serverDownload:unit?async take=>{
+      // If the active player has only the URL, resolve the stored reference
+      // before requesting bytes. Never switch to a different take/timing.
+      const actual=take.ref?take:await getSavedAuditRecording(unit.ref);
+      if(!actual||actual.url!==take.url||!actual.ref)throw new Error('The recording has changed. Reload the verse and retry.');
+      try{
+        const response=await base44.functions.invoke('wordAuditEvidence',{mode:'audio',ref:unit.ref,recordingRef:actual.ref,url:actual.url});
+        return response.data??response;
+      }catch(error){
+        if(error.response?.status===409)invalidateSavedAuditRecording(unit.ref);
+        throw error;
+      }
+    }:undefined});
     notify('Decoding saved MP3…');
     const {samples,duration}=await ipaDeadline('Audio decoding',30000,signal,()=>pcm16k(bytes));
     if(signal?.aborted)throw new Error('Detection cancelled.');
@@ -117,5 +125,5 @@ export async function recognizeStoredIpa(recording,notify=()=>{},signal){
 }
 export async function detectStoredIpa(verse,word,notify=()=>{},signal){
   const {recording,evidence}=await loadStoredIpaEvidence(verse,word,notify,signal);
-  return {...await recognizeStoredIpa(recording,notify,signal),evidence,recording};
+  return {...await recognizeStoredIpa(recording,notify,signal,verse),evidence,recording};
 }

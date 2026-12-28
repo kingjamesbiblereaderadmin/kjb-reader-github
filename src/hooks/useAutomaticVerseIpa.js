@@ -65,7 +65,7 @@ export default function useAutomaticVerseIpa({jobs=[],enabled,busy,setBusy}){
         if(signal.aborted)return;
         if(!timing){store({status:'No measured word timestamps; audio IPA cannot be aligned safely.',phase:'unavailable',rows:[],overrideEvidence});return;}
         task.recognizing=true;
-        const detected=await recognizeStoredIpa(recording,notify,signal);
+        const detected=await recognizeStoredIpa(recording,notify,signal,job.take?.trial?undefined:job.unit);
         if(signal.aborted)return;
         const rows=alignedVerseIpa(job.unit.text,timing,detected.tokens,detected.duration);
         const count=rows.filter(row=>row.ipa).length;
