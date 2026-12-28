@@ -1,7 +1,7 @@
 import React, {useLayoutEffect,useMemo,useRef} from 'react';
 import {buildWordClock,wordClockTokens} from '@/lib/tts/wordClock';
 import watchWordHighlight from '@/lib/tts/watchWordHighlight';
-import {printedText} from '@/lib/tts/wordAudit';
+import {printedText,displayRef} from '@/lib/tts/wordAudit';
 import { Loader2, Square, SkipForward } from 'lucide-react';
 
 export default function RecordedVersePlayer({ player }) {
@@ -33,7 +33,7 @@ export default function RecordedVersePlayer({ player }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <h3 className="font-medium text-sm text-foreground">
-            {state.row ? state.row.book + ' ' + state.row.chapter + ':' + state.row.verse : 'Recording player'}
+            {state.row ? displayRef(state.row) : 'Recording player'}
           </h3>
           {queue && <p role="status" className="text-xs text-muted-foreground">{queue.active ? `Verse ${queue.index + 1} of ${queue.total}` : `End of queue (${queue.total} verses)`}</p>}
           {state.recording?.ref && <p className="text-xs text-muted-foreground break-all">Stored clip: {state.recording.ref}</p>}

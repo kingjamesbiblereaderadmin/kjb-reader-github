@@ -11,7 +11,7 @@ import { TITLE_PAGE_TEXT } from '@/lib/titlePageText';
 
 const END_MARKERS = { MAL: { chapter: 4, text: 'The End of the Prophets' }, REV: { chapter: 22, text: 'The End' } };
 
-export function auditNoteUnits(books, bible, versesForChapter) {
+export function auditNoteUnits(books, bible, versesForChapter, resolvers = {}) {
   const units = [];
   const push = (ref, text, book, chapter, label) => {
     if (text) units.push({ ref, label, book: book.shortName, chapter, verse: 0, text });
@@ -27,6 +27,9 @@ export function auditNoteUnits(books, bible, versesForChapter) {
       push(`${book.abbr}:${chapter}:chapter`, `Chapter ${chapter}`, book, chapter, `${book.shortName} ${chapter} · chapter announcement`);
       push(`${book.abbr}:${chapter}:sub`, SUBSCRIPTS[`${book.apiName}:${chapter}`] || '', book, chapter, `${book.shortName} ${chapter} · superscription`);
       push(`${book.abbr}:${chapter}:col`, COLOPHONS[`${book.apiName}:${chapter}`] || '', book, chapter, `${book.shortName} ${chapter} · colophon`);
+      const end = END_MARKERS[book.abbr];
+      const endText = resolvers.end ? resolvers.end(book.apiName, chapter) : end?.chapter === chapter ? end.text : null;
+      push([book.abbr, chapter, "end"].join(":"), endText, book, chapter, book.shortName+" "+chapter+" · closing line");
       for (const verse of verses) {
         if (!verse.heading) continue;
         push(`${book.abbr}:${chapter}:h${verse.verse}`, String(verse.heading), book, chapter,

@@ -2,7 +2,10 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { getBibleData } from '@/lib/bibleCache';
 import { BIBLE_BOOKS } from '@/lib/bibleData';
-import { fetchChapterSync } from '@/lib/bibleApi';
+import { fetchChapterSync, resolveSubscript, resolveColophon, resolveEndMarker } from '@/lib/bibleApi';
+import { loadOverrides } from '@/lib/bibleTextOverrides';
+import VerseIpaExplorer from '@/components/dev/VerseIpaExplorer';
+import { auditSection, AUDIT_SECTIONS, matchesAuditReference, collectAuditUnits } from '@/lib/tts/verseIpaReview';
 import { buildWordList, displayRef, occurrenceLabel, occurrenceKey, printedText, verseMark, verseStatus, reviewCounts, fixLines } from '@/lib/tts/wordAudit';
 import { auditNoteUnits } from '@/lib/tts/auditNoteUnits';
 import useRecordedVersePlayer from '@/hooks/useRecordedVersePlayer';
@@ -28,7 +31,7 @@ const matchesCategory = createAuditCategoryMatcher(categories);
 export default function BibleNamePronunciationTester() {
   const [words, setWords] = useState([]);
   const {marks,ready,record,syncStatus,retry}=useWordAuditReview(words);
-  const [auditTab,setAuditTab]=useState(()=>readView().auditTab==='history'?'history':'review');
+  const [auditTab,setAuditTab]=useState(()=>['history','verse-ipa'].includes(readView().auditTab)?readView().auditTab:'review');
   const [after, setAfter] = useState(()=>readView().legacyPosition&&readView().after==='abundantly'?'':(readView().after??''));
   const [show, setShow] = useState(()=>readView().show??'unmarked');
   const [category, setCategory] = useState(()=>readView().category??'all');
@@ -36,6 +39,8 @@ export default function BibleNamePronunciationTester() {
   const [custom, setCustom] = useState(()=>readView().custom??'');
   const [find, setFind] = useState('');
   const [reference,setReference]=useState('');
+  const [section,setSection]=useState('all');
+  const [ipaRef,setIpaRef]=useState('GEN:1:1');
   const [matchWord, setMatchWord] = useState(true);
   const [sort, setSort] = useState(()=>readView().sort??'az');
   const [trials, setTrials] = useState({});
@@ -52,11 +57,11 @@ export default function BibleNamePronunciationTester() {
 
   useEffect(() => {
     let live = true;
-    getBibleData()
-      .then(data => {
+    Promise.all([getBibleData(),loadOverrides()])
+      .then(([data]) => {
         if (!live) return;
         const versesForChapter = (book, chapter) => fetchChapterSync(book, chapter)?.verses;
-        const list = buildWordList(BIBLE_BOOKS, data, versesForChapter, auditNoteUnits(BIBLE_BOOKS, data, versesForChapter));
+        const list = buildWordList(BIBLE_BOOKS, data, versesForChapter, auditNoteUnits(BIBLE_BOOKS, data, versesForChapter, {subscript:resolveSubscript,colophon:resolveColophon,end:resolveEndMarker}));
         const saved=readView();
         if(saved.legacyPosition){setRefIndex(Object.fromEntries(Object.entries(saved.refIndex||{}).map(([word,index])=>[word,Math.max(0,list.find(w=>w.word===word)?.refs.findIndex(v=>v.verseIndex===index+1)??0)])));}
         setWords(list);
@@ -83,13 +88,13 @@ export default function BibleNamePronunciationTester() {
   const searchTerms = useMemo(()=>[...new Set(find.trim().toLowerCase().replace(/[\u2019\u2018\u02bc]/g,"'").replace(/æ/g,'ae').split(/[\s,;]+/).filter(Boolean))],[find]);
   const customList=useMemo(()=>new Set(custom.split(/[\s,;]+/).filter(Boolean).map(normalCategoryKey)),[custom]);
   const categoryWords=useMemo(()=>words.filter(w=>matchesCategory(w,category,excludedCategories,customList)),[words,category,excludedCategories,customList]);
+  const units=useMemo(()=>collectAuditUnits(words,BIBLE_BOOKS),[words]);
   const referenceRefs=useMemo(()=>{
-    if(!reference.trim())return null;
-    const queries=reference.split(/[,;]+/).map(s=>s.trim().toLowerCase()).filter(Boolean).map(s=>s.match(/^(.+?)(?:\s+(\d+)(?::(\d+)(?:\s*[-–]\s*(\d+))?)?)?$/)).filter(Boolean);
+    if(!reference.trim()&&section==='all')return null;
     const refs=new Set();
-    for(const w of categoryWords)for(const v of w.refs){if(queries.some(([,book,ch,first,last])=>[String(v.book).toLowerCase(),String(v.ref).split(':')[0].toLowerCase()].includes(book)&&(!ch||Number(ch)===Number(v.chapter))&&(!first||(Number(v.verse)>=Number(first)&&Number(v.verse)<=Number(last||first)))))refs.add(v.ref);}
+    for(const v of units)if((section==='all'||auditSection(v.ref)===section)&&matchesAuditReference(v,reference,BIBLE_BOOKS))refs.add(v.ref);
     return refs;
-  },[categoryWords,reference]);
+  },[units,reference,section]);
   const sharedRefs = useMemo(()=>{
     if(searchTerms.length<2)return referenceRefs;
     const sets=searchTerms.map(term=>new Set(categoryWords.filter(w=>matchWord?w.word===term:w.word.includes(term)).flatMap(w=>w.refs.map(v=>v.ref))));
@@ -147,7 +152,7 @@ export default function BibleNamePronunciationTester() {
     return player.playTrial(verse, async () => {
       let key = occurrenceKey(verse) + '|' + row.word + '|' + ipa;
       const cached=cache.current.get(key);
-      if(cached?.token){setTrials(prev=>({...prev,[key]:cached}));return cached;}
+      // Try again requests a new recording; Replay trial is the cached playback.
       const response = await base44.functions.invoke('testPronunciation', { ref: verse.ref, text: verse.text, word: row.word, occurrence:verse.occurrence, ipa, ...(cached?.pendingToken?{action:'measure',audio:cached.audio,token:cached.pendingToken,parent:cached.parent}:{}) });
       const data = response.data ?? response;
       if (!data.audio) throw new Error(data.error || 'No audio returned');
@@ -224,7 +229,7 @@ export default function BibleNamePronunciationTester() {
     const row=words.find(w=>w.word===word);
     const index=row?.refs.findIndex(v=>v.ref===ref&&v.occurrence===occurrence);
     if(index==null||index<0)return;
-    setAfter('');setFind('');setReference('');setExcludedCategories([]);setCategory('custom');setCustom(word);setShow('all');setPage(0);
+    setAfter('');setFind('');setReference('');setSection('all');setExcludedCategories([]);setCategory('custom');setCustom(word);setShow('all');setPage(0);
     setRefIndex(prev=>({...prev,[word]:index}));setAuditTab('review');
   });
 
@@ -240,18 +245,23 @@ export default function BibleNamePronunciationTester() {
       </div>
 
       <div className="flex flex-wrap gap-2" aria-label="Word audit views">
-        {[['review','Review words'],['history','Audit history & progress']].map(([value,label])=><button type="button" key={value} aria-pressed={auditTab===value} onClick={()=>changeView(()=>setAuditTab(value))} className={button+(auditTab===value?' bg-primary text-primary-foreground font-semibold':' bg-background')}>{label}</button>)}
+        {[['review','Review words'],['verse-ipa','Verse IPA'],['history','Audit history & progress']].map(([value,label])=><button type="button" key={value} aria-pressed={auditTab===value} onClick={()=>changeView(()=>setAuditTab(value))} className={button+(auditTab===value?' bg-primary text-primary-foreground font-semibold':' bg-background')}>{label}</button>)}
       </div>
       <WordAuditProgress words={words} marks={marks} ready={ready}/>
       <div className="flex items-center gap-2 text-xs text-muted-foreground"><span role="status">{syncStatus}</span><button type="button" className={button} onClick={retry}>Retry sync</button></div>
-      {auditTab==='history' ? <WordAuditHistory words={words} marks={marks} ready={ready} categoryOptions={categoryOptions.filter(([key])=>key!=='custom'||custom.trim())} selectCategory={selectHistoryCategory} excludedCategories={excludedCategories} onExclusionsChange={changeExclusions} onOpen={openSavedVerse}/> : <>
+      {auditTab==='verse-ipa' ? <VerseIpaExplorer units={units} books={BIBLE_BOOKS} refValue={ipaRef} onRefChange={ref=>{player.stop();setIpaRef(ref);}} player={player} busy={detecting} setBusy={setDetecting} onOpenWord={openSavedVerse} audioRevisions={audioRevisions}/> : auditTab==='history' ? <WordAuditHistory words={words} marks={marks} ready={ready} categoryOptions={categoryOptions.filter(([key])=>key!=='custom'||custom.trim())} selectCategory={selectHistoryCategory} excludedCategories={excludedCategories} onExclusionsChange={changeExclusions} onOpen={openSavedVerse}/> : <>
       <div className="flex flex-wrap items-end gap-2">
         <label className="text-xs">Start at
           <input value={after} onChange={e => changeView(() => { setAfter(e.target.value); setPage(0); })}
             className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
         </label>
         <label className="text-xs">Find Bible reference
-          <input value={reference} onChange={e=>{player.stop();setReference(e.target.value);setRefIndex({});setPage(0);}} placeholder="Genesis 1:1-5" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
+          <input value={reference} onChange={e=>{player.stop();setReference(e.target.value);setRefIndex({});setPage(0);}} placeholder="Genesis 1:1-5 or GEN:0:title" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
+        </label>
+        <label className="text-xs">Spoken section
+          <select value={section} onChange={e=>changeView(()=>{setSection(e.target.value);setRefIndex({});setPage(0);})} className="block rounded-lg border border-border bg-background px-2 py-1 text-sm">
+            {AUDIT_SECTIONS.map(([value,label])=><option key={value} value={value}>{label}</option>)}
+          </select>
         </label>
         <label className="text-xs">Find word
           <input value={find} onChange={e => { setFind(e.target.value); setPage(0); }}
@@ -285,7 +295,7 @@ export default function BibleNamePronunciationTester() {
             <option value="count-asc">Fewest occurrences first</option>
           </select>
         </label>
-        <button onClick={()=>changeView(()=>{setAfter('');setFind('');setReference('');setMatchWord(true);setCategory('all');setExcludedCategories([]);setShow('unmarked');setSort('az');setPage(0);})} className={button}>Start from A / clear filters</button>
+        <button onClick={()=>changeView(()=>{setAfter('');setFind('');setReference('');setSection('all');setMatchWord(true);setCategory('all');setExcludedCategories([]);setShow('unmarked');setSort('az');setPage(0);})} className={button}>Start from A / clear filters</button>
         <button onClick={copyFixes} className={button}>Copy Fix list</button>
       </div>
       {find.trim() && <p className="text-xs text-muted-foreground">{matchWord ? 'Exact word' : 'Partial word'} search for “{find.trim()}”: {rows.length.toLocaleString()} match{rows.length === 1 ? '' : 'es'} within the selected categories, exclusions and review status.</p>}
@@ -301,8 +311,15 @@ export default function BibleNamePronunciationTester() {
 
       <div className="divide-y divide-border rounded-xl border border-border">
         {visible.map(row => {
-          const initialIndex = sharedRefs ? Math.max(0,row.refs.findIndex(v=>sharedRefs.has(v.ref))) : 0;
-          const index = Math.min(refIndex[row.word] ?? initialIndex, row.refs.length - 1);
+          const eligible=sharedRefs?row.refs.map((v,i)=>sharedRefs.has(v.ref)?i:-1).filter(i=>i>=0):null;
+          const initialIndex = eligible?.[0] ?? 0;
+          const remembered = Math.min(refIndex[row.word] ?? initialIndex, row.refs.length - 1);
+          const index = eligible&&!eligible.includes(remembered)?initialIndex:remembered;
+          const scope=eligible||null;
+          const nextOccurrence=scope?scope[scope.indexOf(index)+1]:index+1<row.count?index+1:undefined;
+          const prevOccurrence=scope?scope[scope.indexOf(index)-1]:index>0?index-1:undefined;
+          const nextVerse=(scope||row.refs.map((_,i)=>i)).find(i=>i>index&&row.refs[i].ref!==row.refs[index].ref);
+          const prevVerse=[...(scope||row.refs.map((_,i)=>i))].reverse().find(i=>i<index&&row.refs[i].ref!==row.refs[index].ref);
           const verse = row.refs[index];
           const result = verseMark(marks[row.word], verse.ref,verse.occurrence)?.result;
           const draftKey = row.word + '|' + occurrenceKey(verse);
@@ -328,11 +345,12 @@ export default function BibleNamePronunciationTester() {
               <p className="text-sm text-foreground">{printedText(verse.text).slice(0,verse.start)}<mark className="rounded bg-yellow-200 px-0.5 text-black">{printedText(verse.text).slice(verse.start,verse.end)}</mark>{printedText(verse.text).slice(verse.end)}</p>
               <div className="flex flex-wrap gap-2">
                 <button onClick={() => player.play(verse)} className={button}>Play verse</button>
-                <button onClick={() => player.playAll(uniqueVerses(row))} className={button}>Play all verses ({row.verseCount})</button>
-                <button disabled={index === 0} onClick={() => navigateVerse(row, index - 1)} className={button}>Previous occurrence</button>
-                <button disabled={index + 1 === row.count} onClick={() => navigateVerse(row, index + 1)} className={button}>Next occurrence</button>
-                <button disabled={verse.verseIndex===1} onClick={()=>navigateVerse(row,row.refs.findIndex(v=>v.verseIndex===verse.verseIndex-1))} className={button}>Previous verse</button>
-                <button disabled={verse.verseIndex===row.verseCount} onClick={()=>navigateVerse(row,row.refs.findIndex(v=>v.verseIndex===verse.verseIndex+1))} className={button}>Next verse</button>
+                <button onClick={() => player.playAll(uniqueVerses(row).filter(v=>!sharedRefs||sharedRefs.has(v.ref)))} className={button}>Play {sharedRefs?'matching':'all'} verses ({sharedRefs?uniqueVerses(row).filter(v=>sharedRefs.has(v.ref)).length:row.verseCount})</button>
+                <button onClick={()=>changeView(()=>{setIpaRef(verse.ref);setAuditTab('verse-ipa');})} className={button}>View verse IPA</button>
+                <button disabled={prevOccurrence==null} onClick={() => navigateVerse(row, prevOccurrence)} className={button}>Previous occurrence</button>
+                <button disabled={nextOccurrence==null} onClick={() => navigateVerse(row, nextOccurrence)} className={button}>Next occurrence</button>
+                <button disabled={prevVerse==null} onClick={()=>navigateVerse(row,prevVerse)} className={button}>Previous verse</button>
+                <button disabled={nextVerse==null} onClick={()=>navigateVerse(row,nextVerse)} className={button}>Next verse</button>
                 <button onClick={() => mark(row, verse, 'pass')} disabled={!ready} className={button}>Pass occurrence</button>
                 <button onClick={() => approveVerse(row,verse)} disabled={!ready} className={button}>Pass this verse</button>
                 <button onClick={() => approveAll(row)} disabled={!ready} className={button}>Pass all verses</button>
@@ -363,7 +381,7 @@ export default function BibleNamePronunciationTester() {
               </div>
               {isActive && player.state.trial && player.state.phase === 'loading' && <p role="status" className="text-sm">Preparing trial…</p>}
               {isActive && player.state.trial && player.state.message && <p role="alert" className="text-sm font-medium text-destructive">{player.state.message}</p>}
-              {verse.verse > 0 && <WordIpaDetection key={draftKey} word={row.word} verse={verse} busy={detecting} setBusy={setDetecting} revision={audioRevisions[verse.ref]} onUseIpa={value=>setDrafts(p=>({...p,[draftKey]:value}))} />}
+              {<WordIpaDetection key={draftKey} word={row.word} verse={verse} busy={detecting} setBusy={setDetecting} revision={audioRevisions[verse.ref]} onUseIpa={value=>setDrafts(p=>({...p,[draftKey]:value}))} />}
             </div>
           );
         })}
