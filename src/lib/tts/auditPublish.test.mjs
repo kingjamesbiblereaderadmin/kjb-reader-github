@@ -5,7 +5,8 @@ import ts from 'typescript';
 const code = readFileSync(new URL('../../../base44/functions/testPronunciation/entry.ts', import.meta.url),'utf8')
   .replace(/^import .*;\n/gm,'').replace('export default async function(req: Request)','async function handler(req: Request)');
 const js = ts.transpileModule(code,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText;
-function mock({failTiming=false}={}) {
+function mock({failTiming=false,throttleOnce=false}={}) {
+  let measuredCount=0;
   const published = [];
   const uploaded = [];
   const timings = [];
@@ -20,6 +21,7 @@ function mock({failTiming=false}={}) {
     async (_url,options)=>{spoken.push(options.body);return new Response(new Uint8Array([1,2,3,4]));},
     async (row,_key,bytes)=>{
       if(failTiming)throw new Error('Alignment failed');
+      if(throttleOnce&&++measuredCount===1)throw Object.assign(new Error('Word timestamp service: 429'),{status:429});
       const audio_hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(b=>b.toString(16).padStart(2,'0')).join('');
       return {ref:row.ref.replace(/:p999999$/,''),chapter_key:row.ref.split(':').slice(0,2).join(':'),voice:row.voice,audio_hash,audio_url:'',duration:1,words:[{text:'Bow',start:0,end:0.3},{text:'and',start:0.3,end:0.5},{text:'lead',start:0.5,end:1}]};
     },
@@ -109,4 +111,25 @@ test('alignment failure cannot create a published recording',async()=>{
  assert.equal(trial.status,500);
  assert.equal(published.length,0);
  assert.equal(timings.length,0);
+});
+
+test('throttled timestamps keep exact trial audio and retry without synthesising again',async()=>{
+  const {call,published,spoken,timings}=mock({throttleOnce:true});
+  const tried=await call(base);
+  assert.equal(tried.status,200);
+  assert.equal(tried.data.timingPending,true);
+  assert.ok(tried.data.pendingToken);
+  assert.equal(tried.data.token,undefined);
+  assert.equal(spoken.length,1);
+  const retry={...base,action:'measure',audio:tried.data.audio,token:tried.data.pendingToken,parent:tried.data.parent};
+  assert.equal((await call({...retry,audio:'AAAA'})).status,400);
+  assert.equal((await call({...retry,action:'apply'})).status,400);
+  const measured=await call(retry);
+  assert.equal(measured.status,200);
+  assert.ok(measured.data.token);
+  assert.equal(measured.data.audio,tried.data.audio);
+  assert.equal(spoken.length,1);
+  const applied=await call({...base,action:'apply',audio:measured.data.audio,token:measured.data.token,parent:measured.data.parent,timing:measured.data.timing});
+  assert.equal(applied.status,200);
+  assert.equal(published.length,1);assert.equal(timings.length,1);assert.equal(spoken.length,1);
 });

@@ -19,11 +19,20 @@ export async function measureRecordedWords(row, key, recordedBytes?: ArrayBuffer
   const form = new FormData();
   form.append('audio', new Blob([bytes], { type: 'audio/mpeg' }), 'verse.mp3');
   form.append('definition', JSON.stringify({ locales: ['en-GB'], wordLevelTimestampsEnabled: true, profanityFilterMode: 'None' }));
-  const result = await fetch('https://southeastasia.api.cognitive.microsoft.com/speechtotext/transcriptions:transcribe?api-version=2024-11-15', {
-    method: 'POST', headers: { 'Ocp-Apim-Subscription-Key': key }, body: form, signal: AbortSignal.timeout(30000),
-  });
-  if (!result.ok) {
-    const error = new Error(`Word timestamp service: ${result.status}`);
+  let result: Response;
+  // Throttling is an alignment-service error, not a synthesis error.
+  // Retry the same MP3, honoring Retry-After when the delay fits this request.
+  for (let attempt=0;;attempt++) {
+    result = await fetch('https://southeastasia.api.cognitive.microsoft.com/speechtotext/transcriptions:transcribe?api-version=2024-11-15', {
+      method: 'POST', headers: { 'Ocp-Apim-Subscription-Key': key }, body: form, signal: AbortSignal.timeout(30000),
+    });
+    if (result.ok) break;
+    if (result.status===429 && attempt<2) {
+      const header=result.headers.get('Retry-After');
+      const delay=header&&Number.isFinite(Number(header))?Number(header)*1000:header&&Number.isFinite(Date.parse(header))?Date.parse(header)-Date.now():1500*2**attempt;
+      if(delay<=12000){await result.body?.cancel().catch(()=>{});await new Promise(resolve=>setTimeout(resolve,Math.max(500,delay)));continue;}
+    }
+    const error = new Error('Word timestamp service: '+result.status);
     error.status = result.status;
     throw error;
   }

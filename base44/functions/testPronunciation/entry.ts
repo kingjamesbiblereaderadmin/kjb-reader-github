@@ -85,6 +85,33 @@ export default async function(req: Request) {
     const previous = await latestAudit(db, ref);
     const previousHash = previous?.hash || '';
     const overrides = { ...(previous?.audit_ipa ? JSON.parse(previous.audit_ipa) : {}), [targetWord+'#'+occurrence]: ipa };
+    // A throttled aligner must not discard a paid synthesis. This pending
+    // proof binds the exact bytes and pronunciation to this admin, verse
+    // and parent revision. Retrying alignment cannot publish audio.
+    const finishTiming = async (encoded, bytes, digest, ssml = '') => {
+      const responseFields = {audio:encoded,ssml,ipa:directRespell?'':ipa,directRespell:directRespell||undefined,parent:previousHash};
+      let measured;
+      try {
+        measured=await measureRecordedWords({ref:ref+AUDIT_SUFFIX,voice:VOICE,url:'data:audio/mpeg;base64,'+encoded},key,bytes.buffer);
+      } catch (error) {
+        if (error.status!==429)throw error;
+        const pendingToken=await proof(key,['pending-timing',user.id,ref,text,word,occurrence,ipa,previousHash,digest]);
+        return Response.json({...responseFields,pendingToken,timingPending:true,timingError:'Azure is temporarily limiting timestamp requests. The audio is ready; retry timestamps without generating the voice again.'});
+      }
+      if(measured.audio_hash!==digest||!Number.isFinite(measured.duration)||measured.duration<=0)throw new Error('Alignment did not match the trial audio. Try again.');
+      const trialToken=await proof(key,[user.id,ref,text,word,occurrence,ipa,previousHash,digest,measured]);
+      return Response.json({...responseFields,timing:measured,token:trialToken});
+    };
+    if(action==='measure'){
+      if(typeof audio!=='string'||!audio.length||audio.length>2000000||typeof token!=='string'||! /^[a-f0-9]{64}$/.test(token))return Response.json({error:'No valid pending timing trial.'},{status:400});
+      if(parent!==previousHash)return Response.json({error:'The verse has changed. Try the pronunciation again to preserve its latest fixes.'},{status:409});
+      let bytes;
+      try{bytes=Uint8Array.from(atob(audio),c=>c.charCodeAt(0));}catch{return Response.json({error:'Invalid trial recording'},{status:400});}
+      const digest=await sha(bytes);
+      const expected=await proof(key,['pending-timing',user.id,ref,text,word,occurrence,ipa,parent,digest]);
+      if(token!==expected)return Response.json({error:'This recording does not match the pending timing trial.'},{status:400});
+      return await finishTiming(audio,bytes,digest);
+    }
     if (action === 'apply') {
       if (typeof audio !== 'string' || !audio.length || audio.length > 2000000 || typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token))
         return Response.json({error:'Try IPA and listen to the generated verse first.'},{status:400});
@@ -155,12 +182,7 @@ export default async function(req: Request) {
     for (let i=0;i<bytes.length;i+=8192) binary += String.fromCharCode(...bytes.subarray(i,i+8192));
     // Measure this take only, before listening/approval. No second synthesis.
     const digest = await sha(bytes);
-    const measured = await measureRecordedWords({ref:ref+AUDIT_SUFFIX,voice:VOICE,url:'data:audio/mpeg;base64,'+btoa(binary)},key,bytes.buffer);
-    if (measured.audio_hash !== digest || !Number.isFinite(measured.duration) || measured.duration <= 0) throw new Error('Alignment did not match the trial audio. Try again.');
-    const trialToken = await proof(key,[user.id,ref,text,word,occurrence,ipa,previousHash,digest,measured]);
-    // `ipa` is echoed back: a respelling was converted here, and the client
-    // needs the reading that was actually spoken to replay and publish it.
-    return Response.json({audio:btoa(binary), ssml, ipa:directRespell ? '' : ipa, directRespell:directRespell || undefined, timing:measured, token:trialToken, parent:previousHash});
+    return await finishTiming(btoa(binary),bytes,digest,ssml);
   } catch (e) {
     return Response.json({error:'Pronunciation synthesis failed: ' + String((e as Error)?.message || e).slice(0,200)},{status:500});
   }
