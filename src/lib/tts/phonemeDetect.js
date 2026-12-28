@@ -1,10 +1,13 @@
 import { clipUrl } from '@/lib/tts/offlineAudio';
 import { lookupRecordedVerse } from '@/lib/tts/recordedVerseLookup';
 import {base44} from '@/api/base44Client';
+import {lookupExactRecordedTiming} from '@/lib/tts/recordedTimingLookup';
+import {ipaDeadline} from './ipaDeadline';
 
 let worker=null;
 let sequence=0;
 let active=null;
+const modelError=message=>Object.assign(new Error(message),{code:'IPA_MODEL_UNAVAILABLE'});
 function localRecognition(samples,notify) {
   if(active) throw new Error('Another recognition is running.');
   if(!worker)worker=new Worker(new URL('./phonemeModel.worker.js',import.meta.url),{type:'module'});
@@ -12,7 +15,7 @@ function localRecognition(samples,notify) {
   return new Promise((resolve,reject)=>{
     const finish=()=>{clearTimeout(timer);active=null;worker.onmessage=null;worker.onerror=null;};
     const timer=setTimeout(()=>{
-      reject(new Error('Local phoneme recognition timed out. Try again on a desktop device.'));
+      reject(modelError('Local phoneme recognition timed out. Try again on a desktop device.'));
       worker.terminate();worker=null;active=null;
     },600000);
     active={reject,finish};
@@ -20,9 +23,9 @@ function localRecognition(samples,notify) {
       if(data.id!==id)return;
       if(data.progress){notify(data.progress);return;}
       finish();
-      if(data.error)reject(new Error(data.error));else resolve(data.tokens);
+      if(data.error)reject(data.fatal?modelError(data.error):new Error(data.error));else resolve(data.tokens);
     };
-    worker.onerror=e=>{finish();worker.terminate();worker=null;reject(new Error(e.message||'Local phoneme worker failed.'));};
+    worker.onerror=e=>{finish();worker.terminate();worker=null;reject(modelError(e.message||'Local phoneme worker failed.'));};
     worker.postMessage({id,samples},[samples.buffer]);
   });
 }
@@ -52,28 +55,42 @@ async function pcm16k(bytes){
 const recordings=new Map();
 export async function loadStoredIpaEvidence(verse,word,notify=()=>{},signal){
   notify('Finding saved recording…');
-  const recording=await lookupRecordedVerse(verse.ref,{buildUrl:clipUrl,signal});
+  const recording=await ipaDeadline('Saved recording lookup',15000,signal,s=>lookupRecordedVerse(verse.ref,{buildUrl:clipUrl,signal:s}));
   if(!recording)throw new Error('No stored recording. Nothing was synthesised.');
   if(signal?.aborted)throw new Error('Detection cancelled.');
-  const response=await base44.functions.invoke('wordAuditEvidence',{ref:verse.ref,word,occurrence:verse.occurrence||1,text:verse.text,recordingRef:recording.ref,url:recording.url,...(!word?{mode:'verse'}:{})});
+  const response=await ipaDeadline('Saved IPA evidence lookup',25000,signal,()=>base44.functions.invoke('wordAuditEvidence',{ref:verse.ref,word,occurrence:verse.occurrence||1,text:verse.text,recordingRef:recording.ref,url:recording.url,...(!word?{mode:'verse'}:{})}));
   const evidence=response.data??response;
   if(evidence.error)throw new Error(evidence.error);
   if(signal?.aborted)throw new Error('Detection cancelled.');
   return {evidence,recording};
 }
+// The automatic queue needs only the actual saved MP3 and its exact timing,
+ // not the dictionary/SSML evidence for every word. Use the same lookup as
+ // the player, including shared chapter-announcement timing.
+export async function loadRecordingForIpa(unit,knownUrl,notify=()=>{},signal){
+  notify('Finding saved recording…');
+  const recording=knownUrl?{url:knownUrl}:await ipaDeadline('Saved recording lookup',15000,signal,s=>lookupRecordedVerse(unit.ref,{buildUrl:clipUrl,signal:s}));
+  if(!recording)throw new Error('No stored recording. Nothing was synthesised.');
+  notify('Finding exact word timestamps…');
+  const timing=await ipaDeadline('Word timestamp lookup',20000,signal,()=>lookupExactRecordedTiming(base44.entities.AudioTiming,unit.ref,recording.url));
+  return {recording,timing};
+}
 export async function recognizeStoredIpa(recording,notify=()=>{},signal){
   let result=recordings.get(recording.url);
   if(!result){
     notify('Downloading saved MP3…');
-    const file=await fetch(recording.url,{signal:signal||AbortSignal.timeout(20000)});
-    if(!file.ok)throw new Error('Saved MP3 could not be downloaded.');
-    const bytes=await file.arrayBuffer();
+    const bytes=await ipaDeadline('Saved audio download',30000,signal,async s=>{
+      const file=await fetch(recording.url,{signal:s});
+      if(!file.ok)throw new Error('Saved MP3 could not be downloaded.');
+      return file.arrayBuffer();
+    });
     if(!bytes.byteLength||bytes.byteLength>1500000)throw new Error('Recording exceeds analysis size limit.');
-    const {samples,duration}=await pcm16k(bytes);
+    notify('Decoding saved MP3…');
+    const {samples,duration}=await ipaDeadline('Audio decoding',30000,signal,()=>pcm16k(bytes));
     if(signal?.aborted)throw new Error('Detection cancelled.');
     const tokens=await localRecognition(samples,notify);
     result={tokens,duration};
-    if(recordings.size>=10)recordings.delete(recordings.keys().next().value);
+    if(recordings.size>=60)recordings.delete(recordings.keys().next().value);
     recordings.set(recording.url,result);
   }
   return result;

@@ -32,7 +32,8 @@ async function getModel(progress) {
     if(percent!==last){last=percent;progress('Downloading pronunciation model… '+percent+'%');}
   }
   if(offset!==MODEL_SIZE) throw new Error('Model download was incomplete.');
-  await saving;
+  // Cache writing can be slow; inference can begin from the downloaded bytes.
+  void saving;
   return bytes;
 }
 
@@ -58,7 +59,7 @@ self.onmessage=async({data})=>{
       const from=Math.max(0,at-overlap),to=Math.min(total,at+step+overlap);
       const chunk=samples.slice(Math.round(from*rate),Math.round(to*rate));
       if(chunk.length<400)continue;
-      progress('Analysing recording… '+Math.round(at/total*100)+'%');
+      progress('Analysing recording… '+Math.min(Math.ceil(total),Math.ceil(at+step))+' of '+Math.ceil(total)+' seconds of audio');
       const result=await session.run({audio:new ort.Tensor('float32',normalizePhonemeAudio(chunk),[1,chunk.length])});
       const tensor=result.logits;
       if(!tensor||tensor.dims.length!==3)throw new Error('Unexpected phoneme model output.');
@@ -69,5 +70,5 @@ self.onmessage=async({data})=>{
       }
     }
     self.postMessage({id,tokens});
-  }catch(error){ self.postMessage({id,error:error.message||'Local recognition failed.'}); }
+  }catch(error){ self.postMessage({id,error:error.message||'Local recognition failed.',fatal:!session}); }
 };
