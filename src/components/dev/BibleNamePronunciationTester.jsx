@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { getBibleData } from '@/lib/bibleCache';
 import { BIBLE_BOOKS } from '@/lib/bibleData';
@@ -50,9 +50,14 @@ export default function BibleNamePronunciationTester() {
   const [sort, setSort] = useState(()=>readView().sortMode===2?readView().sort??'auto':'auto');
   const [pickedRef,setPickedRef]=useState('');
   const [temporary,setTemporary]=useState({});
+  const [temporaryEpoch,setTemporaryEpoch]=useState(0);
+  const previousPlayedRef=useRef(null);
   const [trials, setTrials] = useState({});
   const [applying, setApplying] = useState('');
   const [pushFeedback,setPushFeedback]=useState({});
+  const [regenerated,setRegenerated]=useState({});
+  const [regenFeedback,setRegenFeedback]=useState({});
+  const regenCache=useRef(new Map());
   const [detecting, setDetecting] = useState('');
   const [audioRevisions,setAudioRevisions]=useState({});
   const [page, setPage] = useState(()=>readView().legacyPosition&&readView().after==='abundantly'?0:(readView().page??0));
@@ -84,7 +89,20 @@ export default function BibleNamePronunciationTester() {
     try { localStorage.setItem(VIEW, JSON.stringify({after,show,category,excludedCategories,custom,page,refIndex,auditTab,sort,sortMode:2,readingOrderVersion:1})); } catch {}
   }, [after,show,category,excludedCategories,custom,page,refIndex,auditTab,sort,words.length]);
 
+  const closeTemporaryReview=useCallback(()=>{
+    setTemporary({});
+    setTemporaryEpoch(n=>n+1);
+    setPushFeedback(old=>Object.fromEntries(Object.entries(old).filter(([,f])=>!f.card?.extra)));
+  },[]);
   const active = player.state.row;
+  useEffect(()=>{
+    const ref=active?.ref;
+    if(!ref)return;
+    // Queue advance / normal playback also closes temporary words. Replaying
+    // another take of the same reference is not navigation.
+    if(previousPlayedRef.current&&previousPlayedRef.current!==ref)closeTemporaryReview();
+    previousPlayedRef.current=ref;
+  },[active?.ref,closeTemporaryReview]);
   useEffect(() => {
     if (!active?.auditWord) return;
     const row = words.find(w => w.word === active.auditWord);
@@ -167,18 +185,19 @@ export default function BibleNamePronunciationTester() {
   if(!selectedUnit&&player.state.row?.ref){
     for(const scope of Object.keys(temporary))if(scope.endsWith('|'+player.state.row.ref)&&!baseCards.some(c=>scope===scopeKey(c.row.refs[c.index],c.key)))rawRenderCards.push(...temporaryCards(scope));
   }
-  const feedbackScope=JSON.stringify([auditTab,reference,section,sectionText,find,selectedUnit?.ref,pickedRef,page,show,category,excludedCategories,custom,after,sort,matchWord,multiMode]);
+  const feedbackScope=JSON.stringify([auditTab,reference,section,sectionText,find,selectedUnit?.ref,pickedRef,page,show,category,excludedCategories,custom,after,sort,matchWord,multiMode,temporaryEpoch]);
   const renderCards=retainPushCards(rawRenderCards,pushFeedback,feedbackScope);
   const dismissPush=key=>setPushFeedback(old=>{const next={...old};delete next[key];return next;});
   const addTemporary=(scope,card)=>setTemporary(old=>({...old,[scope]:[...(old[scope]||[]).filter(x=>x.key!==card.key),card]}));
   const clearTemporary=scope=>setTemporary(old=>{const next={...old};delete next[scope];return next;});
   const removeTemporary=(scope,key)=>setTemporary(old=>({...old,[scope]:(old[scope]||[]).filter(x=>x.key!==key)}));
-  const extraPicker=(unit,scope,exclude)=><ExtraVerseWordsPicker key={scope} unit={unit} words={words} marks={marks} exclude={exclude} picked={(temporary[scope]||[]).map(x=>x.key)} onAdd={card=>addTemporary(scope,card)} onClear={()=>clearTemporary(scope)}/>;
+  const extraPicker=(unit,scope,exclude)=><ExtraVerseWordsPicker key={scope+'|'+temporaryEpoch} unit={unit} words={words} marks={marks} exclude={exclude} picked={(temporary[scope]||[]).map(x=>x.key)} onAdd={card=>addTemporary(scope,card)} onClear={()=>clearTemporary(scope)}/>;
 
   const uniqueVerses=row=>row.refs.filter(v=>v.occurrence===1);
   const matchingVerses=row=>uniqueVerses(row).filter(v=>!coordinatedRefs||coordinatedRefs.has(v.ref));
   const navigateVerse = (row, index) => {
     if (!row.refs[index]) return;
+    if(row.refs[resolveIndex(row,null)]?.ref!==row.refs[index].ref)closeTemporaryReview();
     setPushFeedback(old=>Object.fromEntries(Object.entries(old).filter(([,f])=>f.card?.row.word!==row.word)));
     setRefIndex(prev => ({ ...prev, [row.word]: index }));
     if (active?.auditWord === row.word && !player.state.trial) {
@@ -202,7 +221,7 @@ export default function BibleNamePronunciationTester() {
   };
 
   const tryIpa = (row, verse, ipa) => {
-    if (!ipa) return;
+    if (!ipa||applying) return;
     dismissPush(row.word+'|'+occurrenceKey(verse));
     return player.playTrial(verse, async () => {
       let key = occurrenceKey(verse) + '|' + row.word + '|' + ipa;
@@ -226,7 +245,7 @@ export default function BibleNamePronunciationTester() {
 
   // Direct respelling is the default; optional conversion returns the IPA used.
   const tryRespell = (row, verse, respell, direct=true) => {
-    if (!respell) return;
+    if (!respell||applying) return;
     const draftKey = row.word + '|' + occurrenceKey(verse);
     dismissPush(draftKey);
     return player.playTrial(verse, async () => {
@@ -270,6 +289,8 @@ export default function BibleNamePronunciationTester() {
       setAudioRevisions(prev=>({...prev,[verse.ref]:data.url}));
       const marked=mark(row,verse,'fix',ipa,true);
       update('success',marked?'Pushed to reader. Recording and measured word timestamps saved.':'Pushed to reader with measured timestamps. The local audit mark could not be saved; retry audit sync.');
+      regenCache.current.delete(verse.ref);
+      setRegenerated(prev=>{const next={...prev};delete next[verse.ref];return next;});
       for (const k of cache.current.keys()) if (k.startsWith(verse.ref+'#')) cache.current.delete(k);
       setTrials(prev => Object.fromEntries(Object.entries(prev).filter(([k])=>!k.startsWith(verse.ref+'#'))));
     } catch (e) {
@@ -277,6 +298,65 @@ export default function BibleNamePronunciationTester() {
       cache.current.delete(key);
       setTrials(prev => {const next={...prev};delete next[key];return next;});
     } finally { setApplying(''); }
+  };
+
+  // A full-unit regeneration is a new listening trial, not a review decision.
+  // The backend reuses the previous audit override map and signs the exact
+  // audio and timings. The published take is never auto-approved here.
+  const regenerateUnit=unit=>{
+    if(!unit||applying||(player.state.phase==='loading'&&player.state.trial))return;
+    const ref=unit.ref,cached=regenCache.current.get(ref);
+    setRegenFeedback(old=>({...old,[ref]:{phase:'pending',message:cached?.pendingToken?'Measuring word timestamps…':'Regenerating with Ryan Dragon HD…'}}));
+    return player.playTrial(unit,async()=>{
+      try{
+        const response=await base44.functions.invoke('testPronunciation',{ref,text:unit.text,regenerate:true,...(cached?.pendingToken?{action:'measure',audio:cached.audio,token:cached.pendingToken,parent:cached.parent}:{})});
+        const data=response.data??response;
+        if(!data.audio||data.regenerate!==true||(!data.token&&!data.pendingToken))throw new Error(data.error||'No regenerated recording returned.');
+        const trial={url:cached?.pendingToken?cached.url:trialUrl(data.audio),audio:data.audio,token:data.token,pendingToken:data.pendingToken,parent:data.parent,timing:data.timing,timingError:data.timingError};
+        if(!regenCache.current.has(ref)&&regenCache.current.size>=10){const evicted=regenCache.current.keys().next().value;regenCache.current.delete(evicted);setRegenerated(old=>{const next={...old};delete next[evicted];return next;});}
+        regenCache.current.set(ref,trial);
+        setRegenerated(old=>({...old,[ref]:trial}));
+        setRegenFeedback(old=>({...old,[ref]:{phase:trial.pendingToken?'error':'success',message:trial.pendingToken?'Audio ready; retry timestamps before pushing.':'Regenerated take ready. Listen and compare before pushing.'}}));
+        return trial;
+      }catch(e){
+        setRegenFeedback(old=>({...old,[ref]:{phase:'error',message:e.response?.data?.error||e.message||'Regeneration failed.'}}));
+        throw e;
+      }
+    });
+  };
+  const pushRegenerated=async unit=>{
+    const ref=unit.ref,trial=regenerated[ref];
+    if(!trial?.token||applying)return;
+    const update=(phase,message)=>setRegenFeedback(old=>({...old,[ref]:{phase,message}}));
+    if(!trial.timing||!buildWordClock(printedText(unit.text),trial.timing)){update('error','Word timestamps could not be matched reliably. Regenerate before pushing.');return;}
+    setApplying('regenerate|'+ref);update('pending','Pushing regenerated recording and word timestamps…');
+    try{
+      const response=await base44.functions.invoke('testPronunciation',{action:'apply',regenerate:true,ref,text:unit.text,audio:trial.audio,timing:trial.timing,token:trial.token,parent:trial.parent});
+      const data=response.data??response;
+      if(!data.url||data.ref!==ref)throw new Error(data.error||'Recording was not published.');
+      rememberAuditRecording(ref,data.url);setAudioRevisions(old=>({...old,[ref]:data.url}));
+      // No word pronunciation mark is made: listening approval is separate.
+      for(const k of cache.current.keys())if(k.startsWith(ref+'#'))cache.current.delete(k);
+      setTrials(old=>Object.fromEntries(Object.entries(old).filter(([k])=>!k.startsWith(ref+'#'))));
+      regenCache.current.delete(ref);setRegenerated(old=>{const next={...old};delete next[ref];return next;});
+      update('success','Pushed to reader. Regenerated Dragon HD recording and measured word timestamps saved; prior overrides retained.');
+    }catch(e){
+      regenCache.current.delete(ref);setRegenerated(old=>{const next={...old};delete next[ref];return next;});
+      update('error',e.response?.data?.error||e.message||'Could not push regenerated recording.');
+    }finally{setApplying('');}
+  };
+  const regenerateControls=unit=>{
+    const trial=regenerated[unit.ref],feedback=regenFeedback[unit.ref];
+    const noun=unit.verse>0?'verse':'section';
+    return <div className="space-y-1">
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={button} disabled={!ready||!!applying||(player.state.phase==='loading'&&player.state.trial)} onClick={()=>regenerateUnit(unit)}>{trial?.pendingToken?'Retry regenerated timestamps':'Regenerate '+noun}</button>
+        {trial&&<><button type="button" className={button} onClick={()=>player.play(unit)}>Replay saved recording</button>
+          <button type="button" className={button} onClick={()=>player.playTrial(unit,async()=>trial)}>Replay regenerated take</button>
+          <button type="button" className={button} disabled={!ready||!trial.token||!!applying} onClick={()=>pushRegenerated(unit)}>{applying==='regenerate|'+unit.ref?'Pushing…':'Push regenerated '+noun+' to reader'}</button></>}
+      </div>
+      <ReaderPushNotice feedback={feedback} onDismiss={()=>setRegenFeedback(old=>{const next={...old};delete next[unit.ref];return next;})}/>
+    </div>;
   };
 
   const copyFixes = async () => {
@@ -287,12 +367,12 @@ export default function BibleNamePronunciationTester() {
     } catch { setStatus('Clipboard copy failed'); }
   };
 
-  const changeView = callback => { player.stop(); callback(); };
+  const changeView = callback => { player.stop(); closeTemporaryReview(); callback(); };
   const moveSharedUnit=index=>{
     const unit=matchedUnits[index];
     if(!unit)return;
     const wasPlaying=player.state.phase==='ready'&&!player.audioRef.current?.paused&&!player.state.trial;
-    setPickedRef(unit.ref);setPage(0);setRefIndex({});setTemporary({});
+    setPickedRef(unit.ref);setPage(0);setRefIndex({});closeTemporaryReview();
     if(wasPlaying)player.play(unit);else player.stop();
   };
   const approveWholeUnit=(advance=false)=>{
@@ -335,7 +415,7 @@ export default function BibleNamePronunciationTester() {
             className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
         </label>
         <label className="text-xs">Find Bible reference
-          <input value={reference} onChange={e=>{player.stop();setReference(e.target.value);setPickedRef('');setSort('auto');setRefIndex({});setPage(0);}} placeholder="e.g. Philemon 1:1" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
+          <input value={reference} onChange={e=>{player.stop();closeTemporaryReview();setReference(e.target.value);setPickedRef('');setSort('auto');setRefIndex({});setPage(0);}} placeholder="e.g. Philemon 1:1" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
         </label>
         <label className="text-xs">Spoken section
           <select value={section} onChange={e=>changeView(()=>{setSection(e.target.value);setPickedRef('');setSort('auto');setRefIndex({});setPage(0);})} className="block rounded-lg border border-border bg-background px-2 py-1 text-sm">
@@ -397,7 +477,7 @@ export default function BibleNamePronunciationTester() {
       <RecordedVersePlayer player={player} selectedRow={selectedUnit}>
       {sharedRefs && <div className="space-y-2">
         <label className="block text-xs">Matching verse or spoken section ({matchedUnits.length.toLocaleString()})
-          <select value={selectedUnit?.ref??'all'} onChange={e=>{player.stop();setPickedRef(e.target.value);setPage(0);setRefIndex({});setTemporary({});}} className="block max-w-full rounded border border-border bg-background p-2">
+          <select value={selectedUnit?.ref??'all'} onChange={e=>{player.stop();setPickedRef(e.target.value);setPage(0);setRefIndex({});closeTemporaryReview();}} className="block max-w-full rounded border border-border bg-background p-2">
             <option value="all">List all matching units</option>{matchedUnits.map(u=><option key={u.ref} value={u.ref}>{displayRef(u)}</option>)}
           </select>
         </label>
@@ -420,6 +500,7 @@ export default function BibleNamePronunciationTester() {
         </div>
         <p className="text-xs text-muted-foreground">{approvalPlan.remaining} of {approvalPlan.total} word occurrences remaining in this {approvalTarget.verse>0?'verse':'section'}. Whole-unit approval includes words outside the search and category filters; prior fixes are kept.</p>
       </div>}
+      {selectedUnit&&regenerateControls(selectedUnit)}
       {selectedUnit&&extraPicker(selectedUnit,scopeKey(selectedUnit,'shared'),baseCards.map(c=>c.row.word+'|'+occurrenceKey(c.row.refs[c.index])))}
       </RecordedVersePlayer>
       {readingOrder&&<p className="text-xs text-muted-foreground">Reading order · every matching printed occurrence, including repeated words. Review filters apply to individual occurrences.</p>}
@@ -508,6 +589,7 @@ export default function BibleNamePronunciationTester() {
               </div>
               {isActive && player.state.trial && player.state.phase === 'loading' && <p role="status" className="text-sm">Preparing trial…</p>}
               {isActive && player.state.trial && player.state.message && <p role="alert" className="text-sm font-medium text-destructive">{player.state.message}</p>}
+              {!selectedUnit&&!extra&&regenerateControls(verse)}
               {!selectedUnit&&!extra&&extraPicker(verse,scopeKey(verse,rowKey),[row.word+"|"+occurrenceKey(verse)])}
               {<WordIpaDetection key={draftKey} word={row.word} verse={verse} busy={detecting} setBusy={setDetecting} revision={audioRevisions[verse.ref]} onUseIpa={value=>setDrafts(p=>({...p,[draftKey]:value}))} />}
             </div>

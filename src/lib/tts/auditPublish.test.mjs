@@ -150,3 +150,42 @@ test('original spelling removes only the selected IPA wrapper and keeps a previo
   assert.equal(JSON.parse(published[1].audit_ipa)['paul#1'],'original:');
   assert.equal(JSON.parse(published[1].audit_ipa)['fellowlabourer#1'],'direct:fellow-labourer');
 });
+
+test('regenerate whole verse keeps approved overrides, measures the exact new take and does not create a word override',async()=>{
+ const {call,published,spoken,timings}=mock();
+ const initial=await call(base);
+ assert.equal(initial.status,200);
+ assert.equal((await call({...base,action:'apply',audio:initial.data.audio,token:initial.data.token,parent:initial.data.parent,timing:initial.data.timing})).status,200);
+ await new Promise(r=>setTimeout(r,1050));
+ const request={ref:base.ref,text:base.text,regenerate:true};
+ assert.equal((await call({...request,word:'bow',ipa:'baʊ'})).status,400);
+ const trial=await call(request);
+ assert.equal(trial.status,200);
+ assert.equal(trial.data.regenerate,true);
+ assert.equal(trial.data.ipa,'');
+ assert.equal(spoken.length,2);
+ assert.match(spoken[1],/<phoneme alphabet="ipa" ph="baʊ">Bow<\/phoneme>/);
+ assert.equal(published.length,1);
+ const apply={...request,action:'apply',audio:trial.data.audio,token:trial.data.token,parent:trial.data.parent,timing:trial.data.timing};
+ assert.equal((await call({...apply,regenerate:false,word:'bow',ipa:'baʊ'})).status,400);
+ assert.equal((await call({...apply,timing:{...trial.data.timing,duration:99}})).status,400);
+ assert.equal((await call(apply)).status,200);
+ const last=published.at(-1);
+ assert.deepEqual(JSON.parse(last.audit_ipa),{'bow#1':'baʊ'});
+ assert.equal(last.voice,'en-GB-Ryan:DragonHDLatestNeural');
+ assert.equal(timings.at(-1).audio_url,last.url);
+ assert.equal(spoken.length,2);
+});
+test('whole-verse regeneration does not require an IPA; a throttled timestamp retry reuses the same audio',async()=>{
+ const {call,published,spoken}=mock({throttleOnce:true});
+ const request={ref:'GEN:1:2',text:'Bow and lead.',regenerate:true};
+ const trial=await call(request);
+ assert.equal(trial.status,200);
+ assert.ok(trial.data.pendingToken);
+ const measured=await call({...request,action:'measure',audio:trial.data.audio,token:trial.data.pendingToken,parent:trial.data.parent});
+ assert.equal(measured.status,200);
+ assert.equal(spoken.length,1);
+ const result=await call({...request,action:'apply',audio:measured.data.audio,token:measured.data.token,parent:measured.data.parent,timing:measured.data.timing});
+ assert.equal(result.status,200);
+ assert.deepEqual(JSON.parse(published[0].audit_ipa),{});
+});
