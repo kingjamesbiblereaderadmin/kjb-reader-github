@@ -5,7 +5,7 @@ import { BIBLE_BOOKS } from '@/lib/bibleData';
 import { fetchChapterSync, resolveSubscript, resolveColophon, resolveEndMarker } from '@/lib/bibleApi';
 import { loadOverrides } from '@/lib/bibleTextOverrides';
 import { AUDIT_SECTIONS, matchesAuditReference, collectAuditUnits, readingAuditPage, matchesAuditSection, sectionTextMatches, orderedAuditMatches, matchesAuditPhrase, auditWordSearchTerms, matchesAuditWord, auditWordSearchRefs, selectedAuditUnit, createAuditReviewMatcher, auditReviewRefs } from '@/lib/tts/verseIpaReview';
-import { buildWordList, displayRef, occurrenceLabel, occurrenceKey, printedText, verseMark, verseStatus, reviewCounts, fixLines, planUnitApproval, unitReviewCandidates } from '@/lib/tts/wordAudit';
+import { buildWordList, displayRef, occurrenceLabel, occurrenceKey, printedText, printedWordRoot, verseMark, verseStatus, reviewCounts, fixLines, planUnitApproval, unitReviewCandidates } from '@/lib/tts/wordAudit';
 import { auditNoteUnits } from '@/lib/tts/auditNoteUnits';
 import useRecordedVersePlayer from '@/hooks/useRecordedVersePlayer';
 import {matchingAuditVerses,canPlayAllAuditVerses} from '@/lib/tts/auditPlaybackQueue';
@@ -24,6 +24,7 @@ import ReaderPushNotice from '@/components/dev/ReaderPushNotice';
 import {combinedReviewCorrections,combinedRequest,changedVerse,groupReviewCards} from '@/lib/tts/auditCombinedReview';
 import {prepareAuditTrial} from '@/lib/tts/auditTrialRequest';
 import {retainPushCards} from '@/lib/tts/auditPushFeedback';
+import {resolveAuditWordPosition,auditWordNeighbours} from '@/lib/tts/auditWordBrowse';
 import VerseWordReviewGroup from '@/components/dev/VerseWordReviewGroup';
 import { ChevronLeft, ChevronRight, ChevronDown, Play, X, Search, SlidersHorizontal, Check, History, AudioLines, Copy, RefreshCw, Upload, Headphones } from 'lucide-react';
 import WordAuditHistory, {WordAuditProgress} from '@/components/dev/WordAuditHistory';
@@ -33,7 +34,7 @@ const PAGE_SIZE = 20;
 // A blob: URL, because iOS Safari and WKWebView often refuse to play data: audio.
 const trialUrl = base64 => URL.createObjectURL(new Blob([Uint8Array.from(atob(base64), c => c.charCodeAt(0))], { type: 'audio/mpeg' }));
 const VIEW='kjb-word-audit-view-v2';
-const dropOldStart=saved=>(saved&&saved.after==='abundantly'?{...saved,after:''}:saved)||{};
+const dropOldStart=saved=>(saved&&saved.after==='abundantly'&&saved.wordLayout!=='word'?{...saved,after:''}:saved)||{};
 const readView=()=>{try{const saved=JSON.parse(localStorage.getItem(VIEW));return saved?dropOldStart(saved):{...dropOldStart(JSON.parse(localStorage.getItem('kjb-word-audit-view-v1')||'{}')),legacyPosition:true};}catch{return {};}};
 const button = 'audit-button';
 const primaryButton=button+' audit-button-primary';
@@ -49,6 +50,9 @@ export default function BibleNamePronunciationTester() {
   const {marks,ready,record,recordBatch,syncStatus,retry}=useWordAuditReview(words);
   const [auditTab,setAuditTab]=useState(()=>readView().auditTab==='history'?'history':'review');
   const [after, setAfter] = useState(()=>readView().legacyPosition&&readView().after==='abundantly'?'':(readView().after??''));
+  const [startDraft,setStartDraft]=useState(after);
+  const [wordLayout,setWordLayout]=useState(()=>readView().wordLayout==='word'?'word':'list');
+  const [wordCursor,setWordCursor]=useState(()=>readView().wordCursor||{word:'',index:0});
   const [show, setShow] = useState(()=>readView().show??'unmarked');
   const [category, setCategory] = useState(()=>readView().category??'all');
   const [excludedCategories, setExcludedCategories] = useState(()=>validExcludedCategories(readView().excludedCategories));
@@ -102,8 +106,9 @@ export default function BibleNamePronunciationTester() {
 
   useEffect(() => {
     if(!words.length)return;
-    try { localStorage.setItem(VIEW, JSON.stringify({after,show,category,excludedCategories,custom,page,refIndex,auditTab,sort,sortMode:2,readingOrderVersion:1})); } catch {}
-  }, [after,show,category,excludedCategories,custom,page,refIndex,auditTab,sort,words.length]);
+    try { localStorage.setItem(VIEW, JSON.stringify({after,show,category,excludedCategories,custom,page,refIndex,auditTab,sort,wordLayout,wordCursor,sortMode:2,readingOrderVersion:1})); } catch {}
+  }, [after,show,category,excludedCategories,custom,page,refIndex,auditTab,sort,wordLayout,wordCursor,words.length]);
+  useEffect(()=>setStartDraft(after),[after]);
 
   const closeTemporaryReview=useCallback(()=>{
     setTemporary({});
@@ -153,13 +158,13 @@ export default function BibleNamePronunciationTester() {
     return categoryWords.filter(w=>{
       if(find.trim()&&(!searchTerms.length||!matchesAuditWord(w,searchTerms,matchWord)))return false;
       if(sharedRefs&&!w.refs.some(v=>sharedRefs.has(v.ref)))return false;
-      if(!find.trim()&&!referenceRefs&&start&&w.word.localeCompare(start)<0)return false;
+      if(!find.trim()&&!reference.trim()&&!sectionText.trim()&&start&&w.word.localeCompare(start)<0)return false;
       return true;
     });
-  },[categoryWords,after,find,matchWord,searchTerms,sharedRefs,referenceRefs,readingOrder,effectiveSort]);
+  },[categoryWords,after,find,matchWord,searchTerms,sharedRefs,referenceRefs,reference,sectionText,readingOrder,effectiveSort]);
   const filteredRefs=useMemo(()=>auditReviewRefs(searchRows,sharedRefs,matchesReview),[searchRows,sharedRefs,matchesReview]);
   const matchedUnits=useMemo(()=>orderedAuditMatches(units,filteredRefs),[units,filteredRefs]);
-  const selectedUnit=filteredRefs&&!singleWordBrowse?selectedAuditUnit(matchedUnits,pickedRef):null;
+  const selectedUnit=filteredRefs&&!singleWordBrowse&&!(wordLayout==='word'&&!readingOrder&&!pickedRef)?selectedAuditUnit(matchedUnits,pickedRef):null;
   const selectedUnitIndex=selectedUnit?matchedUnits.indexOf(selectedUnit):-1;
   const approvalTarget=selectedUnit||player.state.row;
   const approvalPlan=useMemo(()=>planUnitApproval(words,approvalTarget,marks),[words,approvalTarget,marks]);
@@ -183,7 +188,10 @@ export default function BibleNamePronunciationTester() {
   const total=orderedPage?.total??rows.length;
   const pageCount=orderedPage?.pageCount??Math.max(1,Math.ceil(total/PAGE_SIZE));
   const current=orderedPage?.page??Math.min(page,pageCount-1);
-  const visible=orderedPage?.visible??rows.slice(current*PAGE_SIZE,(current+1)*PAGE_SIZE).map(row=>({row,key:row.word,index:null}));
+  const wordByWord=wordLayout==='word'&&!readingOrder&&!selectedUnit;
+  const wordPosition=wordByWord?resolveAuditWordPosition(rows,wordCursor,effectiveSort==='az'):0;
+  const currentWord=wordByWord?rows[wordPosition]:null;
+  const visible=orderedPage?.visible??(wordByWord?(currentWord?[{row:currentWord,key:currentWord.word,index:null}]:[]):rows.slice(current*PAGE_SIZE,(current+1)*PAGE_SIZE).map(row=>({row,key:row.word,index:null})));
 
   const eligibleIndexCache=new Map();
   const eligibleIndices=row=>{
@@ -199,7 +207,7 @@ export default function BibleNamePronunciationTester() {
   const baseCards=visible.map(item=>({...item,index:resolveIndex(item.row,item.index)}));
   // The review-gated queue is occurrence-specific. Keep its active card
   // visible even when passing the previous verse changes the result filter.
-  if(!selectedUnit&&player.queue&&active?.auditWord){
+  if(!selectedUnit&&player.queue?.active&&active?.auditWord){
     const row=words.find(w=>w.word===active.auditWord);
     const index=row?.refs.findIndex(v=>v.ref===active.ref&&v.occurrence===active.occurrence)??-1;
     if(index>=0){
@@ -227,8 +235,12 @@ export default function BibleNamePronunciationTester() {
   if(!selectedUnit&&player.state.row?.ref){
     for(const scope of Object.keys(temporary))if(scope.endsWith('|'+player.state.row.ref)&&!baseCards.some(c=>scope===scopeKey(c.row.refs[c.index],c.key)))rawRenderCards.push(...temporaryCards(scope));
   }
-  const feedbackScope=JSON.stringify([auditTab,reference,section,sectionText,find,selectedUnit?.ref,pickedRef,page,show,category,excludedCategories,custom,after,sort,matchWord,multiMode,temporaryEpoch]);
-  const renderCards=retainPushCards(rawRenderCards,pushFeedback,feedbackScope);
+  const feedbackScope=JSON.stringify([auditTab,reference,section,sectionText,find,selectedUnit?.ref,pickedRef,page,show,category,excludedCategories,custom,after,sort,wordLayout,wordCursor.word,wordCursor.index,matchWord,multiMode,temporaryEpoch]);
+  const allRenderCards=retainPushCards(rawRenderCards,pushFeedback,feedbackScope);
+  // Keep the active gated recording or a freshly pushed confirmation visible
+  // rather than displaying two different inventory words at once.
+  const heldWordCard=wordByWord?(allRenderCards.find(c=>!c.extra&&player.queue?.active&&c.row.word===active?.auditWord)||allRenderCards.find(c=>!c.extra&&c.retainedPush)):null;
+  const renderCards=heldWordCard?allRenderCards.filter(c=>c.row.word===heldWordCard.row.word||(c.extra&&c.temporaryScope===scopeKey(heldWordCard.row.refs[heldWordCard.index],heldWordCard.key))):allRenderCards;
   const reviewGroups=groupReviewCards(renderCards,selectedUnit,groupByRef);
   const wordIndex=useMemo(()=>new Map(words.map(w=>[w.word,w])),[words]);
   const existingReviewKeys=ref=>new Set(renderCards.filter(c=>c.row.refs[c.index]?.ref===ref).map(c=>c.row.word+'|'+occurrenceKey(c.row.refs[c.index])));
@@ -378,6 +390,33 @@ export default function BibleNamePronunciationTester() {
   };
 
   const changeView = callback => { player.stop(); closeTemporaryReview(); callback(); };
+  const startWordReview=()=>changeView(()=>{
+    const start=printedWordRoot(startDraft.trim());
+    setAfter(start);setFind('');setReference('');setSectionText('');setPickedRef('');setSort('az');
+    setWordLayout('word');setWordCursor({word:start,index:0});setPage(0);
+  });
+  const changeWordLayout=layout=>changeView(()=>{
+    setWordLayout(layout);
+    if(layout==='word'){
+      const row=rows[current*PAGE_SIZE];
+      setSort(readingOrder?'az':sort);setPickedRef('');
+      setWordCursor({word:row?.word||'',index:current*PAGE_SIZE});
+    }else if(wordByWord)setPage(Math.floor(Math.min(wordPosition,Math.max(0,rows.length-1))/PAGE_SIZE));
+  });
+  const moveWord=index=>{
+    const row=rows[index];if(!row)return;
+    changeView(()=>{setWordCursor({word:row.word,index});setPage(Math.floor(index/PAGE_SIZE));});
+  };
+  const renderWordNavigation=row=>{
+    if(!wordByWord)return null;
+    const neighbours=auditWordNeighbours(rows,{word:row?.word||wordCursor.word,index:wordPosition},effectiveSort==='az');
+    const {index,present,previous,next}=neighbours;
+    return <div className="audit-word-navigation" role="group" aria-label="Browse matching words">
+      <button type="button" className={button+' audit-action-nav'} disabled={previous<0||!!applying||!!regenActive} onClick={()=>moveWord(previous)} title="Previous matching word"><ChevronLeft className="h-4 w-4"/>Previous word</button>
+      <span className="audit-nav-count" aria-live="polite">{present?'Word '+(index+1)+'/'+rows.length:row?'Word reviewed':'End of matching words'}</span>
+      <button type="button" className={button+' audit-action-nav'} disabled={next>=rows.length||!!applying||!!regenActive} onClick={()=>moveWord(next)} title="Next matching word">Next word<ChevronRight className="h-4 w-4"/></button>
+    </div>;
+  };
   const moveSharedUnit=index=>{
     const unit=matchedUnits[index];
     if(!unit)return;
@@ -537,6 +576,7 @@ export default function BibleNamePronunciationTester() {
     const queueLabel='Play all '+queueUnits.length+' '+(queueUnits.every(v=>v.verse>0)?'verses':'recordings');
     const headerControls=<>
       {summary}
+      {anchor&&renderWordNavigation(anchor.row)}
       {navigation&&(!Array.isArray(navigation)||navigation.length>0)&&<div className="audit-header-navigation" role="group" aria-label="Verse and occurrence navigation">{navigation}</div>}
     </>;
     const reviewActions=<div className="audit-header-actions" role="group" aria-label="Playback and review actions">
@@ -583,7 +623,7 @@ export default function BibleNamePronunciationTester() {
       <div className="audit-sync"><span role="status">{syncStatus}</span><button type="button" className={button} onClick={retry}><RefreshCw className="w-3.5 h-3.5"/>Retry sync</button></div>
       {auditTab==='history' ? <WordAuditHistory words={words} marks={marks} ready={ready} categoryOptions={categoryOptions.filter(([key])=>key!=='custom'||custom.trim())} selectCategory={selectHistoryCategory} excludedCategories={excludedCategories} onExclusionsChange={changeExclusions} onOpen={openSavedVerse}/> : <>
       <div className="audit-filter-card">
-        <div className="audit-filter-header"><h3><Search className="h-4 w-4"/> Find words or verses</h3><div className="flex flex-wrap gap-2">        <button onClick={()=>changeView(()=>{setAfter('');setFind('');setReference('');setSection('all');setSectionText('');setMatchWord(true);setMultiMode('auto');setCategory('all');setExcludedCategories([]);setShow('unmarked');setSort('auto');setPickedRef('');setPage(0);})} className={button}>Clear filters</button>
+        <div className="audit-filter-header"><h3><Search className="h-4 w-4"/> Find words or verses</h3><div className="flex flex-wrap gap-2">        <button onClick={()=>changeView(()=>{setAfter('');setWordCursor({word:'',index:0});setFind('');setReference('');setSection('all');setSectionText('');setMatchWord(true);setMultiMode('auto');setCategory('all');setExcludedCategories([]);setShow('unmarked');setSort('auto');setPickedRef('');setPage(0);})} className={button}>Clear filters</button>
 <button onClick={copyFixes} className={button}><Copy className="h-3.5 w-3.5"/>Copy Fix list</button></div></div>
         <div className="audit-search-grid">
         <label className="audit-field">Word or phrase
@@ -593,6 +633,18 @@ export default function BibleNamePronunciationTester() {
         <label className="audit-field">Bible reference
           <input value={reference} onChange={e=>{player.stop();closeTemporaryReview();setReference(e.target.value);setPickedRef('');setSort('auto');setRefIndex({});setPage(0);}} placeholder="e.g. Philemon 1:1" className="audit-input" />
         </label>
+        </div>
+        <div className="audit-word-start">
+          <label className="audit-field" htmlFor="audit-start-word">Start at word (A–Z)</label>
+          <div className="audit-start-input">
+            <input id="audit-start-word" value={startDraft} onChange={e=>setStartDraft(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();startWordReview();}}} placeholder="e.g. city" className="audit-input"/>
+            <button type="button" className={primaryButton} onClick={startWordReview} title="Start alphabetical word review, keeping category and review status filters">Start</button>
+          </div>
+          <label className="audit-field audit-word-layout">Browse layout
+            <select value={wordByWord?'word':'list'} onChange={e=>changeWordLayout(e.target.value)} className="audit-input">
+              <option value="list">List words / verses</option><option value="word">One word at a time</option>
+            </select>
+          </label>
         </div>
         <div className="audit-inline-filters">
         <label className="audit-check">
@@ -625,7 +677,7 @@ export default function BibleNamePronunciationTester() {
         </label>
         <AuditCategoryExclusions value={excludedCategories} onChange={changeExclusions}/>
         </div>
-        <details className="audit-advanced" open={section!=='all'||!!sectionText||sort!=='auto'||!!after||undefined}>
+        <details className="audit-advanced" open={section!=='all'||!!sectionText||sort!=='auto'||undefined}>
           <summary><SlidersHorizontal className="h-4 w-4"/> More filters</summary>
           <div className="audit-filter-grid">
         <label className="audit-field">Spoken section
@@ -645,10 +697,6 @@ export default function BibleNamePronunciationTester() {
             <option value="count-desc">Most occurrences first</option>
             <option value="count-asc">Fewest occurrences first</option>
           </select>
-        </label>
-        <label className="audit-field">Browse from (A–Z, not a search)
-          <input placeholder="e.g. P" value={after} disabled={!!find.trim()||!!reference.trim()||!!sectionText.trim()||section!=='all'} onChange={e => changeView(() => { setAfter(e.target.value); setPage(0); })}
-            className="audit-input" />
         </label>
           </div>
         </details>
@@ -680,14 +728,14 @@ export default function BibleNamePronunciationTester() {
 
       <div className="space-y-3">
         {!selectedUnit&&reviewGroups.map(group=>renderReviewGroup(group))}
-        {!selectedUnit&&!renderCards.length && words.length > 0 && <p className="p-6 text-center text-sm text-muted-foreground">No matching words under the current filters.</p>}
+        {!selectedUnit&&!renderCards.length && words.length > 0 && <><p className="p-6 text-center text-sm text-muted-foreground">{wordByWord&&rows.length?'Reached the end of matching words.':'No matching words under the current filters.'}</p>{wordByWord&&rows.length>0&&renderWordNavigation(null)}</>}
       </div>
 
-      <div className="audit-pagination">
+      {!wordByWord&&<div className="audit-pagination">
         <button onClick={() => changeView(() => setPage(current - 1))} disabled={current === 0} className={button}>Previous</button>
         <span>Page {current + 1} of {pageCount} · {total.toLocaleString()} {readingOrder?(total===1?'occurrence':'occurrences'):(total===1?'word':'words')}</span>
         <button onClick={() => changeView(() => setPage(current + 1))} disabled={current >= pageCount - 1} className={button}>Next</button>
-      </div>
+      </div>}
       </>}
     </section>
   );

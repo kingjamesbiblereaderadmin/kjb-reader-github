@@ -330,3 +330,16 @@
 .audit-reference-picker:focus-within{outline:2px solid #2563eb;outline-offset:2px;}
 .audit-reference-picker .audit-reference-select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}
 .dark .audit-reference-picker{background:#25395f;border-color:#7495cf;color:#eff6ff;}
+
+/* Keep alphabetical starting point visible without adding another filter page. */
+.audit-word-start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.4rem .75rem;align-items:end;}
+.audit-word-start>label:first-child{grid-column:1;grid-row:1;}
+.audit-start-input{grid-column:1;grid-row:2;display:flex;gap:.4rem;align-items:stretch;min-width:0;}
+.audit-start-input .audit-button{flex:0 0 auto;background:#2563eb;border-color:#2563eb;color:white;}
+.audit-start-input .audit-button:hover:not(:disabled){background:#1d4ed8;color:white;}
+.audit-word-start .audit-word-layout{grid-column:2;grid-row:1 / span 2;}
+.audit-word-navigation{display:inline-flex;align-items:center;flex-wrap:wrap;gap:.3rem;max-width:100%;}
+.audit-word-navigation .audit-button{background:#4338ca;border-color:#6366f1;color:white;padding:.34rem .5rem;font-size:.75rem;font-weight:750;min-height:32px;}
+.audit-word-navigation .audit-button:hover:not(:disabled){background:#3730a3;color:white;}
+.dark .audit-word-navigation .audit-button{background:#4338ca;border-color:#a5b4fc;color:white;}
+@media(max-width:540px){.audit-word-start{grid-template-columns:minmax(0,1fr);}.audit-word-start .audit-word-layout{grid-column:1;grid-row:3;}}
