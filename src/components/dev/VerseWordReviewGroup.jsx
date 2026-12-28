@@ -6,7 +6,7 @@ import {previewVerseIpa} from '@/lib/tts/auditIpaPreview';
 
 // Clicking printed words opens exact occurrence editors.
 // Evidence inspection uses this same verse and never changes the search.
-export default function VerseWordReviewGroup({unit,cards,shared,playback,activePlayer,regeneration,renderEditor,wordIndex,marks,existingKeys,onAdd,busy,setBusy,revision,epoch,scope,autoInspect,acoustic={},overrideEvidence,trialCorrections,onFocus,onRetryIpa,summary}){
+export default function VerseWordReviewGroup({unit,cards,shared,playback,activePlayer,regeneration,renderEditor,wordIndex,marks,existingKeys,onAdd,busy,setBusy,revision,epoch,scope,autoInspect,acoustic={},overrideEvidence,trialCorrections,onFocus,onRetryIpa}){
   const text=printedText(unit.text);
   const candidates=useMemo(()=>unitReviewCandidates(wordIndex,unit),[wordIndex,unit.ref,unit.text]);
   const byKey=useMemo(()=>new Map(candidates.map(c=>[c.row.word+'#'+c.row.refs[c.index].occurrence,c])),[candidates]);
@@ -25,7 +25,7 @@ export default function VerseWordReviewGroup({unit,cards,shared,playback,activeP
     return part;
   });
   return <section onFocusCapture={onFocus} onPointerDownCapture={onFocus} aria-label={displayRef(unit)+' word review'} className={"audit-verse-card "+(activePlayer?"audit-verse-active":"")}>
-    <div className="audit-verse-header"><h3 className="text-lg font-semibold text-foreground">{displayRef(unit)}</h3>{summary}</div>
+    <div className="audit-verse-header"><h3 className="text-lg font-semibold text-foreground">{displayRef(unit)}</h3></div>
     <div className="audit-verse-reading">
       {activePlayer?React.cloneElement(activePlayer,{ipaPreview}):<p className="audit-verse-text">{highlighted}{text.slice(offset)}</p>}
       {!activePlayer&&playback&&<div className="audit-player-panel audit-player-inactive"><h4 className="audit-player-title">Saved recording</h4>{playback}</div>}

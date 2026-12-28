@@ -230,3 +230,16 @@
 .dark .audit-override-tag{background:#57318d;color:#f3e8ff;}
 .dark .audit-override-tag.audit-override-trial{background:#1e40af;color:#dbeafe;}
 .dark .audit-override-tag.audit-override-audit{background:#422667;color:#e9d5ff;}
+
+/* Keep progress, occurrence navigation and actions in the same player toolbar.
+   Wrap naturally on small screens, rather than moving review counts elsewhere. */
+.audit-player-review-controls{display:flex;flex-direction:column;gap:.75rem;min-width:0;}
+.audit-player-actionbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;min-width:0;}
+.audit-player-position{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem .8rem;flex:1 1 18rem;min-width:0;}
+.audit-player-action-buttons{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;min-width:0;}
+.audit-player-position .audit-summary{font-size:.78rem;line-height:1.5;}
+.audit-player-navigation-inline{border:0!important;padding:0;gap:.4rem;flex-direction:row;flex-wrap:wrap;}
+.audit-player-navigation-inline .audit-player-nav-row{gap:.45rem;}
+.audit-player-navigation-inline .audit-player-nav-row>div{white-space:nowrap;}
+.audit-queue-review-status{font-size:.78rem;font-weight:600;color:hsl(var(--muted-foreground));}
+@media(max-width:520px){.audit-player-position{flex-basis:100%;}.audit-player-action-buttons{width:100%;}.audit-player-action-buttons .audit-button{flex:0 1 auto;}}

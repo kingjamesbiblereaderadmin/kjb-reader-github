@@ -504,37 +504,43 @@ export default function BibleNamePronunciationTester() {
       <span className="audit-nav-count">Unit {matchIndex+1} / {matchedUnits.length}</span>
       <button type="button" className={button+' audit-action-nav'} disabled={matchIndex===matchedUnits.length-1} onClick={()=>moveSharedUnit(matchIndex+1)} title="Next matching verse or section">Next<ChevronRight className="h-4 w-4"/></button>
     </div>:!readingOrder?cards.map(card=>renderPlayerNavigation(card,cards.filter(c=>!c.extra).length>1)).filter(Boolean):null;
-    const playback=<div className="space-y-3">
+    const playback=<div className="audit-player-review-controls">
+      <div className="audit-player-actionbar" role="group" aria-label="Occurrence navigation and review actions">
+        <div className="audit-player-position">
+          {summary}
+          {navigation&&(!Array.isArray(navigation)||navigation.length>0)&&<div className="audit-player-navigation audit-player-navigation-inline">{navigation}</div>}
+        </div>
+        <div className="audit-player-action-buttons">
+
+      {(!isPlaying||player.state.trial||player.state.phase==='error')&&<button type="button" onClick={()=>isPlaying&&player.queue?.active?player.replayCurrent():player.play(unit)} className={playButton}><Play className="h-3.5 w-3.5"/>{isPlaying&&player.state.trial?'Replay original recording':'Play '+(unit.verse>0?'verse':'section')}</button>}
+      {canPlayAllAuditVerses(queueUnits)&&!(isPlaying&&player.queue?.active)&&<button type="button" className={playButton} onClick={()=>player.playAll(queueUnits)}><Play className="h-3.5 w-3.5"/>Play all {queueUnits.length} {queueUnits.every(v=>v.verse>0)?'verses':'recordings'}</button>}
+      {anchor&&!gate&&<button type="button" title={'Pass only '+anchor.row.word+' in this verse; other words unchanged'} className={passButton} disabled={!ready||!!applying} onClick={()=>approveVerse(anchor.row,anchor.row.refs[anchor.index])}>Pass this {unit.verse>0?'verse':'section'}{cards.length>1?' ('+anchor.row.word+')':''}</button>}
+      {currentApproval&&<button type="button" onClick={()=>approveWholeUnit()} disabled={approvalDisabled||!approvalPlan.remaining} className={passButton}>{approvalPlan.remaining?(approvalPlan.total===1?'Approve word':'Approve all words'):(approvalPlan.total===1?'Word reviewed':'All words reviewed')}</button>}
+      {currentApproval&&selectedUnit&&matchedUnits.length>1&&<button type="button" className={passButton} disabled={approvalDisabled||selectedUnitIndex===matchedUnits.length-1} onClick={()=>approveWholeUnit(true)}>{approvalPlan.total===1?'Approve & next':'Approve all & next'}</button>}
+          {gate&&<>
+            <button type="button" disabled={!ready||!!applying||!!player.queue.unavailable} className={passButton} onClick={()=>continueQueue(true)}>Pass this verse &amp; {player.queue.index+1===player.queue.total?'finish':'continue'}</button>
+            <button type="button" disabled={!!applying} className={button} onClick={()=>continueQueue(false)}>Continue without approval</button>
+          </>}
+        </div>
+      </div>
+      {gate&&<p className="audit-queue-review-status" role="status">{player.queue.unavailable?'Recording unavailable. Continue without approval.':'Review '+queueWord+' in this verse before continuing.'}</p>}
       {singleWordBrowse&&anchor&&matchedUnits.length>1&&<label className="audit-field audit-jump-field">Jump to matching verse or section
         <select className="audit-input" value={unit.ref} onChange={e=>{
           const index=anchor.row.refs.findIndex(v=>v.ref===e.target.value);
           if(index>=0)navigateVerse(anchor.row,index);
         }}>{matchingAuditVerses(anchor.row.refs,sharedRefs).map(v=><option key={v.ref} value={v.ref}>{displayRef(v)}</option>)}</select>
       </label>}
-      <div className="flex flex-wrap items-center gap-2">
-      {(!isPlaying||player.state.trial||player.state.phase==='error')&&<button type="button" onClick={()=>isPlaying&&player.queue?.active?player.replayCurrent():player.play(unit)} className={playButton}><Play className="h-3.5 w-3.5"/>{isPlaying&&player.state.trial?'Replay original recording':'Play '+(unit.verse>0?'verse':'section')}</button>}
-      {canPlayAllAuditVerses(queueUnits)&&!(isPlaying&&player.queue?.active)&&<button type="button" className={playButton} onClick={()=>player.playAll(queueUnits)}><Play className="h-3.5 w-3.5"/>Play all {queueUnits.length} {queueUnits.every(v=>v.verse>0)?'verses':'recordings'}</button>}
-      {anchor&&!gate&&<button type="button" title={'Pass only '+anchor.row.word+' in this verse; other words unchanged'} className={passButton} disabled={!ready||!!applying} onClick={()=>approveVerse(anchor.row,anchor.row.refs[anchor.index])}>Pass this {unit.verse>0?'verse':'section'}{cards.length>1?' ('+anchor.row.word+')':''}</button>}
-      {currentApproval&&<button type="button" onClick={()=>approveWholeUnit()} disabled={approvalDisabled||!approvalPlan.remaining} className={passButton}>{approvalPlan.remaining?(approvalPlan.total===1?'Approve word':'Approve all words'):(approvalPlan.total===1?'Word reviewed':'All words reviewed')}</button>}
-      {currentApproval&&selectedUnit&&matchedUnits.length>1&&<button type="button" className={passButton} disabled={approvalDisabled||selectedUnitIndex===matchedUnits.length-1} onClick={()=>approveWholeUnit(true)}>{approvalPlan.total===1?'Approve & next':'Approve all & next'}</button>}
-    </div>{navigation&&(!Array.isArray(navigation)||navigation.length>0)&&<div className="audit-player-navigation">{navigation}</div>}</div>;
+    </div>;
     return <VerseWordReviewGroup key={key} unit={unit} cards={cards} shared={shared}
       playback={isPlaying?null:playback}
       activePlayer={isPlaying?<RecordedVersePlayer player={player} inline selectedRow={unit} reviewSelection={{
         ref:unit.ref,candidates:playerReviewCandidates,existingKeys,onAdd:card=>addReviewWord(group,card)
       }}>
         <div className="audit-playback-actions">{playback}</div>
-        {gate&&<div className="space-y-1 rounded-md bg-muted p-2" role="status">
-          <p className="text-xs font-medium">{player.queue.unavailable?'Recording unavailable. Continue without approval.':'Review '+queueWord+' in this verse before continuing.'}</p>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={!ready||!!applying||!!player.queue.unavailable} className={passButton} onClick={()=>continueQueue(true)}>Pass this verse &amp; {player.queue.index+1===player.queue.total?'finish':'continue'}</button>
-            <button type="button" disabled={!!applying} className={button} onClick={()=>continueQueue(false)}>Continue without approval</button>
-          </div>
-        </div>}
       </RecordedVersePlayer>:null}
       wordIndex={wordIndex} marks={marks} existingKeys={existingKeys}
       onAdd={card=>addReviewWord(group,card)}
-      busy={detecting} setBusy={setDetecting} revision={audioRevisions[unit.ref]} epoch={temporaryEpoch} scope={key} summary={summary}
+      busy={detecting} setBusy={setDetecting} revision={audioRevisions[unit.ref]} epoch={temporaryEpoch} scope={key}
       acoustic={ipaQueue.resultFor(ipaJob)}
       overrideEvidence={isPlaying&&!player.state.trial&&activeOverrideEvidence?.ref===unit.ref&&activeOverrideEvidence?.url===player.state.recording?.url?activeOverrideEvidence.evidence:null}
       trialCorrections={isPlaying&&player.state.trial&&regenerated[unit.ref]?.url===player.state.trialUrl?regenerated[unit.ref]?.corrections:undefined}
