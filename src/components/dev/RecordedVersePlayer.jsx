@@ -1,4 +1,4 @@
-import React, {useLayoutEffect,useMemo,useRef} from 'react';
+import React, {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {buildWordClock,wordClockTokens} from '@/lib/tts/wordClock';
 import watchWordHighlight from '@/lib/tts/watchWordHighlight';
 import {printedText,displayRef} from '@/lib/tts/wordAudit';
@@ -7,6 +7,13 @@ import AuditIpaWord from './AuditIpaWord';
 
 export default function RecordedVersePlayer({ player, selectedRow, reviewSelection, ipaPreview, inline=false, children }) {
   const { audioRef, state, rate, stop, changeRate, mediaError, ended, queue, next } = player;
+  const [elapsed,setElapsed]=useState(0);
+  useEffect(()=>{
+    setElapsed(0);
+    if(state.phase!=='loading'||!state.trial||!state.startedAt)return;
+    const update=()=>setElapsed(Math.max(0,Math.floor((Date.now()-state.startedAt)/1000)));
+    update();const timer=setInterval(update,1000);return()=>clearInterval(timer);
+  },[state.phase,state.trial,state.startedAt]);
   const row=selectedRow||state.row;
   const isCurrent=!!state.row&&state.row.ref===row?.ref;
   const text = row ? printedText(row.text) : '';
@@ -68,7 +75,7 @@ export default function RecordedVersePlayer({ player, selectedRow, reviewSelecti
       </div>
       {!inline&&verseDisplay}
       {isCurrent && <p className="text-xs text-muted-foreground">{clock?(clock.groups?.some(Boolean)?(inline?'Measured word highlighting':'Measured highlighting · numbers or compounds recognised together share one measured span'):(inline?'Measured word highlighting':'Measured word highlighting · listen and check synchronisation')):state.timing?'Word timestamps could not be matched reliably to the printed text.':'Word timestamps not available yet.'}</p>}
-      {state.phase === 'loading' && <p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> {state.trial ? 'Generating and measuring trial…' : 'Finding saved MP3…'}</p>}
+      {state.phase === 'loading' && <p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> {state.trial ? (state.stage||'Preparing trial…')+' ('+elapsed+'s)' : 'Finding saved MP3…'}</p>}
       <audio ref={audioRef} data-audit-audio-key={state.row?[state.row.ref,state.row.auditWord||'',state.row.occurrence||''].join('|'):undefined} controls preload="none" onError={mediaError} onEnded={ended} className="block w-full max-w-full"
         aria-label="Recorded Bible verse audio" />
       {children}

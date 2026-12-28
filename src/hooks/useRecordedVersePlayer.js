@@ -131,9 +131,9 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
     else{sequence.current=null;setQueue(null);}
     clear();
     const id = generation.current;
-    setState({ phase: 'loading', row, trial: true });
+    setState({ phase: 'loading', row, trial: true, startedAt:Date.now(), stage:'Preparing trial…' });
     try {
-      const loaded = await loadTrial();
+      const loaded = await loadTrial(stage=>{if(generation.current===id)setState(current=>({...current,stage,startedAt:Date.now()}));});
       const {url,timing,timingError} = typeof loaded === 'string' ? {url:loaded,timing:null} : loaded;
       if (generation.current !== id) return;
       const audio = await findAudio(id,row);

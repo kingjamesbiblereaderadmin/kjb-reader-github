@@ -17,6 +17,7 @@ import AuditCategoryExclusions from '@/components/dev/AuditCategoryExclusions';
 import RecordedVersePlayer from '@/components/dev/RecordedVersePlayer';
 import ReaderPushNotice from '@/components/dev/ReaderPushNotice';
 import {combinedReviewCorrections,combinedRequest,changedVerse,groupReviewCards} from '@/lib/tts/auditCombinedReview';
+import {prepareAuditTrial} from '@/lib/tts/auditTrialRequest';
 import {retainPushCards} from '@/lib/tts/auditPushFeedback';
 import VerseWordReviewGroup from '@/components/dev/VerseWordReviewGroup';
 import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
@@ -56,6 +57,8 @@ export default function BibleNamePronunciationTester() {
   const [regenerated,setRegenerated]=useState({});
   const [regenFeedback,setRegenFeedback]=useState({});
   const regenCache=useRef(new Map());
+  const regenInFlight=useRef(null);
+  const [regenActive,setRegenActive]=useState('');
   const [detecting, setDetecting] = useState('');
   const [autoAudioIpa,setAutoAudioIpa]=useState(true);
   const [audioRevisions,setAudioRevisions]=useState({});
@@ -249,29 +252,36 @@ export default function BibleNamePronunciationTester() {
   // The backend reuses the previous audit override map and signs the exact
   // audio and timings. The published take is never auto-approved here.
   const regenerateUnit=(unit,corrections=pendingCorrections(unit))=>{
-    if(!unit||applying||(player.state.phase==='loading'&&player.state.trial))return;
+    if(!unit||applying||regenInFlight.current)return;
     const ref=unit.ref,request=combinedRequest(corrections),requestKey=JSON.stringify(request),prior=regenCache.current.get(ref),cached=prior?.requestKey===requestKey?prior:null;
-    setRegenFeedback(old=>({...old,[ref]:{phase:'pending',message:cached?.pendingToken?'Measuring word timestamps…':corrections.length?'Generating one take with '+corrections.length+' entered corrections…':'Regenerating with Ryan Dragon HD…'}}));
-    return player.playTrial(unit,async()=>{
-      try{
-        const response=await base44.functions.invoke('testPronunciation',{ref,text:unit.text,...request,...(cached?.pendingToken?{action:'measure',audio:cached.audio,token:cached.pendingToken,parent:cached.parent}:{})});
+    // Stop/navigation only stops playback; it cannot cancel the Azure request.
+    // Keep one request in flight until it settles, even if the player is closed.
+    regenInFlight.current=ref;setRegenActive(ref);
+    return player.playTrial(unit,async setStage=>{
+      const update=(phase,message)=>setRegenFeedback(old=>({...old,[ref]:{phase,message}}));
+      const validate=(response,previous)=>{
         const data=response.data??response;
         if(!data.audio||(corrections.length?data.corrections?.length!==corrections.length:data.regenerate!==true)||(!data.token&&!data.pendingToken))throw new Error(data.error||'No regenerated recording returned.');
-        const trial={url:cached?.pendingToken?cached.url:trialUrl(data.audio),audio:data.audio,token:data.token,pendingToken:data.pendingToken,parent:data.parent,timing:data.timing,timingError:data.timingError,request,requestKey,corrections:data.corrections||[]};
+        if(previous&&previous.audio!==data.audio)throw new Error('Timestamp service returned different audio.');
+        return {url:previous?.url||trialUrl(data.audio),audio:data.audio,token:data.token,pendingToken:data.pendingToken,parent:data.parent,timing:data.timing,timingError:data.timingError,request,requestKey,corrections:data.corrections||[]};
+      };
+      const save=trial=>{
         if(!regenCache.current.has(ref)&&regenCache.current.size>=10){const evicted=regenCache.current.keys().next().value;regenCache.current.delete(evicted);setRegenerated(old=>{const next={...old};delete next[evicted];return next;});}
-        regenCache.current.set(ref,trial);
-        setRegenerated(old=>({...old,[ref]:trial}));
-        setRegenFeedback(old=>({...old,[ref]:{phase:trial.pendingToken?'error':'success',message:trial.pendingToken?'Audio ready; retry timestamps before pushing.':(corrections.length?'Combined take ready: '+corrections.length+' corrections. Listen before pushing.':'Regenerated take ready. Listen and compare before pushing.')}}));
+        regenCache.current.set(ref,trial);setRegenerated(old=>({...old,[ref]:trial}));return trial;
+      };
+      try{
+        const trial=await prepareAuditTrial({invoke:payload=>base44.functions.invoke('testPronunciation',payload),request:{ref,text:unit.text,...request},cached,validate,save,onStage:message=>{update('pending',message);setStage(message);}});
+        update(trial.token?'success':'error',trial.token?(corrections.length?'Combined take ready: '+corrections.length+' corrections. Listen before pushing.':'Regenerated take ready. Listen and compare before pushing.'):(trial.timingError||'Audio ready; retry timestamps before pushing.'));
         return trial;
       }catch(e){
-        setRegenFeedback(old=>({...old,[ref]:{phase:'error',message:e.response?.data?.error||e.message||'Regeneration failed.'}}));
+        update('error',e.response?.data?.error||e.message||'Regeneration failed.');
         throw e;
-      }
+      }finally{regenInFlight.current=null;setRegenActive('');}
     });
   };
   const pushRegenerated=async (unit,rowKey)=>{
     const ref=unit.ref,trial=regenerated[ref];
-    if(!trial?.token||applying||trial.requestKey!==JSON.stringify(combinedRequest(pendingCorrections(unit))))return;
+    if(!trial?.token||applying||regenInFlight.current||trial.requestKey!==JSON.stringify(combinedRequest(pendingCorrections(unit))))return;
     const position=renderCards.findIndex(c=>c.key===rowKey),card=renderCards[position];
     const update=(phase,message)=>{
       setRegenFeedback(old=>({...old,[ref]:{phase,message}}));
@@ -302,9 +312,9 @@ export default function BibleNamePronunciationTester() {
     const noun=unit.verse>0?'verse':'section';
     return <div className="space-y-1">
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={button+' bg-primary text-primary-foreground font-medium'} disabled={!ready||!!applying||(player.state.phase==='loading'&&player.state.trial)} onClick={()=>regenerateUnit(unit)}>{trial?.pendingToken&&matchesTrial?'Retry regenerated timestamps':pending.length?'Try '+noun+' ('+pending.length+' correction'+(pending.length===1?'':'s')+')':'Regenerate '+noun}</button>
-        {trial&&<button type="button" className={button} onClick={()=>player.playTrial(unit,async()=>trial)}>Replay trial</button>}
-        <button type="button" className={button} disabled={!ready||!trial?.token||!!applying||!matchesTrial} onClick={()=>pushRegenerated(unit,rowKey)}>{applying==='regenerate|'+unit.ref?'Pushing…':'Push to reader'}</button>
+        <button type="button" className={button+' bg-primary text-primary-foreground font-medium'} disabled={!ready||!!applying||!!regenActive} onClick={()=>regenerateUnit(unit)}>{trial?.pendingToken&&matchesTrial?'Retry regenerated timestamps':pending.length?'Try '+noun+' ('+pending.length+' correction'+(pending.length===1?'':'s')+')':'Regenerate '+noun}</button>
+        {trial&&<button type="button" className={button} disabled={!!regenActive} onClick={()=>player.playTrial(unit,async()=>trial)}>Replay trial</button>}
+        <button type="button" className={button} disabled={!ready||!trial?.token||!!applying||!!regenActive||!matchesTrial} onClick={()=>pushRegenerated(unit,rowKey)}>{applying==='regenerate|'+unit.ref?'Pushing…':'Push to reader'}</button>
       </div>
       {trial?.corrections.length>0&&<p className="text-xs text-muted-foreground">Tested together: {trial.corrections.map(c=>c.word+' #'+c.occurrence+' ('+(c.reading.startsWith('direct:')?c.reading.slice(7):c.reading==='original:'?'original spelling':c.reading)+')').join(' · ')}</p>}
       {trial&&!matchesTrial&&<p className="text-xs text-muted-foreground">Entered readings changed. Regenerate again before pushing.</p>}
@@ -363,6 +373,8 @@ export default function BibleNamePronunciationTester() {
     const mode=readingModes[draftKey]??(ipa?'ipa':'direct');
     const inputValue=mode==='ipa'?ipa:respellValue;
     const entered=!!readingModes[draftKey];
+    const canTry=mode==='original'||!!inputValue.trim();
+    const tryLabel=mode==='original'?'Try original':mode==='ipa'||mode==='convert'?'Try IPA':'Try respell';
     const setMode=next=>{
       chooseMode(draftKey,next);
       if(next==='ipa'&&ipa)setDrafts(old=>({...old,[draftKey]:ipa}));
@@ -406,20 +418,25 @@ export default function BibleNamePronunciationTester() {
           {[[ 'direct','Respell'],['ipa','IPA']].map(([value,label])=><button key={value} type="button" aria-pressed={mode===value} onClick={()=>setMode(value)} className={'px-2.5 py-2 text-xs '+(mode===value?'bg-primary text-primary-foreground font-medium':'bg-background')}>{label}</button>)}
         </div>
         {mode!=='original'?<input aria-label={(mode==='ipa'?'IPA':'Respell')+' for '+name+' in '+displayRef(verse)} placeholder={mode==='ipa'?'Enter IPA':mode==='convert'?'Respell → IPA':'Enter respelling'} value={inputValue} onChange={e=>setValue(e.target.value)} className="min-w-[8rem] flex-1 rounded-md border border-border bg-background px-2 py-2 text-sm"/>:<span className="flex-1 text-xs text-muted-foreground">Use printed spelling</span>}
-        <button type="button" className={button} title="Pass this occurrence only" aria-label={'Pass '+name+' occurrence '+verse.occurrence} disabled={!ready||!!applying} onClick={()=>mark(row,verse,'pass')}>Pass</button>
+        {canTry&&<button type="button" className={button+' bg-primary text-primary-foreground'} disabled={!ready||!!applying||!!regenActive} title="Try this reading together with all corrections entered for the same verse" onClick={()=>{
+          setMode(mode);
+          const preferred={word:row.word,occurrence:verse.occurrence,...(mode==='original'?{original:true}:mode==='ipa'?{ipa:inputValue.trim()}:mode==='convert'?{respell:inputValue.trim()}:{directRespell:inputValue})};
+          regenerateUnit(verse,pendingCorrections(verse,preferred));
+        }}>{tryLabel}</button>}
+        <button type="button" className={button} title="Pass this occurrence only"  aria-label={'Pass '+name+' occurrence '+verse.occurrence} disabled={!ready||!!applying} onClick={()=>mark(row,verse,'pass')}>Pass</button>
         {entered&&<button type="button" title="Discard this draft, keep saved pronunciation" className="text-xs text-muted-foreground underline px-1" onClick={()=>clearEntered([draftKey])}>Undo edit</button>}
       </div>
       <details className="text-xs text-muted-foreground">
         <summary className="cursor-pointer select-none w-fit">More word options</summary>
         <div className="mt-2 space-y-2">
           <p>{row.count.toLocaleString()} occurrences in {row.verseCount.toLocaleString()} verses{verseStatus(row,marks[row.word],verse.ref)?' · '+verseStatus(row,marks[row.word],verse.ref):''}</p>
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 text-foreground">
             {!selectedUnit&&!readingOrder&&!extra&&verse.occurrenceCount===1&&navigate(prevOccurrence,nextOccurrence,'occurrence','Occurrence '+(index+1)+'/'+row.count)}
             {(rowKey!==anchorKey)&&<button type="button" className={button} disabled={!ready} onClick={()=>approveVerse(row,verse)}>Pass this word in verse</button>}
             {!extra&&<button type="button" className={button} disabled={!ready} onClick={()=>approveAll(row)}>Pass all verses</button>}
             {result&&result!=='unmarked'&&<button type="button" className={button} disabled={!ready} onClick={()=>mark(row,verse,'unmarked')}>Clear occurrence mark</button>}
-            <button type="button" className={button} aria-pressed={mode==='original'} onClick={()=>setMode('original')}>Original spelling</button>
-            <button type="button" className={button} aria-pressed={mode==='convert'} onClick={()=>setMode('convert')}>Convert respell to IPA</button>
+            <button type="button" className={button+(mode==='original'?' bg-primary text-primary-foreground':' bg-background text-foreground')} aria-pressed={mode==='original'} onClick={()=>setMode('original')}>Original spelling</button>
+            <button type="button" className={button+(mode==='convert'?' bg-primary text-primary-foreground':' bg-background text-foreground')} aria-pressed={mode==='convert'} onClick={()=>setMode('convert')}>Convert respell to IPA</button>
           </div>
 
         </div>

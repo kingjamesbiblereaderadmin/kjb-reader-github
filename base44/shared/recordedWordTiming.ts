@@ -2,7 +2,7 @@ import { timingReference } from './timingScope.ts';
 
 // Only stored, approved Bible recordings reach this helper. Inline recordings
 // are decoded in memory, never sent back to the database as oversized queries.
-export async function measureRecordedWords(row, key, recordedBytes?: ArrayBuffer) {
+export async function measureRecordedWords(row, key, recordedBytes?: ArrayBuffer, {maxAttempts=3} = {}) {
   const inline = /^data:audio\/mpeg;base64,[A-Za-z0-9+/=]+$/.test(row.url);
   if (row.url.length > 2100000) throw new Error('Recording exceeds alignment bounds');
   // github.com is a clip's public release address; it redirects to
@@ -27,7 +27,7 @@ export async function measureRecordedWords(row, key, recordedBytes?: ArrayBuffer
       method: 'POST', headers: { 'Ocp-Apim-Subscription-Key': key }, body: form, signal: AbortSignal.timeout(30000),
     });
     if (result.ok) break;
-    if (result.status===429 && attempt<2) {
+    if (result.status===429 && attempt+1<maxAttempts) {
       const header=result.headers.get('Retry-After');
       const delay=header&&Number.isFinite(Number(header))?Number(header)*1000:header&&Number.isFinite(Date.parse(header))?Date.parse(header)-Date.now():1500*2**attempt;
       if(delay<=12000){await result.body?.cancel().catch(()=>{});await new Promise(resolve=>setTimeout(resolve,Math.max(500,delay)));continue;}

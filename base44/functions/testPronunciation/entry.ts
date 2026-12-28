@@ -134,18 +134,28 @@ export default async function(req: Request) {
     // A throttled aligner must not discard a paid synthesis. This pending
     // proof binds the exact bytes and pronunciation to this admin, verse
     // and parent revision. Retrying alignment cannot publish audio.
+    const trialFields = (encoded, ssml = '') => ({audio:encoded,ssml,ipa:directRespell||original||regenerate||combined?'':ipa,corrections:combined?combinedReadings:undefined,regenerate:regenerate===true,original:original===true,directRespell:directRespell||undefined,parent:previousHash});
+    const pendingTiming = async (encoded, digest, ssml = '', timingError = '') => {
+      const pendingToken=await proof(key,['pending-timing',user.id,ref,text,word,occurrence,ipa,previousHash,digest]);
+      return Response.json({...trialFields(encoded,ssml),pendingToken,timingPending:true,timingError});
+    };
     const finishTiming = async (encoded, bytes, digest, ssml = '') => {
-      const responseFields = {audio:encoded,ssml,ipa:directRespell||original||regenerate||combined?'':ipa,corrections:combined?combinedReadings:undefined,regenerate:regenerate===true,original:original===true,directRespell:directRespell||undefined,parent:previousHash};
+      const responseFields = trialFields(encoded,ssml);
+      const started=Date.now();
+      console.info('Audit timestamps started',ref);
       let measured;
       try {
-        measured=await measureRecordedWords({ref:ref+AUDIT_SUFFIX,voice:VOICE,url:'data:audio/mpeg;base64,'+encoded},key,bytes.buffer);
+        measured=await measureRecordedWords({ref:ref+AUDIT_SUFFIX,voice:VOICE,url:'data:audio/mpeg;base64,'+encoded},key,bytes.buffer,{maxAttempts:1});
       } catch (error) {
-        if (error.status!==429)throw error;
-        const pendingToken=await proof(key,['pending-timing',user.id,ref,text,word,occurrence,ipa,previousHash,digest]);
-        return Response.json({...responseFields,pendingToken,timingPending:true,timingError:'Azure is temporarily limiting timestamp requests. The audio is ready; retry timestamps without generating the voice again.'});
+        console.warn('Audit timestamps failed',ref,Date.now()-started,error.status||error.name);
+        // The split workflow retains usable audio even if ASR stalls or fails.
+        // Keep legacy try's existing error behavior for non-throttling failures.
+        if (error.status!==429 && action!=='measure')throw error;
+        return await pendingTiming(encoded,digest,ssml,error.status===429?'Azure is temporarily limiting timestamp requests. Audio is ready; retry timestamps without generating the voice again.':'Timestamp measurement failed: '+String(error.message||error).slice(0,160)+'. Audio is ready; retry timestamps without generating the voice again.');
       }
       if(measured.audio_hash!==digest||!Number.isFinite(measured.duration)||measured.duration<=0)throw new Error('Alignment did not match the trial audio. Try again.');
       const trialToken=await proof(key,[user.id,ref,text,word,occurrence,ipa,previousHash,digest,measured]);
+      console.info('Audit timestamps completed',ref,Date.now()-started);
       return Response.json({...responseFields,timing:measured,token:trialToken});
     };
     if(action==='measure'){
@@ -182,7 +192,7 @@ export default async function(req: Request) {
       await db.entities.TtsClip.create({hash,voice:VOICE,chars:0,url:upload.file_url,ref:ref+AUDIT_SUFFIX,audit_ipa:JSON.stringify(overrides),timing_version:1});
       return Response.json({ref,url:upload.file_url,hash});
     }
-    if (action !== 'try') return Response.json({error:'Invalid audit action'},{status:400});
+    if (action !== 'try' && action !== 'synthesize') return Response.json({error:'Invalid audit action'},{status:400});
     if (Date.now() - lastRequest < 1000) return Response.json({error:'Wait a second between requests'},{status:429});
     lastRequest = Date.now();
 
@@ -216,6 +226,8 @@ export default async function(req: Request) {
         return Response.json({error:'"'+spelling+'" cannot be mapped safely from the printed verse to the spoken tokens. No audio was generated.'},{status:422});
       ssml=result.out;
     }
+    const started=Date.now();
+    console.info('Audit synthesis started',ref);
     const response = await fetch('https://southeastasia.tts.speech.microsoft.com/cognitiveservices/v1', {
       method:'POST',
       headers:{'Ocp-Apim-Subscription-Key':key,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3','User-Agent':'kjb-reader-admin'},
@@ -228,8 +240,11 @@ export default async function(req: Request) {
     for (let i=0;i<bytes.length;i+=8192) binary += String.fromCharCode(...bytes.subarray(i,i+8192));
     // Measure this take only, before listening/approval. No second synthesis.
     const digest = await sha(bytes);
+    console.info('Audit synthesis completed',ref,Date.now()-started);
+    if(action==='synthesize')return await pendingTiming(btoa(binary),digest,ssml);
     return await finishTiming(btoa(binary),bytes,digest,ssml);
   } catch (e) {
-    return Response.json({error:'Pronunciation synthesis failed: ' + String((e as Error)?.message || e).slice(0,200)},{status:500});
+    console.warn('Audit request failed', (e as Error)?.name || 'Error');
+    return Response.json({error:'Pronunciation request failed: ' + String((e as Error)?.message || e).slice(0,200)},{status:500});
   }
 }
