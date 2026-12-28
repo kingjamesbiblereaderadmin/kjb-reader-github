@@ -562,7 +562,8 @@ async function commitBatch(db, body) {
     }
     if (!problem) problem = validateWords(result.words, duration);
     if (problem) {
-      if (job.status === 'done') continue;
+      // Already handled by an earlier send of this batch.
+      if (!IN_FLIGHT.includes(job.status)) continue;
       const attempts = (job.attempts || 1) + 1;
       patches.push({ id: job.id, attempts, status: attempts > limit ? 'failed' : 'pending',
         error: problem.slice(0, 500) });
