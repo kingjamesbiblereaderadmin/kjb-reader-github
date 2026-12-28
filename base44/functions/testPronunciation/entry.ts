@@ -59,14 +59,14 @@ export default async function(req: Request) {
     // ("mel-KIZ-uh-dek"). The respelling is converted here, by the same
     // function the trial and the approval use, so what is heard, what the field
     // shows and what gets published are one reading.
-    const typedRespell = respell.trim();
+    const typedRespell = respell.trim().replace(/[\u2018\u2019\u02bc]/g, "'").replace(/[\s\u2010-\u2015-]+/g, '-').replace(/^-|-$/g, '');
     if (!ipa.trim() && typedRespell) {
-      if (!/^[A-Za-z][A-Za-z' -]{0,79}$/.test(typedRespell)) return Response.json({error:'Invalid respelling'},{status:400});
+      if (!/^[A-Za-z][A-Za-z'-]{0,79}$/.test(typedRespell)) return Response.json({error:'Respellings can use only letters, hyphens, spaces and apostrophes, e.g. mel-KIZ-uh-dek.'},{status:400});
       ipa = respellToIpa(typedRespell);
       if (!ipa.trim()) return Response.json({error:'The respelling produced no reading. Try IPA instead.'},{status:400});
     }
     if (!ipa.trim() || !/^[a-zæðθŋɐ-ʯˈˌːˑ. ̩̃͡]{1,120}$/u.test(ipa)) {
-      return Response.json({error:'Enter IPA or a respelling to try.'},{status:400});
+      return Response.json({error:'That IPA is empty, too long, or has a character that is not allowed (no slashes or capitals).'},{status:400});
     }
     const targetWord=word.toLowerCase(), count=printedCount(text,targetWord);
     const occurrence=requestedOccurrence===undefined&&count===1?1:requestedOccurrence;

@@ -330,6 +330,8 @@ export default function BibleNamePronunciationTester() {
                   disabled={!(respells[draftKey] || '').trim() || (player.state.phase === 'loading' && player.state.trial)} className={button}>Try respell</button>
                 <span className="self-center text-xs text-muted-foreground">The respelling is converted to IPA, shown in the field above, and spoken the same way.</span>
               </div>
+              {isActive && player.state.trial && player.state.phase === 'loading' && <p role="status" className="text-sm">Preparing trial…</p>}
+              {isActive && player.state.trial && player.state.message && <p role="alert" className="text-sm font-medium text-destructive">{player.state.message}</p>}
               {verse.verse > 0 && <WordIpaDetection key={draftKey} word={row.word} verse={verse} busy={detecting} setBusy={setDetecting} revision={audioRevisions[verse.ref]} onUseIpa={value=>setDrafts(p=>({...p,[draftKey]:value}))} />}
             </div>
           );
