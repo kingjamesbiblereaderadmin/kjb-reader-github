@@ -1,6 +1,7 @@
 import { base44 } from '@/api/base44Client';
 import { isAuditRecordingUrl } from '@/lib/tts/offlineAudio';
 import { buildWordClock } from '@/lib/tts/wordClock';
+import { lookupExactRecordedTiming } from './recordedTimingLookup';
 
 const chapters = new Map();
 const chapterExpiry = new Map();
@@ -56,9 +57,7 @@ export async function wordTimingFor(clip, voice, url, bytes) {
   // The audit records with Dragon HD, even when the reader's library voice
   // key is RyanNeural. Match the actual URL, not an old chapter timing cache.
   if (isAuditRecordingUrl(clip.ref, url)) {
-    const page = await base44.entities.AudioTiming.filter({audio_url:url}, {limit:10});
-    const canonical = ref=>plainRef(ref).replace(/^JUD:/,'JDE:');
-    const record = (page.items || page).find(row=>row.audio_url===url && canonical(row.ref)===canonical(clip.ref));
+    const record=await lookupExactRecordedTiming(base44.entities.AudioTiming,clip.ref,url);
     return record ? buildWordClock(clip.text, record) : null;
   }
   const rows = await loadWordTimings(clip.ref.split(':').slice(0, 2).join(':'), voice);

@@ -6,7 +6,7 @@ import {alignedVerseIpa} from '@/lib/tts/verseIpaReview';
 // The same stored/timestamped recording is used, never Azure synthesis.
 export default function useAutomaticVerseIpa({unit,enabled,scope,revision,take,busy,setBusy}){
   const key='auto-ipa|'+scope;
-  const target=take?.trial?('trial|'+(take.url||'pending')):'saved|'+unit.ref+'|'+(revision||'');
+  const target=take?.trial?('trial|'+(take.url||'pending')+'|'+(take.timing?'timed':'pending')):'saved|'+unit.ref+'|'+(revision||'');
   const [result,setResult]=useState(null),[status,setStatus]=useState('');
   const running=useRef(null),attempted=useRef('');
   function cancel(){

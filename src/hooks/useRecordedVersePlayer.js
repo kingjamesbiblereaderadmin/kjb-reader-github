@@ -4,6 +4,7 @@ import { lookupRecordedVerse } from '@/lib/tts/recordedVerseLookup';
 import { lookupGithubRecording } from '@/lib/tts/githubRecordings';
 import { base44 } from '@/api/base44Client';
 import {nextReviewQueue} from '@/lib/tts/auditPlaybackQueue';
+import {lookupExactRecordedTiming} from '@/lib/tts/recordedTimingLookup';
 
 // source: 'app' (live clip table) or 'github' (audio-data export in the repo).
 export default function useRecordedVersePlayer(source = 'app', {reviewGate=false,inlinePlayer=false}={}) {
@@ -80,10 +81,7 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
       audio.playbackRate = rateRef.current;
       if ('preservesPitch' in audio) audio.preservesPitch = true;
       else if ('webkitPreservesPitch' in audio) audio.webkitPreservesPitch = true;
-      const timingPromise = fromGithub ? Promise.resolve(null) : base44.entities.AudioTiming.filter({audio_url:recording.url},{limit:10}).then(page=>{
-        const canonical=ref=>String(ref).replace(/^JUD:/,'JDE:').replace(/^([1-3A-Z]{3}:\d{1,3}:[^:]+):(?:h\d+|v\d+|p\d+)$/, '$1');
-        return (page.items||page).find(t=>t.audio_url===recording.url && canonical(t.ref)===canonical(row.ref))||null;
-      }).catch(()=>null);
+      const timingPromise=fromGithub?Promise.resolve(null):lookupExactRecordedTiming(base44.entities.AudioTiming,row.ref,recording.url).catch(()=>null);
       // Briefly wait for the exact take's timing so the first words are not
       // missed. Audio still starts when an old recording has no timing or
       // the network is slow; a late clock can catch up without restarting.

@@ -19,7 +19,6 @@ import ReaderPushNotice from '@/components/dev/ReaderPushNotice';
 import {combinedReviewCorrections,combinedRequest,changedVerse,groupReviewCards} from '@/lib/tts/auditCombinedReview';
 import {retainPushCards} from '@/lib/tts/auditPushFeedback';
 import VerseWordReviewGroup from '@/components/dev/VerseWordReviewGroup';
-import WordIpaDetection from '@/components/dev/WordIpaDetection';
 import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
 import WordAuditHistory, {WordAuditProgress} from '@/components/dev/WordAuditHistory';
 
@@ -184,7 +183,8 @@ export default function BibleNamePronunciationTester() {
     }
   }
   const presentKeys=new Set(baseCards.map(c=>c.row.word+'|'+occurrenceKey(c.row.refs[c.index])));
-  const scopeKey=(unit,key)=>key+'|'+unit.ref;
+  const groupByRef=!selectedUnit&&(!!sharedRefs||readingOrder);
+  const scopeKey=(unit,key)=>groupByRef?'unit|'+unit.ref:key+'|'+unit.ref;
   const temporaryCards=(scope)=>{
     const out=[];
     for(const card of temporary[scope]||[]){
@@ -200,7 +200,7 @@ export default function BibleNamePronunciationTester() {
   }
   const feedbackScope=JSON.stringify([auditTab,reference,section,sectionText,find,selectedUnit?.ref,pickedRef,page,show,category,excludedCategories,custom,after,sort,matchWord,multiMode,temporaryEpoch]);
   const renderCards=retainPushCards(rawRenderCards,pushFeedback,feedbackScope);
-  const reviewGroups=groupReviewCards(renderCards,selectedUnit);
+  const reviewGroups=groupReviewCards(renderCards,selectedUnit,groupByRef);
   const wordIndex=useMemo(()=>new Map(words.map(w=>[w.word,w])),[words]);
   const existingReviewKeys=ref=>new Set(renderCards.filter(c=>c.row.refs[c.index]?.ref===ref).map(c=>c.row.word+'|'+occurrenceKey(c.row.refs[c.index])));
   const playingGroup=selectedUnit?reviewGroups[0]:reviewGroups.find(g=>g.unit.ref===active?.ref&&g.cards.some(c=>c.row.word===active.auditWord))||reviewGroups.find(g=>g.unit.ref===active?.ref);
@@ -302,9 +302,9 @@ export default function BibleNamePronunciationTester() {
     const noun=unit.verse>0?'verse':'section';
     return <div className="space-y-1">
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={button+' bg-primary text-primary-foreground font-medium'} disabled={!ready||!!applying||(player.state.phase==='loading'&&player.state.trial)} onClick={()=>regenerateUnit(unit)}>{trial?.pendingToken&&matchesTrial?'Retry regenerated timestamps':pending.length?'Regenerate '+noun+' with '+pending.length+' correction'+(pending.length===1?'':'s'):'Regenerate '+noun}</button>
-        {trial&&<><button type="button" className={button} onClick={()=>player.playTrial(unit,async()=>trial)}>Replay trial</button>
-          <button type="button" className={button} disabled={!ready||!trial.token||!!applying||!matchesTrial} onClick={()=>pushRegenerated(unit,rowKey)}>{applying==='regenerate|'+unit.ref?'Pushing…':trial.corrections.length?'Push to reader ('+trial.corrections.length+')':'Push to reader'}</button></>}
+        <button type="button" className={button+' bg-primary text-primary-foreground font-medium'} disabled={!ready||!!applying||(player.state.phase==='loading'&&player.state.trial)} onClick={()=>regenerateUnit(unit)}>{trial?.pendingToken&&matchesTrial?'Retry regenerated timestamps':pending.length?'Try '+noun+' ('+pending.length+' correction'+(pending.length===1?'':'s')+')':'Regenerate '+noun}</button>
+        {trial&&<button type="button" className={button} onClick={()=>player.playTrial(unit,async()=>trial)}>Replay trial</button>}
+        <button type="button" className={button} disabled={!ready||!trial?.token||!!applying||!matchesTrial} onClick={()=>pushRegenerated(unit,rowKey)}>{applying==='regenerate|'+unit.ref?'Pushing…':'Push to reader'}</button>
       </div>
       {trial?.corrections.length>0&&<p className="text-xs text-muted-foreground">Tested together: {trial.corrections.map(c=>c.word+' #'+c.occurrence+' ('+(c.reading.startsWith('direct:')?c.reading.slice(7):c.reading==='original:'?'original spelling':c.reading)+')').join(' · ')}</p>}
       {trial&&!matchesTrial&&<p className="text-xs text-muted-foreground">Entered readings changed. Regenerate again before pushing.</p>}
@@ -354,7 +354,7 @@ export default function BibleNamePronunciationTester() {
     setRefIndex(prev=>({...prev,[word]:index}));setAuditTab('review');
   });
 
-  const renderWordEditor=({row,index,key:rowKey,extra,temporaryScope,temporaryKey})=>{
+  const renderWordEditor=({row,index,key:rowKey,extra,temporaryScope,temporaryKey},anchorKey)=>{
     const verse=row.refs[index],draftKey=row.word+'|'+occurrenceKey(verse);
     const result=verseMark(marks[row.word],verse.ref,verse.occurrence)?.result;
     const savedReading=verseMark(marks[row.word],verse.ref,verse.occurrence)?.ipa||'';
@@ -393,7 +393,7 @@ export default function BibleNamePronunciationTester() {
           {result==='pass'||result==='fix'?<span className="text-xs text-muted-foreground">{result==='pass'?'Passed':'Fix saved'}</span>:null}
           {verse.occurrenceCount>1&&<span className="text-xs text-muted-foreground">#{verse.occurrence}/{verse.occurrenceCount}</span>}
           {extra&&<span className="text-xs text-muted-foreground">Added</span>}
-          {(extra||selectedUnit&&renderCards[0]?.key!==rowKey)&&<span className="text-xs text-muted-foreground tabular-nums">{index+1}/{row.count} occurrences · {tally.passed} passed · {tally.fixes} fixed · {tally.remaining} left</span>}
+          {(rowKey!==anchorKey)&&<span className="text-xs text-muted-foreground tabular-nums">{index+1}/{row.count} occurrences · {tally.passed} passed · {tally.fixes} fixed · {tally.remaining} left</span>}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {!selectedUnit&&!readingOrder&&!extra&&navigate(prevVerse,nextVerse,'verse','Verse '+verse.verseIndex+'/'+row.verseCount)}
@@ -402,10 +402,10 @@ export default function BibleNamePronunciationTester() {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
-        <select aria-label={'Pronunciation method for '+name} value={mode} onChange={e=>setMode(e.target.value)} className="rounded-md border border-border bg-background px-2 py-2 text-xs">
-          <option value="direct">Respell</option><option value="ipa">IPA</option><option value="convert">Respell → IPA</option><option value="original">Original spelling</option>
-        </select>
-        {mode!=='original'?<input aria-label={(mode==='ipa'?'IPA':'Respell')+' for '+name+' in '+displayRef(verse)} placeholder={mode==='ipa'?'Enter IPA':'Enter respelling'} value={inputValue} onChange={e=>setValue(e.target.value)} className="min-w-[8rem] flex-1 rounded-md border border-border bg-background px-2 py-2 text-sm"/>:<span className="flex-1 text-xs text-muted-foreground">Use printed spelling</span>}
+        <div role="group" aria-label={'Pronunciation method for '+name} className="inline-flex rounded-md border border-border overflow-hidden">
+          {[[ 'direct','Respell'],['ipa','IPA']].map(([value,label])=><button key={value} type="button" aria-pressed={mode===value} onClick={()=>setMode(value)} className={'px-2.5 py-2 text-xs '+(mode===value?'bg-primary text-primary-foreground font-medium':'bg-background')}>{label}</button>)}
+        </div>
+        {mode!=='original'?<input aria-label={(mode==='ipa'?'IPA':'Respell')+' for '+name+' in '+displayRef(verse)} placeholder={mode==='ipa'?'Enter IPA':mode==='convert'?'Respell → IPA':'Enter respelling'} value={inputValue} onChange={e=>setValue(e.target.value)} className="min-w-[8rem] flex-1 rounded-md border border-border bg-background px-2 py-2 text-sm"/>:<span className="flex-1 text-xs text-muted-foreground">Use printed spelling</span>}
         <button type="button" className={button} title="Pass this occurrence only" aria-label={'Pass '+name+' occurrence '+verse.occurrence} disabled={!ready||!!applying} onClick={()=>mark(row,verse,'pass')}>Pass</button>
         {entered&&<button type="button" title="Discard this draft, keep saved pronunciation" className="text-xs text-muted-foreground underline px-1" onClick={()=>clearEntered([draftKey])}>Undo edit</button>}
       </div>
@@ -415,11 +415,13 @@ export default function BibleNamePronunciationTester() {
           <p>{row.count.toLocaleString()} occurrences in {row.verseCount.toLocaleString()} verses{verseStatus(row,marks[row.word],verse.ref)?' · '+verseStatus(row,marks[row.word],verse.ref):''}</p>
           <div className="flex flex-wrap items-center gap-1.5">
             {!selectedUnit&&!readingOrder&&!extra&&verse.occurrenceCount===1&&navigate(prevOccurrence,nextOccurrence,'occurrence','Occurrence '+(index+1)+'/'+row.count)}
-            {(extra||selectedUnit&&renderCards[0]?.key!==rowKey)&&<button type="button" className={button} disabled={!ready} onClick={()=>approveVerse(row,verse)}>Pass this word in verse</button>}
+            {(rowKey!==anchorKey)&&<button type="button" className={button} disabled={!ready} onClick={()=>approveVerse(row,verse)}>Pass this word in verse</button>}
             {!extra&&<button type="button" className={button} disabled={!ready} onClick={()=>approveAll(row)}>Pass all verses</button>}
             {result&&result!=='unmarked'&&<button type="button" className={button} disabled={!ready} onClick={()=>mark(row,verse,'unmarked')}>Clear occurrence mark</button>}
+            <button type="button" className={button} aria-pressed={mode==='original'} onClick={()=>setMode('original')}>Original spelling</button>
+            <button type="button" className={button} aria-pressed={mode==='convert'} onClick={()=>setMode('convert')}>Convert respell to IPA</button>
           </div>
-          <WordIpaDetection key={draftKey} word={row.word} verse={verse} busy={detecting} setBusy={setDetecting} revision={audioRevisions[verse.ref]} onUseIpa={value=>{setDrafts(p=>({...p,[draftKey]:value}));chooseMode(draftKey,'ipa');}}/>
+
         </div>
       </details>
     </div>;
@@ -459,8 +461,8 @@ export default function BibleNamePronunciationTester() {
       wordIndex={wordIndex} marks={marks} existingKeys={existingKeys}
       onAdd={card=>addReviewWord(group,card)}
       busy={detecting} setBusy={setDetecting} revision={audioRevisions[unit.ref]} epoch={temporaryEpoch} scope={key} summary={summary}
-      autoInspect={ready&&autoAudioIpa&&isCurrentGroup&&!(isPlaying&&player.state.phase==='loading')} playbackTake={playbackTake}
-      regeneration={regenerateControls(unit,anchor?.key)} renderEditor={renderWordEditor}/>;
+      autoInspect={ready&&autoAudioIpa&&isCurrentGroup} playbackTake={playbackTake}
+      regeneration={regenerateControls(unit,anchor?.key)} renderEditor={card=>renderWordEditor(card,anchor?.key)}/>;
   };
 
   return (

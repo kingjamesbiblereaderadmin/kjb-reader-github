@@ -32,3 +32,13 @@ test('temporary words share their main review panel, independent of other words 
  assert.equal(shared.length,1);
  assert.deepEqual(shared[0].cards,[main,extra]);
 });
+
+test('all matching units group distinct words and added occurrences in one canonically ordered verse panel',()=>{
+ const a={...card('paul','PHM:1:1'),key:'a'};
+ const b={...card('timothy','PHM:1:1'),key:'b'};
+ const extra={...card('prisoner','PHM:1:1'),key:'extra',extra:true,temporaryScope:'unit|PHM:1:1'};
+ const next={...card('paul','PHM:1:2'),key:'c'};
+ const groups=groupReviewCards([a,extra,b,next],null,true);
+ assert.deepEqual(groups.map(g=>g.key),['unit|PHM:1:1','unit|PHM:1:2']);
+ assert.deepEqual(groups[0].cards,[a,b,extra]);
+});

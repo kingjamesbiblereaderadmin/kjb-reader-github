@@ -60,3 +60,14 @@ test('number and joined-word recognition uses measured multi-word span without i
   assert.deepEqual(joined.groups[2],[2,3]);
   assert.equal(speakingWordAt(joined,2.3,1,0),2);
 });
+
+test('chapter numeral follows the recorded onset, including spoken multiword numbers',()=>{
+ const real=JSON.parse(readFileSync(new URL('../../../audio-data/timings/GEN.json',import.meta.url)))['GEN:3:chapter'];
+ const clock=buildWordClock('Chapter 3',{words:real.words.map(([text,start,end])=>({text,start,end}))});
+ assert.deepEqual(clock.starts,[.19,.67]);
+ assert.equal(speakingWordAt(clock,.3,1,0),0);
+ assert.equal(speakingWordAt(clock,.67,1,0),1);
+ const multiple=buildWordClock('Chapter 119',measured(['Chapter','one','hundred','and','nineteen']));
+ assert.deepEqual(multiple.starts,[.2,1.2]);assert.equal(multiple[1],4.8);
+ assert.equal(speakingWordAt(multiple,1.2,1,0),1);
+});

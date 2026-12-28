@@ -22,7 +22,7 @@ function numberValue(words) {
 }
 function sameSpan(a,b){
   if(equivalent(a.join(''))===equivalent(b.join('')))return true;
-  return b.length===1&&/^\d+$/.test(b[0])&&numberValue(a)===Number(b[0]);
+  return (b.length===1&&/^\d+$/.test(b[0])&&numberValue(a)===Number(b[0]))||(a.length===1&&/^\d+$/.test(a[0])&&numberValue(b)===Number(a[0]));
 }
 // Find an ordered segmentation of a gap between matching anchors. A one
 // for one spelling error retains its own timing; merged recognised numbers

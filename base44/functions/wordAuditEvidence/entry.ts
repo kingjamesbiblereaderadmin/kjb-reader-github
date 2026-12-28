@@ -35,7 +35,8 @@ export default async function(req) {
     const clip=rows[0];
     if(!clip||clip.url!==url||canonical(clip.ref)!==canonical(recordingRef))
       return Response.json({error:'The recording has changed. Detect IPA again.'},{status:409});
-    const timings=items(await db.entities.AudioTiming.filter({audio_url:clip.url,voice:clip.voice},{sort:'-created_date',limit:10}));
+    const timingPages=await Promise.all(candidates.map(candidate=>db.entities.AudioTiming.filter({ref:candidate,audio_url:clip.url,voice:clip.voice},{sort:'-created_date',limit:10})));
+    const timings=timingPages.flatMap(items);
     const timing=timings.find(r=>sameRef(r.ref,ref) && Array.isArray(r.words));
     const allPrinted=Array.from(text.replace(/[[\]]/g,'').replace(/([A-Za-z])[¶\uFFFD\u000F]/g,"$1'").replace(/(^|[\s(])[¶\uFFFD\u000F](?=[a-z])/g,'$1Æ').replace(/[¶\uFFFD\u000F]/g,' ').replace(/[\u2019\u2018\u02bc]/g,"'").matchAll(/[A-Za-zÆæ]+(?:[-'][A-Za-zÆæ]+)*/g));
     const ssml=buildSsml(speechText(text).text,'en-GB-Ryan:DragonHDLatestNeural',IPA_NAMES,ref);
