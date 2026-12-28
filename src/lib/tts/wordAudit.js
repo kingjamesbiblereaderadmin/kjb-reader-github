@@ -5,7 +5,7 @@ export const occurrenceKey=(row)=>row.ref+'#'+(row.occurrence||1);
 export const displayRef = row => row.label || row.book + ' ' + row.chapter + ':' + row.verse;
 export const occurrenceLabel=row=>displayRef(row)+(row.occurrenceCount>1?' · occurrence '+row.occurrence+'/'+row.occurrenceCount:'');
 export const printedText=text=>text.replace(/[[\]]/g,'').replace(/([A-Za-z])[¶\uFFFD\u000F](?=[A-Za-z]|[^A-Za-z]|$)/g,"$1'").replace(/(^|[\s(])[¶\uFFFD\u000F](?=[a-z])/g,'$1Æ').replace(/[¶\uFFFD\u000F]/g,' ').replace(/[\u2019\u2018\u02bc]/g,"'");
-export const printedWordRoot=word=>word.toLowerCase().replace(/æ/g,'ae').replace(/'s$/,'');
+export const printedWordRoot=word=>word.toLowerCase().replace(/[\u2019\u2018\u02bc]/g,"'").replace(/æ/g,'ae');
 export function wordTokens(text) {
   const plain=printedText(text);
   return Array.from(plain.matchAll(/[A-Za-zÆæ]+(?:[-'][A-Za-zÆæ]+)*/g),m=>({word:printedWordRoot(m[0]),start:m.index,end:m.index+m[0].length}));
