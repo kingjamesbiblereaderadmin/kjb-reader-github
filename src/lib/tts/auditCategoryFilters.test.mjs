@@ -27,3 +27,12 @@ test('custom list respects exclusions and saved filters are sanitized',()=>{
   assert.deepEqual(validExcludedCategories(['names','names','all','custom','rare','invalid']),['names','rare']);
   assert.deepEqual(validExcludedCategories(null),[]);
 });
+
+test('combined archaic category uses the Bible inventory, not a naive suffix match',async()=>{
+  const {readFileSync}=await import('node:fs');
+  const source=JSON.parse(readFileSync(new URL('./auditCategories.json',import.meta.url)));
+  const matches=createAuditCategoryMatcher(source);
+  for(const term of ['denieth','doeth','sittest','diddest','hadst','hath','thou','musick','bdellium'])assert.equal(matches(word(term),'archaic'),true,term);
+  for(const term of ['best','rest','priest','teeth','seth','nazareth','greatest','twentieth'])assert.equal(matches(word(term),'archaic'),false,term);
+  assert.equal(matches(word('denieth'),'all',['archaic']),false);
+});
