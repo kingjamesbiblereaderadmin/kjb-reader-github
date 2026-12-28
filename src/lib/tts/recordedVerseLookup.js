@@ -5,7 +5,7 @@ const VERSE_REF = /^[A-Z0-9]{2,4}:[1-9]\d{0,2}:[1-9]\d{0,2}$/;
 // Psalm superscription ("PSA:3:sub"), a stanza name ("PSA:119:h1"), a colophon
 // ("ROM:16:col"), a closing line, a testament title page and a book name.
 const NOTE_REF = /^[A-Z0-9]{2,4}:\d{1,3}:[A-Za-z0-9-]{1,24}$/;
-const isRecordingRef = ref => VERSE_REF.test(ref) || NOTE_REF.test(ref);
+const isRecordingRef = ref => VERSE_REF.test(ref) || (NOTE_REF.test(ref) && !/:\d+$/.test(ref));
 
 export function verseAudioRef(book, chapter, verse) {
   const ref = [book, chapter, verse].join(':');

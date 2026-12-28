@@ -53,7 +53,7 @@ export default function RecordedVersePlayer({ player }) {
         </div>
       </div>
       {state.row && <p className="font-serif text-base leading-relaxed text-foreground">{parts.result.map((part,i)=><React.Fragment key={i}>{part.before}<span className={clock&&speaking===i?'rounded bg-yellow-200 text-black':''}>{part.word}</span></React.Fragment>)}{parts.tail}</p>}
-      {state.row && <p className="text-xs text-muted-foreground">{clock?'Measured word highlighting · listen and check synchronisation':state.timing?'Word timestamps could not be matched reliably to the printed text.':'Word timestamps not available yet.'}</p>
+      {state.row && <p className="text-xs text-muted-foreground">{clock?'Measured word highlighting · listen and check synchronisation':state.timing?'Word timestamps could not be matched reliably to the printed text.':'Word timestamps not available yet.'}</p>}
       {state.phase === 'loading' && <p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> {state.trial ? 'Generating and measuring trial…' : 'Finding saved MP3…'}</p>}
       <audio ref={audioRef} controls preload="none" onError={mediaError} onEnded={ended} className="block w-full max-w-full"
         aria-label="Recorded Bible verse audio" />
