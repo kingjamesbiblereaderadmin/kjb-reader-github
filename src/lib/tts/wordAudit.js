@@ -25,18 +25,29 @@ function addUnit(words,unit){
     entry.count++;words.set(t.word,entry);
   }
 }
+// All views and occurrence counters use the same canonical spoken order.
+// A book's title precedes its chapters; headings precede their stanza, and
+// closing notes follow the last printed verse.
+export function compareAuditUnits(books){
+  const order=new Map(books.map((b,i)=>[b.abbr,i]));
+  const position=unit=>{
+    const part=unit.ref.split(':')[2];
+    return part==='title'?-3:part==='book-full'?-2:part==='chapter'?-2:part==='sub'?-1:/^h\d+$/.test(part)?2*Number(part.slice(1))-1:/^\d+$/.test(part)?2*Number(part):part==='col'?1000:1001;
+  };
+  return (a,b)=>(order.get(a.ref.split(':')[0])??999)-(order.get(b.ref.split(':')[0])??999)||a.chapter-b.chapter||position(a)-position(b);
+}
 export function buildWordList(books,bible,versesForChapter,noteUnits){
-  const words=new Map();
+  const words=new Map(),units=[...(noteUnits||[])];
   for(const book of books){
     const chapters=bible[book.apiName]||{};
     for(const chapter of Object.keys(chapters).map(Number).filter(n=>Number.isInteger(n)&&n>0).sort((a,b)=>a-b)){
       for(const {verse,text} of (versesForChapter?.(book.apiName,chapter)??chapters[chapter])){
         if(!Number.isInteger(Number(verse))||Number(verse)<1)continue;
-        addUnit(words,{ref:verseAudioRef(book.abbr,chapter,Number(verse)),book:book.shortName,chapter,verse:Number(verse),text});
+        units.push({ref:verseAudioRef(book.abbr,chapter,Number(verse)),book:book.shortName,chapter,verse:Number(verse),text});
       }
     }
   }
-  for(const unit of noteUnits||[])addUnit(words,unit);
+  for(const unit of units.sort(compareAuditUnits(books)))addUnit(words,unit);
   return [...words.values()].sort((a,b)=>a.word.localeCompare(b.word));
 }
 export function migrateMarks(marks,words){

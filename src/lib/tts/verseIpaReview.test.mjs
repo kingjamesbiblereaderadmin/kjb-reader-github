@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {alignedVerseIpa,auditSection,collectAuditUnits,matchesAuditReference} from './verseIpaReview.js';
+import {alignedVerseIpa,auditSection,collectAuditUnits,matchesAuditReference,readingAuditPage,matchesAuditSection,sectionTextMatches,orderedAuditMatches,matchesAuditPhrase} from './verseIpaReview.js';
 import {buildWordList} from './wordAudit.js';
 const books=[{abbr:'PHM',shortName:'Philemon',apiName:'Philemon',name:'The Epistle of Paul to Philemon'}];
 test('verse explorer retains verse, title, chapter, stanza and end-note units independent of word filters',()=>{
@@ -19,4 +19,42 @@ test('word IPA uses measured intervals rather than a raw phoneme stream',()=>{
   assert.deepEqual(alignedVerseIpa('Paul Paul',timing,tokens,1).map(x=>x.ipa),['pɔːl','pəʊl']);
   assert.deepEqual(alignedVerseIpa('Paul Paul',null,tokens,1).map(x=>x.ipa),[null,null]);
   assert.deepEqual(alignedVerseIpa('round about',{words:[{text:'roundabout',start:0,end:1}]},tokens,1).map(x=>x.ipa),[null,null]);
+});
+
+test('every repeated word is paged in printed order, with each occurrence mark independent',()=>{
+  const notes=[{ref:'PHM:0:book-full',book:'Philemon',chapter:0,verse:0,text:'The Epistle of Paul to Paul'}];
+  const words=buildWordList(books,{Philemon:{1:[{verse:1,text:'Paul and Paul'}]}},null,notes);
+  const units=collectAuditUnits(words,books);
+  const refs=new Set(['PHM:0:book-full']);
+  const result=readingAuditPage(words,units,{refs,pageSize:4});
+  assert.equal(result.total,6);
+  assert.deepEqual(result.visible.map(x=>x.row.word),['the','epistle','of','paul']);
+  assert.deepEqual(readingAuditPage(words,units,{refs,page:1,pageSize:4}).visible.map(x=>[x.row.word,x.row.refs[x.index].occurrence]),[['to',1],['paul',2]]);
+  const marks={paul:{occurrences:{'PHM:0:book-full#1':{result:'pass'}}}};
+  const unresolved=readingAuditPage(words,units,{refs,marks,show:'unmarked'});
+  assert.equal(unresolved.total,5);
+  assert.deepEqual(unresolved.visible.filter(x=>x.row.word==='paul').map(x=>x.row.refs[x.index].occurrence),[2]);
+});
+test('single-word occurrence navigation includes title and stanza before verse, colophon and end after it',()=>{
+  const b={abbr:'PSA',apiName:'Psalms',shortName:'Psalms'};
+  const notes=['end','col','h1','sub','chapter'].map(s=>({ref:'PSA:1:'+s,book:'Psalms',chapter:1,verse:0,text:'Lord'}));
+  notes.push({ref:'PSA:0:book-full',book:'Psalms',chapter:0,verse:0,text:'Lord'});
+  const words=buildWordList([b],{Psalms:{1:[{verse:1,text:'Lord, Lord'}]}},null,notes);
+  assert.deepEqual(words[0].refs.map(v=>v.ref),['PSA:0:book-full','PSA:1:chapter','PSA:1:sub','PSA:1:h1','PSA:1:1','PSA:1:1','PSA:1:col','PSA:1:end']);
+  assert.deepEqual(words[0].refs.map(v=>v.verseIndex),[1,2,3,4,5,5,6,7]);
+});
+test('section search supports printed phrases, names and spoken chapter numbers',()=>{
+  const book={ref:'PHM:0:book-full',text:'The Epistle of Paul to Philemon',label:'Philemon · book name',chapter:0};
+  const verse={ref:'PHM:1:1',text:'Paul wrote of the epistle',chapter:1};
+  const chapter={ref:'PHM:1:chapter',text:'Chapter 1',chapter:1};
+  const units=[book,chapter,verse];
+  assert.equal(sectionTextMatches(chapter,'chapter one'),true);
+  assert.equal(sectionTextMatches(chapter,'chapter 1'),true);
+  assert.equal(sectionTextMatches(chapter,'chapter ten'),false);
+  assert.equal(sectionTextMatches({...chapter,text:'Chapter 119',chapter:119},'chapter one hundred and nineteen'),true);
+  assert.equal(matchesAuditSection(book.ref,'notes'),true);
+  assert.equal(matchesAuditSection(verse.ref,'notes'),false);
+  assert.equal(matchesAuditPhrase(book,'Epistle of Paul'),true);
+  assert.equal(matchesAuditPhrase(verse,'Epistle of Paul'),false);
+  assert.deepEqual(orderedAuditMatches(units,new Set([verse.ref,book.ref])).map(u=>u.ref),[book.ref,verse.ref]);
 });

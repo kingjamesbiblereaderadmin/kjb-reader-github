@@ -1,5 +1,5 @@
 import {wordClockTokens,buildWordClock} from './wordClock.js';
-import {printedText,wordTokens,verseMark,reviewCounts} from './wordAudit.js';
+import {printedText,wordTokens,verseMark,reviewCounts,compareAuditUnits} from './wordAudit.js';
 import {phonemesInRange} from './phonemeDecode.js';
 
 export const AUDIT_SECTIONS=[['all','All sections'],['notes','All headings and notes'],['verse','Bible verses'],['title','Testament title pages'],['book-full','Full book names'],['chapter','Chapter announcements'],['sub','Subscripts / superscriptions'],['stanza','Stanza headings'],['col','Colophons'],['end','End notes']];
@@ -13,12 +13,7 @@ export function collectAuditUnits(words,books){
     const {ref,label,book,chapter,verse,text}=r;
     byRef.set(ref,{ref,label,book,chapter,verse,text});
   }
-  const order=new Map(books.map((b,i)=>[b.abbr,i]));
-  const position=r=>{
-    const kind=auditSection(r.ref);
-    return kind==='title'?-3:kind==='book-full'?-2:kind==='chapter'?-2:kind==='sub'?-1:kind==='stanza'?2*Number(r.ref.split(':')[2].slice(1))-1:kind==='verse'?2*r.verse:kind==='col'?1000:1001;
-  };
-  return [...byRef.values()].sort((a,b)=>(order.get(a.ref.split(':')[0])??999)-(order.get(b.ref.split(':')[0])??999)||a.chapter-b.chapter||position(a)-position(b));
+  return [...byRef.values()].sort(compareAuditUnits(books));
 }
 export function matchesAuditReference(unit,query,books){
   if(!query.trim())return true;
@@ -101,16 +96,11 @@ export function sectionTextMatches(unit,query){
   if(includesPhrase(printedText(unit.text),query)||includesPhrase(unit.label,query))return true;
   return auditSection(unit.ref)==='chapter'&&includesPhrase('Chapter '+sayChapterNumber(unit.chapter),query);
 }
-// An exact phrase is more relevant than words that merely co-occur. Within
-// each relevance tier the input's canonical reading order is preserved.
-export function orderedAuditMatches(units,refs,query=''){
-  if(!refs)return [];
-  const exact=[],loose=[];
-  const phrase=searchPhrase(query);
-  for(const u of units){
-    if(!refs.has(u.ref))continue;
-    if(phrase.includes(' ')&&includesPhrase(printedText(u.text),phrase))exact.push(u);
-    else loose.push(u);
-  }
-  return [...exact,...loose];
+// Never rearrange Scripture by relevance; phrase matching narrows the
+// candidate set instead. All views retain the canonical spoken order.
+export function matchesAuditPhrase(unit,query){
+  return !!searchPhrase(query)&&includesPhrase(printedText(unit.text),query);
+}
+export function orderedAuditMatches(units,refs){
+  return refs?units.filter(u=>refs.has(u.ref)):[];
 }

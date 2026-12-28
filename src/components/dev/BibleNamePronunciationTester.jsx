@@ -5,7 +5,7 @@ import { BIBLE_BOOKS } from '@/lib/bibleData';
 import { fetchChapterSync, resolveSubscript, resolveColophon, resolveEndMarker } from '@/lib/bibleApi';
 import { loadOverrides } from '@/lib/bibleTextOverrides';
 import VerseIpaExplorer from '@/components/dev/VerseIpaExplorer';
-import { auditSection, AUDIT_SECTIONS, matchesAuditReference, collectAuditUnits, readingAuditPage, matchesAuditSection, sectionTextMatches, orderedAuditMatches } from '@/lib/tts/verseIpaReview';
+import { AUDIT_SECTIONS, matchesAuditReference, collectAuditUnits, readingAuditPage, matchesAuditSection, sectionTextMatches, orderedAuditMatches, matchesAuditPhrase } from '@/lib/tts/verseIpaReview';
 import { buildWordList, displayRef, occurrenceLabel, occurrenceKey, printedText, verseMark, verseStatus, reviewCounts, fixLines } from '@/lib/tts/wordAudit';
 import { auditNoteUnits } from '@/lib/tts/auditNoteUnits';
 import useRecordedVersePlayer from '@/hooks/useRecordedVersePlayer';
@@ -43,6 +43,7 @@ export default function BibleNamePronunciationTester() {
   const [sectionText,setSectionText]=useState('');
   const [ipaRef,setIpaRef]=useState('GEN:1:1');
   const [matchWord, setMatchWord] = useState(true);
+  const [multiMode,setMultiMode]=useState('auto');
   const [sort, setSort] = useState(()=>readView().sortMode===2?readView().sort??'auto':'auto');
   const [pickedRef,setPickedRef]=useState('');
   const [trials, setTrials] = useState({});
@@ -50,7 +51,7 @@ export default function BibleNamePronunciationTester() {
   const [detecting, setDetecting] = useState('');
   const [audioRevisions,setAudioRevisions]=useState({});
   const [page, setPage] = useState(()=>readView().legacyPosition&&readView().after==='abundantly'?0:(readView().page??0));
-  const [refIndex, setRefIndex] = useState(()=>readView().refIndex??{});
+  const [refIndex, setRefIndex] = useState(()=>readView().readingOrderVersion===1?readView().refIndex??{}:{});
   const [drafts, setDrafts] = useState({});
   const [respells, setRespells] = useState({});
   const [status, setStatus] = useState('Loading the PCE text…');
@@ -65,7 +66,7 @@ export default function BibleNamePronunciationTester() {
         const versesForChapter = (book, chapter) => fetchChapterSync(book, chapter)?.verses;
         const list = buildWordList(BIBLE_BOOKS, data, versesForChapter, auditNoteUnits(BIBLE_BOOKS, data, versesForChapter, {subscript:resolveSubscript,colophon:resolveColophon,end:resolveEndMarker}));
         const saved=readView();
-        if(saved.legacyPosition){setRefIndex(Object.fromEntries(Object.entries(saved.refIndex||{}).map(([word,index])=>[word,Math.max(0,list.find(w=>w.word===word)?.refs.findIndex(v=>v.verseIndex===index+1)??0)])));}
+        if(saved.legacyPosition&&saved.readingOrderVersion===1){setRefIndex(Object.fromEntries(Object.entries(saved.refIndex||{}).map(([word,index])=>[word,Math.max(0,list.find(w=>w.word===word)?.refs.findIndex(v=>v.verseIndex===index+1)??0)])));}
         setWords(list);
         setStatus('');
       })
@@ -75,7 +76,7 @@ export default function BibleNamePronunciationTester() {
 
   useEffect(() => {
     if(!words.length)return;
-    try { localStorage.setItem(VIEW, JSON.stringify({after,show,category,excludedCategories,custom,page,refIndex,auditTab,sort,sortMode:2})); } catch {}
+    try { localStorage.setItem(VIEW, JSON.stringify({after,show,category,excludedCategories,custom,page,refIndex,auditTab,sort,sortMode:2,readingOrderVersion:1})); } catch {}
   }, [after,show,category,excludedCategories,custom,page,refIndex,auditTab,sort,words.length]);
 
   const active = player.state.row;
@@ -100,11 +101,14 @@ export default function BibleNamePronunciationTester() {
   const sharedRefs = useMemo(()=>{
     if(searchTerms.length<2)return referenceRefs;
     const sets=searchTerms.map(term=>new Set(categoryWords.filter(w=>matchWord?w.word===term:w.word.includes(term)).flatMap(w=>w.refs.map(v=>v.ref))));
-    return new Set([...sets[0]].filter(ref=>sets.every(s=>s.has(ref))&&(!referenceRefs||referenceRefs.has(ref))));
-  },[categoryWords,searchTerms,matchWord,referenceRefs]);
+    const sameUnit=new Set([...sets[0]].filter(ref=>sets.every(s=>s.has(ref))&&(!referenceRefs||referenceRefs.has(ref))));
+    if(multiMode==='any'||(multiMode==='auto'&&(/[,;]/.test(find)||!matchWord)))return sameUnit;
+    const phrase=new Set(units.filter(u=>sameUnit.has(u.ref)&&matchesAuditPhrase(u,find.replace(/[,;]+/g," "))).map(u=>u.ref));
+    return multiMode==='phrase'||phrase.size?phrase:sameUnit;
+  },[categoryWords,searchTerms,matchWord,referenceRefs,multiMode,find,units]);
   const readingOrder=sort==='reading'||(sort==='auto'&&sharedRefs!==null);
   const effectiveSort=sort==='auto'?'az':sort;
-  const matchedUnits=useMemo(()=>orderedAuditMatches(units,sharedRefs,find),[units,sharedRefs,find]);
+  const matchedUnits=useMemo(()=>orderedAuditMatches(units,sharedRefs),[units,sharedRefs]);
   const selectedUnit=sharedRefs&&pickedRef!=='all'?(matchedUnits.find(u=>u.ref===pickedRef)||matchedUnits[0]):null;
   const selectedUnitIndex=selectedUnit?matchedUnits.indexOf(selectedUnit):-1;
   const coordinatedRefs=useMemo(()=>selectedUnit?new Set([selectedUnit.ref]):sharedRefs,[selectedUnit,sharedRefs]);
@@ -292,6 +296,13 @@ export default function BibleNamePronunciationTester() {
         <label className="flex items-center gap-2 text-xs py-2">
           <input type="checkbox" checked={matchWord} onChange={e=>{setMatchWord(e.target.checked);setPage(0);}} /> Match word
         </label>
+        {searchTerms.length>1&&<label className="text-xs">Multiple-word matching
+          <select value={multiMode} onChange={e=>changeView(()=>{setMultiMode(e.target.value);setPickedRef('');setPage(0);})} className="block rounded-lg border border-border bg-background px-2 py-1 text-sm">
+            <option value="auto">Automatic (phrase first; commas = any order)</option>
+            <option value="phrase">Exact phrase</option>
+            <option value="any">Words in the same unit (any order)</option>
+          </select>
+        </label>}
         <label className="text-xs">Show
           <select value={show} onChange={e => changeView(() => { setShow(e.target.value); setPage(0); })}
             className="block rounded-lg border border-border bg-background px-2 py-1 text-sm">
@@ -319,7 +330,7 @@ export default function BibleNamePronunciationTester() {
             <option value="count-asc">Fewest occurrences first</option>
           </select>
         </label>
-        <button onClick={()=>changeView(()=>{setAfter('');setFind('');setReference('');setSection('all');setSectionText('');setMatchWord(true);setCategory('all');setExcludedCategories([]);setShow('unmarked');setSort('auto');setPickedRef('');setPage(0);})} className={button}>Start from A / clear filters</button>
+        <button onClick={()=>changeView(()=>{setAfter('');setFind('');setReference('');setSection('all');setSectionText('');setMatchWord(true);setMultiMode('auto');setCategory('all');setExcludedCategories([]);setShow('unmarked');setSort('auto');setPickedRef('');setPage(0);})} className={button}>Start from A / clear filters</button>
         <button onClick={copyFixes} className={button}>Copy Fix list</button>
       </div>
       {find.trim() && <p className="text-xs text-muted-foreground">{matchWord ? 'Exact word' : 'Partial word'} search for “{find.trim()}”: {total.toLocaleString()} match{total === 1 ? '' : 'es'} within the selected categories, exclusions and review status.</p>}
