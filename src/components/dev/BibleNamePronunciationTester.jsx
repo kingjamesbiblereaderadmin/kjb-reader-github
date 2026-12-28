@@ -320,9 +320,8 @@ export default function BibleNamePronunciationTester() {
                   onChange={e => setDrafts(p => ({ ...p, [draftKey]: e.target.value }))}
                   className="rounded-lg border border-border bg-background px-2 py-1 text-sm" />
                 <button onClick={() => tryIpa(row, verse, ipa.trim())} disabled={!ipa.trim() || (player.state.phase === 'loading' && player.state.trial)} className={button}>Try IPA</button>
-                {trials[trialKey] && <audio key={trials[trialKey].url} src={trials[trialKey].url} controls preload="auto" aria-label={'Trial recording for ' + row.word}
-                  onPlay={e => { player.stop(); e.currentTarget.playbackRate = player.rate; }} className="block w-full" />}
-                {trials[trialKey] && <span className="self-center text-xs text-muted-foreground">Trial ready: press play above to hear the Azure take. “Play verse” plays the saved recording.</span>}
+                {trials[trialKey] && <button type="button" onClick={()=>player.playTrial(verse, async()=>trials[trialKey].url)} className={button}>Replay trial</button>}
+                {trials[trialKey] && <span className="self-center text-xs text-muted-foreground">Trial ready. Replay trial uses the shared recording player. “Play verse” plays the saved recording.</span>}
               </div>
               <div className="flex flex-wrap gap-2">
                 <input aria-label={'Respell to try for ' + row.word + ' in ' + displayRef(verse)} placeholder="Respell to try, e.g. mel-KIZ-uh-dek"
