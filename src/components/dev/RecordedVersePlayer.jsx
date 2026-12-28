@@ -15,7 +15,10 @@ export default function RecordedVersePlayer({ player }) {
     if(!audio||!clock||!words?.length)return;
     return watchWordHighlight(audio,clock,index=>{
       for(const node of verseTextRef.current?.querySelectorAll('[data-audit-word][data-current-word]')||[])node.removeAttribute('data-current-word');
-      if(index>=0)words[index]?.setAttribute('data-current-word','');
+      if(index>=0){
+        const [first,last]=clock.groups?.[index]||[index,index];
+        for(let word=first;word<=last;word++)words[word]?.setAttribute('data-current-word','');
+      }
     });
   },[clock,audioRef,text]);
   const parts=useMemo(()=>{
@@ -51,7 +54,7 @@ export default function RecordedVersePlayer({ player }) {
         </div>
       </div>
       {state.row && <p ref={verseTextRef} className="font-serif text-base leading-relaxed text-foreground">{parts.result.map((part,i)=><React.Fragment key={i}>{part.before}<span data-audit-word={i} className="data-[current-word]:rounded data-[current-word]:bg-yellow-200 data-[current-word]:text-black">{part.word}</span></React.Fragment>)}{parts.tail}</p>}
-      {state.row && <p className="text-xs text-muted-foreground">{clock?'Measured word highlighting · listen and check synchronisation':state.timing?'Word timestamps could not be matched reliably to the printed text.':'Word timestamps not available yet.'}</p>}
+      {state.row && <p className="text-xs text-muted-foreground">{clock?(clock.groups?.some(Boolean)?'Measured highlighting · numbers or compounds recognised together share one measured span':'Measured word highlighting · listen and check synchronisation'):state.timing?'Word timestamps could not be matched reliably to the printed text.':'Word timestamps not available yet.'}</p>}
       {state.phase === 'loading' && <p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> {state.trial ? 'Generating and measuring trial…' : 'Finding saved MP3…'}</p>}
       <audio ref={audioRef} controls preload="none" onError={mediaError} onEnded={ended} className="block w-full max-w-full"
         aria-label="Recorded Bible verse audio" />

@@ -3,6 +3,51 @@ export const wordClockTokens = (text) => [...String(text || '').matchAll(/[\p{L}
 const tokens = text => wordClockTokens(text).map(m=>m[0]);
 const normal = (word) => String(word || '').normalize('NFKD').toLowerCase().replace(/æ/g, 'ae').replace(/[^\p{L}\p{N}]/gu, '');
 
+// Speech recognition may write numbers as digits and join printed words
+// ("round about" -> "roundabout", "ill favoured" -> "ill-favored"). A single
+// measured boundary cannot be divided into several invented word boundaries.
+const equivalent = word=>word.replace(/favoured/g,'favored').replace(/favour/g,'favor').replace(/honour/g,'honor').replace(/colour/g,'color').replace(/labour/g,'labor');
+const numbers = Object.fromEntries('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ').map((w,i)=>[w,i]));
+Object.assign(numbers,{a:1,an:1,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,threescore:60,fourscore:80});
+function numberValue(words) {
+  let total=0,part=0,seen=false;
+  for(const w of words){
+    if(w==='and'){if(!seen)return null;continue;}
+    if(Object.hasOwn(numbers,w)){part+=numbers[w];seen=true;continue;}
+    if(w==='hundred'){part=Math.max(1,part)*100;seen=true;continue;}
+    if(w==='thousand'||w==='million'){total+=Math.max(1,part)*(w==='thousand'?1000:1000000);part=0;seen=true;continue;}
+    return null;
+  }
+  return seen?total+part:null;
+}
+function sameSpan(a,b){
+  if(equivalent(a.join(''))===equivalent(b.join('')))return true;
+  return b.length===1&&/^\d+$/.test(b[0])&&numberValue(a)===Number(b[0]);
+}
+// Find an ordered segmentation of a gap between matching anchors. A one
+// for one spelling error retains its own timing; merged recognised numbers
+// and compounds retain their honest full measured span. Prefer exact groups
+// over guessing substitutions; reject a gap whose words have no measured span.
+function mapGap(source,target){
+  const n=source.length,m=target.length,memo=new Map();
+  function solve(i,j){
+    if(i===n&&j===m)return {score:0,spans:[]};
+    if(i===n||j===m)return null;
+    const key=i+','+j;if(memo.has(key))return memo.get(key);
+    let best=null;
+    for(let a=1;a<=Math.min(10,n-i);a++)for(let b=1;b<=Math.min(10,m-j);b++){
+      const exact=sameSpan(source.slice(i,i+a),target.slice(j,j+b));
+      // Multiple unknown tokens must not be assigned a fabricated boundary.
+      if(!exact&&!(a===1&&b===1)&&!(n===1&&a===1&&b===m))continue;
+      const next=solve(i+a,j+b);if(!next)continue;
+      const score=next.score+(exact?4*(a+b):a===1&&b===1?1:0);
+      if(!best||score>best.score)best={score,spans:[[i,j,a,b],...next.spans]};
+    }
+    memo.set(key,best);return best;
+  }
+  return solve(0,0)?.spans||null;
+}
+
 export function buildWordClock(text, recording) {
   const source = tokens(text).map(normal);
   const heard = recording?.words || [];
@@ -21,7 +66,7 @@ export function buildWordClock(text, recording) {
   if (n === 1) { const clock = [heard[m - 1].end]; clock.starts = [heard[0].start]; return clock; }
   // Short chapter labels may recognise a number as several spoken words.
   const numericLabel = n <= 3 && source.some((word) => /^\d+$/.test(word)) && table[0][0] > 0;
-  if (!numericLabel && table[0][0] / Math.max(n, m) < 0.55) return null;
+  if (!numericLabel && table[0][0] / Math.max(n, m) < 0.55 && !sameSpan(source,target)) return null;
   // A fully matching count and exact words in identical positions are strong
   // evidence for substitutions (e.g. "denieth" recognised as "denied").
   // Prefer the positional alignment if it matches as many tokens as the LCS;
@@ -40,6 +85,7 @@ export function buildWordClock(text, recording) {
   }
   const ends = new Array(n);
   const starts = new Array(n);
+  const groups = new Array(n);
   let previousSource = -1, previousHeard = -1;
   for (const [si, hi] of [...anchors, [n, m]]) {
     // The recogniser may spell a run of archaic words differently. If both
@@ -47,20 +93,18 @@ export function buildWordClock(text, recording) {
     // in order rather than stamping the entire run with its first onset.
     const printedGap = si - previousSource - 1;
     const heardGap = hi - previousHeard - 1;
-    if (printedGap === heardGap) {
-      for (let k=1;k<=printedGap;k++) {
-        const measured=heard[previousHeard+k];
-        starts[previousSource+k]=measured.start;
-        ends[previousSource+k]=measured.end;
+    if(printedGap>0){
+      const spans=mapGap(source.slice(previousSource+1,si),target.slice(previousHeard+1,hi));
+      if(!spans)return null;
+      for(const [pi,hj,pc,hc] of spans){
+        const first=previousSource+1+pi,last=first+pc-1;
+        const heardFirst=previousHeard+1+hj,heardLast=heardFirst+hc-1;
+        for(let k=first;k<=last;k++){
+          starts[k]=heard[heardFirst].start;
+          ends[k]=heard[heardLast].end;
+          if(pc>1)groups[k]=[first,last];
+        }
       }
-    } else if (printedGap === 1 && heardGap > 0) {
-      // One respelt or hyphenated word can produce several recogniser tokens.
-      starts[previousSource+1]=heard[previousHeard+1].start;
-      ends[previousSource+1]=heard[hi-1].end;
-    } else if (printedGap > 0) {
-      // No individual measured boundary exists for every printed word here.
-      // Do not manufacture timings or jump several highlights at once.
-      return null;
     }
     if (si < n) { ends[si] = heard[hi].end; starts[si] = heard[hi].start; }
     previousSource = si;
@@ -71,6 +115,7 @@ export function buildWordClock(text, recording) {
     starts[k] = Math.max(starts[k - 1], starts[k]);
   }
   ends.starts = starts;
+  ends.groups = groups;
   return ends;
 }
 
@@ -88,7 +133,8 @@ export function speakingWordAt(clock, seconds, playbackRate=1, leadSeconds=0.08)
     const mid = (lo + hi) >>> 1;
     if (starts[mid] <= displayTime) lo = mid + 1; else hi = mid;
   }
-  return lo - 1;
+  const index=lo-1;
+  return clock.groups?.[index]?.[0]??index;
 }
 
 export function completedWordsAt(clock, seconds) {

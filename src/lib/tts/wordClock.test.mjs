@@ -46,3 +46,17 @@ test('word paint follows audio clock, pauses, seeks and stops with no queued ren
   audio.ended=true;audio.dispatchEvent(new Event('ended'));assert.equal(painted.at(-1),-1);
   cleanup();assert.equal(pending.size,0);
 });
+
+test('number and joined-word recognition uses measured multi-word span without invented internal onsets',()=>{
+  const c=buildWordClock('And Enos lived after he begat Cainan eight hundred and fifteen years',measured(['And','Enos','lived','after','he','begat','Canaan','815','years']));
+  assert.ok(c);
+  assert.deepEqual(c.groups[7],[7,10]);
+  assert.deepEqual(c.starts.slice(7,11),[7.2,7.2,7.2,7.2]);
+  assert.equal(speakingWordAt(c,7.3,1,0),7);
+  assert.equal(completedWordsAt(c,7.8),11);
+  assert.equal(speakingWordAt(c,8.3,1,0),11);
+  const joined=buildWordClock('And the ill favoured and leanfleshed kine',measured(['And','the','ill-favored','and','lean-fleshed','kine']));
+  assert.ok(joined);
+  assert.deepEqual(joined.groups[2],[2,3]);
+  assert.equal(speakingWordAt(joined,2.3,1,0),2);
+});
