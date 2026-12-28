@@ -28,6 +28,40 @@ async function goneForGood(url: string) {
   }
 }
 
+// Audit corrections use the HD voice and their own revision suffix. They must
+// never enter the old Ryan bulk queue or wait for its pronunciation gate.
+const auditVoice = 'en-GB-Ryan:DragonHDLatestNeural';
+const auditScope = {voice:auditVoice,ref:{$regex:':p999999$'}};
+const items = page=>Array.isArray(page)?page:(page.items||[]);
+async function alignAuditRows(db,rows,key) {
+  if (!rows.length) return {aligned:0,reused:0,remaining:0,failures:[]};
+  let aligned=0,reused=0;
+  const failures=[];
+  for(let i=0;i<rows.length;i+=5){
+    await Promise.all(rows.slice(i,i+5).map(async row=>{
+      try {
+        const ref=timingReference(row.ref);
+        const timing=items(await db.entities.AudioTiming.filter({audio_url:row.url,voice:row.voice},{limit:10}))
+          .find(t=>t.ref===ref&&t.audio_hash&&Number.isFinite(t.duration)&&t.duration>0&&Array.isArray(t.words)&&t.words.length&&t.words.every(w=>Number.isFinite(w.start)&&Number.isFinite(w.end)&&w.start>=0&&w.end>=w.start));
+        if(timing){
+          if(row.timing_version!==1)await db.entities.TtsClip.update(row.id,{timing_version:1,timing_error:''});
+          reused++;
+          return;
+        }
+        const measured=await measureRecordedWords(row,key);
+        await db.entities.AudioTiming.create(measured);
+        await db.entities.TtsClip.update(row.id,{timing_version:1,timing_error:''});
+        aligned++;
+      }catch(error){
+        // Never delete a manually approved recording, overwrite its IPA, or
+        // ask Azure to synthesise audio. Keep any existing timestamps intact.
+        failures.push({ref:row.ref,error:String(error.message).slice(0,300)});
+      }
+    }));
+  }
+  return {aligned,reused,remaining:failures.length,failures};
+}
+
 // Admin-only backfill over the EXISTING recordings. Never accepts caller audio.
 export default async function(req) {
   try {
@@ -42,6 +76,27 @@ export default async function(req) {
     if (!key) return Response.json({ error: 'Speech key is not configured' }, { status: 503 });
     if (body.chapterKey && !/^[1-3A-Z]{3}:\d{1,3}$/.test(body.chapterKey)) return Response.json({ error: 'Invalid chapter' }, { status: 400 });
     const db = base44.asServiceRole;
+    // Explicit audit-date repairs are restricted to one Singapore calendar
+    // day. Exact existing timings are reused; only missing ones are measured.
+    if(body.auditDay!==undefined){
+      if(typeof body.auditDay!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(body.auditDay))return Response.json({error:'Invalid audit day'},{status:400});
+      const start=new Date(body.auditDay+'T00:00:00+08:00');
+      if(!Number.isFinite(start.getTime()))return Response.json({error:'Invalid audit day'},{status:400});
+      const end=new Date(start.getTime()+86400000);
+      const scope={...auditScope,created_date:{$gte:start.toISOString(),$lt:end.toISOString()}};
+      const count=await db.entities.TtsClip.count(scope);
+      if(count>100)return Response.json({error:'Audit day exceeds safe batch limit of 100 recordings',count},{status:400});
+      const records=items(await db.entities.TtsClip.filter(scope,{sort:'created_date',limit:100}));
+      if(records.length!==count)return Response.json({error:'Audit day changed during listing, retry the backfill',count},{status:409});
+      return Response.json({auditDay:body.auditDay,count,...await alignAuditRows(db,records,key)});
+    }
+    // The creation workflow receives the exact clip ID. Include old HD
+    // takes with timing_version=0 (as well as new takes already timed).
+    if(body.clipId){
+      const auditRows=items(await db.entities.TtsClip.filter({...auditScope,id:String(body.clipId)},{limit:1}));
+      if(auditRows.length)return Response.json(await alignAuditRows(db,auditRows,key));
+    }
+
     // The backfill waits only for the plain library to be complete: measuring a
     // verse before it is voiced would be work redone on the take that replaces
     // it, and it competes for the same run window. It used to wait for the

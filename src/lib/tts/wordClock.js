@@ -27,7 +27,7 @@ export function buildWordClock(text, recording) {
   // Prefer the positional alignment if it matches as many tokens as the LCS;
   // otherwise repeated words could shift the whole run by one position.
   if (n===m&&source.filter((word,index)=>word===target[index]).length===table[0][0]) {
-    const clock=heard.map(w=>w.end);
+    let end=0;const clock=heard.map(w=>(end=Math.max(end,w.end)));
     clock.starts=heard.map(w=>w.start);
     return clock;
   }
