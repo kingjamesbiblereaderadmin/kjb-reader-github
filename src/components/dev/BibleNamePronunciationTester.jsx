@@ -292,8 +292,8 @@ export default function BibleNamePronunciationTester() {
 
       <div className="divide-y divide-border rounded-xl border border-border">
         {visible.map(row => {
-          const savedIndex = Math.min(refIndex[row.word] || 0, row.refs.length - 1);
-          const index = sharedRefs && !sharedRefs.has(row.refs[savedIndex].ref) ? row.refs.findIndex(v=>sharedRefs.has(v.ref)) : savedIndex;
+          const initialIndex = sharedRefs ? Math.max(0,row.refs.findIndex(v=>sharedRefs.has(v.ref))) : 0;
+          const index = Math.min(refIndex[row.word] ?? initialIndex, row.refs.length - 1);
           const verse = row.refs[index];
           const result = verseMark(marks[row.word], verse.ref,verse.occurrence)?.result;
           const draftKey = row.word + '|' + occurrenceKey(verse);
