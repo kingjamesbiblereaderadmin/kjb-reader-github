@@ -3,6 +3,7 @@ import {displayRef,printedText,unitReviewCandidates} from '@/lib/tts/wordAudit';
 import VerseIpaPanel from './VerseIpaPanel';
 import AuditIpaWord from './AuditIpaWord';
 import {previewVerseIpa} from '@/lib/tts/auditIpaPreview';
+import {mergeAuditIpaEstimate} from '@/lib/tts/phonemeDecode';
 
 // Clicking printed words opens exact occurrence editors.
 // Evidence inspection uses this same verse and never changes the search.
@@ -28,7 +29,7 @@ export default function VerseWordReviewGroup({unit,cards,shared,headerControls,r
   const referenceIpa=useMemo(()=>previewVerseIpa(unit,marks,evidence,trialCorrections||[]),[unit.ref,unit.text,marks,evidence,trialCorrections]);
   const ipaPreview=useMemo(()=>{
     const readings=new Map(referenceIpa);
-    for(const row of acoustic.rows||[])if(row.ipa)readings.set(row.offset+':'+row.endOffset,{...readings.get(row.offset+':'+row.endOffset),ipa:row.ipa,acoustic:true,source:'Detected from the actual recording (approximate)'});
+    for(const row of acoustic.rows||[])if(row.ipa){const key=row.offset+':'+row.endOffset;readings.set(key,mergeAuditIpaEstimate(readings.get(key),row));}
     return readings;
   },[referenceIpa,acoustic.rows]);
   let offset=0;

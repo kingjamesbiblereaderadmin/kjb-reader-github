@@ -1,6 +1,7 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {printedWordRoot} from '@/lib/tts/wordAudit';
 import {alignedVerseIpa} from '@/lib/tts/verseIpaReview';
+import {compareIpa} from '@/lib/tts/phonemeDecode';
 import {cancelPhonemeDetection,loadStoredIpaEvidence,recognizeStoredIpa} from '@/lib/tts/phonemeDetect';
 
 const button='rounded-lg border border-border px-3 py-2 text-xs disabled:opacity-40';
@@ -75,7 +76,9 @@ export default function VerseIpaPanel({unit: selected,busy,setBusy,onReviewWord,
           <thead className="bg-muted"><tr><th className="p-2">Printed word</th><th className="p-2">Saved override</th><th className="p-2">Current engine</th><th className="p-2">Dictionary</th><th className="p-2">Detected sounds</th></tr></thead>
           <tbody>{loaded.evidence.readings.map((row,i)=>{
             const measured=detected.get(row.key+'#'+row.occurrence),state=reviewState(row.key,row.occurrence);
-            return <tr key={i} className="border-t border-border align-top"><td className="p-2 font-medium">{state==='available'?<button type="button" className="underline decoration-dotted underline-offset-2" title={'Add '+row.word+' to review'} aria-label={'Add '+row.word+' occurrence '+row.occurrence+' to review'} onClick={()=>onReviewWord(row.key,row.occurrence)}>{row.word}{row.occurrence>1?' · '+row.occurrence:''}</button>:<span>{row.word}{row.occurrence>1?' · '+row.occurrence:''}{state==='editing'&&<span className="block text-muted-foreground font-normal">In review</span>}</span>}</td><td className="p-2">{reading(row.saved)}</td><td className="p-2">{reading(row.current)}</td><td className="p-2">{row.dictionary?<a href={row.dictionary.url} target="_blank" rel="noreferrer" className="underline" title={row.dictionary.accent}>{reading(row.dictionary.ipa)}</a>:'—'}</td><td className="p-2">{measured?.ipa?<><span>[{measured.ipa}]</span><span className="block text-muted-foreground">{measured.start.toFixed(2)}–{measured.end.toFixed(2)}s</span></>:acoustic?'Uncertain / unavailable':'—'}</td></tr>;
+            const expected=row.saved&&row.saved!=='original:'&&!row.saved.startsWith('direct:')?row.saved:row.current||row.dictionary?.ipa;
+            const uncertain=measured?.uncertain||compareIpa(measured?.ipa,expected)==='different';
+            return <tr key={i} className="border-t border-border align-top"><td className="p-2 font-medium">{state==='available'?<button type="button" className="underline decoration-dotted underline-offset-2" title={'Add '+row.word+' to review'} aria-label={'Add '+row.word+' occurrence '+row.occurrence+' to review'} onClick={()=>onReviewWord(row.key,row.occurrence)}>{row.word}{row.occurrence>1?' · '+row.occurrence:''}</button>:<span>{row.word}{row.occurrence>1?' · '+row.occurrence:''}{state==='editing'&&<span className="block text-muted-foreground font-normal">In review</span>}</span>}</td><td className="p-2">{reading(row.saved)}</td><td className="p-2">{reading(row.current)}</td><td className="p-2">{row.dictionary?<a href={row.dictionary.url} target="_blank" rel="noreferrer" className="underline" title={row.dictionary.accent}>{reading(row.dictionary.ipa)}</a>:'—'}</td><td className="p-2">{measured?.ipa?<><span className={uncertain?'text-amber-700 dark:text-amber-300':''}>[{measured.ipa}]{uncertain?'?':''}</span>{uncertain&&<span className="block text-xs text-amber-700 dark:text-amber-300">Listen to confirm</span>}<span className="block text-muted-foreground">{measured.start.toFixed(2)}–{measured.end.toFixed(2)}s</span></>:acoustic?'Uncertain / unavailable':'—'}</td></tr>;
           })}</tbody>
         </table>
       </div>

@@ -674,7 +674,7 @@ export default function BibleNamePronunciationTester() {
           </select>
         </label>
       </div>}
-      <div className="audit-results-heading"><div><h3 className="text-base font-semibold">Review results</h3><p className="text-xs text-muted-foreground">{total.toLocaleString()} {readingOrder?(total===1?'matching occurrence':'matching occurrences'):(total===1?'matching word':'matching words')}</p></div><div className="audit-legend"><span><b>[ IPA ]</b> detected</span><span><b>/ IPA /</b> reference / saved</span><span><b>—</b> unavailable</span><span className="audit-override-tag audit-override-recorded">Custom saved</span></div></div>
+      <div className="audit-results-heading"><div><h3 className="text-base font-semibold">Review results</h3><p className="text-xs text-muted-foreground">{total.toLocaleString()} {readingOrder?(total===1?'matching occurrence':'matching occurrences'):(total===1?'matching word':'matching words')}</p></div><div className="audit-legend"><span><b>[ IPA ]</b> estimated from audio</span><span className="text-amber-700 dark:text-amber-300"><b>?</b> listen to confirm</span><span><b>/ IPA /</b> reference / saved</span><span><b>—</b> unavailable</span><span className="audit-override-tag audit-override-recorded">Custom saved</span></div></div>
       {selectedUnit&&reviewGroups.map(group=>renderReviewGroup(group,true))}
       {readingOrder&&<p className="text-xs text-muted-foreground">Reading order · every matching printed occurrence, including repeated words. Review filters apply to individual occurrences.</p>}
 

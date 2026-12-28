@@ -3,6 +3,7 @@ import {readAuditMp3} from '../../shared/auditRecordingDownload.ts';
 import { buildSsml } from '../../shared/speechSsml.ts';
 import { speechText, IPA_NAMES } from '../../shared/speechText.ts';
 import { WIKTIONARY_IPA } from '../../shared/wiktionaryIpa.ts';
+import {AUDIT_ORDINARY_IPA} from '../../shared/auditOrdinaryIpa.ts';
 import { WIKTIONARY_ARCHAIC } from '../../shared/wiktionaryArchaic.ts';
 import { WIKTIONARY_REVIEWED_NAMES } from '../../shared/wiktionaryReviewedNames.ts';
 import { WIKTIONARY_GREEK_NAMES } from '../../shared/wiktionaryGreekNames.ts';
@@ -59,7 +60,7 @@ export default async function(req) {
     const allPrinted=Array.from(text.replace(/[[\]]/g,'').replace(/([A-Za-z])[¶\uFFFD\u000F]/g,"$1'").replace(/(^|[\s(])[¶\uFFFD\u000F](?=[a-z])/g,'$1Æ').replace(/[¶\uFFFD\u000F]/g,' ').replace(/[\u2019\u2018\u02bc]/g,"'").matchAll(/[A-Za-zÆæ]+(?:[-'][A-Za-zÆæ]+)*/g));
     const ssml=buildSsml(speechText(text).text,'en-GB-Ryan:DragonHDLatestNeural',IPA_NAMES,ref);
     const explicit=Array.from(ssml.matchAll(/<phoneme\b[^>]*\bph="([^"]+)"[^>]*>([^<]+)<\/phoneme>/g)).map(m=>({word:m[2],ipa:m[1]}));
-    const sources=[WIKTIONARY_ARCHAIC,WIKTIONARY_IPA,WIKTIONARY_REVIEWED_NAMES,WIKTIONARY_GREEK_NAMES];
+    const sources=[WIKTIONARY_ARCHAIC,WIKTIONARY_IPA,WIKTIONARY_REVIEWED_NAMES,WIKTIONARY_GREEK_NAMES,AUDIT_ORDINARY_IPA];
     const dictionaryFor=lookup=>{
       const source=sources.map(s=>s[lookup]||s[lookup.replace(/-/g,'')]).find(Boolean);
       return source?{ipa:source.ipa,entry:source.entry,accent:source.accent||'English (accent not asserted here)',url:'https://en.wiktionary.org/w/index.php?title='+encodeURIComponent(source.entry)+'&oldid='+source.revision+'#English'}:null;

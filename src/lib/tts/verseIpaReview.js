@@ -1,6 +1,6 @@
 import {wordClockTokens,buildWordClock} from './wordClock.js';
 import {printedText,printedWordRoot,wordTokens,verseMark,reviewCounts,compareAuditUnits} from './wordAudit.js';
-import {phonemesInRange} from './phonemeDecode.js';
+import {alignPhonemeTokens} from './phonemeDecode.js';
 
 export const AUDIT_SECTIONS=[['all','All sections'],['notes','All headings and notes'],['verse','Bible verses'],['title','Testament title pages'],['book-full','Full book names'],['chapter','Chapter announcements'],['sub','Subscripts / superscriptions'],['stanza','Stanza headings'],['col','Colophons'],['end','End notes']];
 export function auditSection(ref){
@@ -31,10 +31,12 @@ export function matchesAuditReference(unit,query,books){
 export function alignedVerseIpa(text,timing,tokens,duration){
   const plain=printedText(text), words=wordClockTokens(plain);
   const clock=buildWordClock(plain,timing);
+  const attributed=clock?alignPhonemeTokens(clock,tokens,duration):new Map();
   return words.map((m,i)=>{
     if(!clock||clock.groups?.[i]||!Number.isFinite(clock.starts?.[i])||clock[i]<=clock.starts[i]||clock[i]>duration+0.15)return {word:m[0],offset:m.index,endOffset:m.index+m[0].length,ipa:null};
     const start=clock.starts[i],end=Math.min(duration,clock[i]);
-    return {word:m[0],offset:m.index,endOffset:m.index+m[0].length,start,end,ipa:phonemesInRange(tokens,start,end).replace(/\s+/g,'')||null};
+    const estimate=attributed.get(i);
+    return {word:m[0],offset:m.index,endOffset:m.index+m[0].length,start,end,ipa:estimate?.tokens.map(t=>t.token).join('').replace(/\s+/g,'')||null,uncertain:!!estimate?.uncertain,boundaryAdjusted:!!estimate?.boundaryAdjusted};
   });
 }
 

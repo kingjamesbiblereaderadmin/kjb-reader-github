@@ -66,7 +66,7 @@ self.onmessage=async({data})=>{
       const decoded=decodeCtc(tensor.data,tensor.dims[1],tensor.dims[2],vocabulary);
       for(const t of decoded){
         const start=t.start+from,end=t.end+from,mid=(start+end)/2;
-        if(mid>=at&&mid<Math.min(at+step,total))tokens.push({token:t.token,start,end});
+        if(mid>=at&&mid<Math.min(at+step,total))tokens.push({...t,start,end,peak:t.peak+from});
       }
     }
     self.postMessage({id,tokens});

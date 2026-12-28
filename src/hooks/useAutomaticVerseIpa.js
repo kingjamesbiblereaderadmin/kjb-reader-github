@@ -69,7 +69,8 @@ export default function useAutomaticVerseIpa({jobs=[],enabled,busy,setBusy}){
         if(signal.aborted)return;
         const rows=alignedVerseIpa(job.unit.text,timing,detected.tokens,detected.duration);
         const count=rows.filter(row=>row.ipa).length;
-        store({rows,overrideEvidence,phase:count?'done':'unavailable',status:count?'Audio IPA detected for '+count+'/'+rows.length+' '+(rows.length===1?'word.':'words.'):'No reliable word-level IPA could be aligned.'});
+        const uncertain=rows.filter(row=>row.ipa&&row.uncertain).length;
+        store({rows,overrideEvidence,phase:count?'done':'unavailable',status:count?'Audio IPA estimated for '+count+'/'+rows.length+' '+(rows.length===1?'word':'words')+(uncertain?' · '+uncertain+' uncertain; listen to confirm.':'.'):'No reliable word-level IPA could be aligned.'});
       }catch(e){
         if(!signal.aborted&&alive.current){
           const message=e.response?.data?.error||e.message||'Audio IPA unavailable.';
