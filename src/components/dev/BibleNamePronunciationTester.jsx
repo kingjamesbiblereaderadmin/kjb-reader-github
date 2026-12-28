@@ -340,10 +340,14 @@ export default function BibleNamePronunciationTester() {
       }
     });
   };
-  const pushRegenerated=async unit=>{
+  const pushRegenerated=async (unit,rowKey)=>{
     const ref=unit.ref,trial=regenerated[ref];
     if(!trial?.token||applying||trial.requestKey!==JSON.stringify(combinedRequest(pendingCorrections(unit))))return;
-    const update=(phase,message)=>setRegenFeedback(old=>({...old,[ref]:{phase,message}}));
+    const position=renderCards.findIndex(c=>c.key===rowKey),card=renderCards[position];
+    const update=(phase,message)=>{
+      setRegenFeedback(old=>({...old,[ref]:{phase,message}}));
+      if(card)setPushFeedback(old=>({...old,['combined|'+ref]:{scope:feedbackScope,position,card,method:'combined',phase,message}}));
+    };
     if(!trial.timing||!buildWordClock(printedText(unit.text),trial.timing)){update('error','Word timestamps could not be matched reliably. Regenerate before pushing.');return;}
     setApplying('regenerate|'+ref);update('pending','Pushing regenerated recording and word timestamps…');
     try{
@@ -365,7 +369,7 @@ export default function BibleNamePronunciationTester() {
       update('error',e.response?.data?.error||e.message||'Could not push regenerated recording.');
     }finally{setApplying('');}
   };
-  const regenerateControls=unit=>{
+  const regenerateControls=(unit,rowKey)=>{
     const trial=regenerated[unit.ref],feedback=regenFeedback[unit.ref],pending=pendingCorrections(unit);
     const matchesTrial=trial?.requestKey===JSON.stringify(combinedRequest(pending));
     const noun=unit.verse>0?'verse':'section';
@@ -374,11 +378,11 @@ export default function BibleNamePronunciationTester() {
         <button type="button" className={button} disabled={!ready||!!applying||(player.state.phase==='loading'&&player.state.trial)} onClick={()=>regenerateUnit(unit)}>{trial?.pendingToken&&matchesTrial?'Retry regenerated timestamps':pending.length?'Regenerate '+noun+' with '+pending.length+' correction'+(pending.length===1?'':'s'):'Regenerate '+noun}</button>
         {trial&&<><button type="button" className={button} onClick={()=>player.play(unit)}>Replay saved recording</button>
           <button type="button" className={button} onClick={()=>player.playTrial(unit,async()=>trial)}>Replay regenerated take</button>
-          <button type="button" className={button} disabled={!ready||!trial.token||!!applying||!matchesTrial} onClick={()=>pushRegenerated(unit)}>{applying==='regenerate|'+unit.ref?'Pushing…':trial.corrections.length?'Push '+trial.corrections.length+' tested corrections to reader':'Push regenerated '+noun+' to reader'}</button></>}
+          <button type="button" className={button} disabled={!ready||!trial.token||!!applying||!matchesTrial} onClick={()=>pushRegenerated(unit,rowKey)}>{applying==='regenerate|'+unit.ref?'Pushing…':trial.corrections.length?'Push '+trial.corrections.length+' tested corrections to reader':'Push regenerated '+noun+' to reader'}</button></>}
       </div>
       {trial?.corrections.length>0&&<p className="text-xs text-muted-foreground">Tested together: {trial.corrections.map(c=>c.word+' #'+c.occurrence+' ('+(c.reading.startsWith('direct:')?c.reading.slice(7):c.reading==='original:'?'original spelling':c.reading)+')').join(' · ')}</p>}
       {trial&&!matchesTrial&&<p className="text-xs text-muted-foreground">Entered readings changed. Regenerate again before pushing.</p>}
-      <ReaderPushNotice feedback={feedback} onDismiss={()=>setRegenFeedback(old=>{const next={...old};delete next[unit.ref];return next;})}/>
+      <ReaderPushNotice feedback={feedback} onDismiss={()=>{setRegenFeedback(old=>{const next={...old};delete next[unit.ref];return next;});dismissPush("combined|"+unit.ref);}}/>
     </div>;
   };
 
@@ -542,6 +546,7 @@ export default function BibleNamePronunciationTester() {
           const verse = row.refs[index];
           const result = verseMark(marks[row.word], verse.ref,verse.occurrence)?.result;
           const draftKey = row.word + '|' + occurrenceKey(verse);
+          const combinedPending=pendingCorrections(verse).length>1;
           const feedback=pushFeedback[draftKey]?.scope===feedbackScope?pushFeedback[draftKey]:null;
           const feedbackFor=method=>feedback?.method===method?feedback:null;
           const notice=method=><ReaderPushNotice feedback={feedbackFor(method)} onDismiss={()=>dismissPush(draftKey)}/>;
@@ -579,7 +584,7 @@ export default function BibleNamePronunciationTester() {
                 <button onClick={() => approveVerse(row,verse)} disabled={!ready} className={button}>Pass this verse</button>
                 {!extra&&<button onClick={() => approveAll(row)} disabled={!ready} className={button}>Pass all verses</button>}
                 <div className="flex flex-col gap-1">
-                  <button onClick={() => applyFix(row, verse, ipa.trim(),rowKey)} disabled={!ready || !trials[trialKey]?.token || !!applying} className={button}>{applying === trialKey ? 'Pushing…' : feedbackFor('ipa')?.phase==='success'?'Pushed to reader ✓':'Apply fix to reader'}</button>
+                  <button onClick={() => applyFix(row, verse, ipa.trim(),rowKey)} disabled={!ready || !trials[trialKey]?.token || !!applying || combinedPending} className={button}>{applying === trialKey ? 'Pushing…' : feedbackFor('ipa')?.phase==='success'?'Pushed to reader ✓':'Apply fix to reader'}</button>
                   {notice('ipa')}
                 </div>
                 {result && result !== 'unmarked' && <button onClick={() => mark(row, verse, 'unmarked')} disabled={!ready} className={button}>Clear occurrence mark</button>}
@@ -591,7 +596,7 @@ export default function BibleNamePronunciationTester() {
                 <button onClick={() => tryIpa(row, verse, ipa.trim())} disabled={!ipa.trim() || (player.state.phase === 'loading' && player.state.trial)} className={button}>{trials[trialKey]?.pendingToken?'Retry IPA timestamps':'Try IPA'}</button>
                 <button onClick={()=>tryIpa(row,verse,'original:')} disabled={player.state.phase==='loading'&&player.state.trial} className={button}>{trials[originalKey]?.pendingToken?'Retry original timestamps':'Try original spelling (no IPA)'}</button>
                 {trials[originalKey]&&<button onClick={()=>player.playTrial(verse,async()=>trials[originalKey])} className={button}>Replay original spelling trial</button>}
-                {(trials[originalKey]||feedbackFor('original'))&&<div className="flex flex-col gap-1"><button onClick={()=>applyFix(row,verse,'original:',rowKey)} disabled={!ready||!trials[originalKey]?.token||!!applying} className={button}>{applying===originalKey?'Pushing…':feedbackFor('original')?.phase==='success'?'Pushed to reader ✓':'Apply original spelling'}</button>{notice('original')}</div>}
+                {(trials[originalKey]||feedbackFor('original'))&&<div className="flex flex-col gap-1"><button onClick={()=>applyFix(row,verse,'original:',rowKey)} disabled={!ready||!trials[originalKey]?.token||!!applying||combinedPending} className={button}>{applying===originalKey?'Pushing…':feedbackFor('original')?.phase==='success'?'Pushed to reader ✓':'Apply original spelling'}</button>{notice('original')}</div>}
                 {trials[trialKey] && <button type="button" onClick={()=>player.playTrial(verse, async()=>trials[trialKey])} className={button}>Replay trial</button>}
                 {trials[trialKey] && <span className="self-center text-xs text-muted-foreground">{trials[trialKey]?.pendingToken?'Audio ready; timestamps pending. Retry IPA timestamps before applying.':'Trial ready. Replay trial uses the shared recording player. “Play verse” plays the saved recording.'}</span>}
               </div>
@@ -606,13 +611,14 @@ export default function BibleNamePronunciationTester() {
                   disabled={!respellValue.trim() || (player.state.phase === 'loading' && player.state.trial)} className={button}>Convert to IPA and try</button>
                 <button type="button" onClick={()=>player.play(verse)} className={button}>Replay original recording</button>
                 {trials[directKey] && <button type="button" onClick={()=>player.playTrial(verse,async()=>trials[directKey])} className={button}>Replay respell</button>}
-                {(trials[directKey]||feedbackFor('respell'))&&<div className="flex flex-col gap-1"><button type="button" onClick={()=>applyFix(row,verse,'direct:'+respellValue,rowKey)} disabled={!ready||!trials[directKey]?.token||!!applying} className={button}>{applying===directKey?'Pushing…':feedbackFor('respell')?.phase==='success'?'Pushed to reader ✓':'Apply respell to reader'}</button>{notice('respell')}</div>}
+                {(trials[directKey]||feedbackFor('respell'))&&<div className="flex flex-col gap-1"><button type="button" onClick={()=>applyFix(row,verse,'direct:'+respellValue,rowKey)} disabled={!ready||!trials[directKey]?.token||!!applying||combinedPending} className={button}>{applying===directKey?'Pushing…':feedbackFor('respell')?.phase==='success'?'Pushed to reader ✓':'Apply respell to reader'}</button>{notice('respell')}</div>}
                 {trials[directKey]?.pendingToken&&<span className="self-center text-xs text-muted-foreground">Audio ready. Retry respell timestamps before applying.</span>}
                 <span className="self-center text-xs text-muted-foreground">Try respell sends the spelling exactly as entered. All trials measure word timestamps for the highlight preview.</span>
               </div>
+              {combinedPending&&<p className="text-xs text-muted-foreground">Multiple entered corrections in this verse. Try a reading or regenerate the verse, then push the combined take together.</p>}
               {isActive && player.state.trial && player.state.phase === 'loading' && <p role="status" className="text-sm">Preparing trial…</p>}
               {isActive && player.state.trial && player.state.message && <p role="alert" className="text-sm font-medium text-destructive">{player.state.message}</p>}
-              {!selectedUnit&&regenerateControls(verse)}
+              {(!selectedUnit||extra)&&regenerateControls(verse,rowKey)}
               {!selectedUnit&&!extra&&extraPicker(verse,scopeKey(verse,rowKey),[row.word+"|"+occurrenceKey(verse)])}
               {<WordIpaDetection key={draftKey} word={row.word} verse={verse} busy={detecting} setBusy={setDetecting} revision={audioRevisions[verse.ref]} onUseIpa={value=>{setDrafts(p=>({...p,[draftKey]:value}));chooseMode(draftKey,'ipa');}} />}
             </div>

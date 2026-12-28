@@ -5,7 +5,7 @@ import ts from 'typescript';
 const code = readFileSync(new URL('../../../base44/functions/testPronunciation/entry.ts', import.meta.url),'utf8')
   .replace(/^import .*;\n/gm,'').replace('export default async function(req: Request)','async function handler(req: Request)');
 const js = ts.transpileModule(code,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText;
-function mock({failTiming=false,throttleOnce=false,markup=null}={}) {
+function mock({failTiming=false,throttleOnce=false,markup=null,uniqueAudio=false}={}) {
   let measuredCount=0;
   const published = [];
   const uploaded = [];
@@ -18,7 +18,7 @@ function mock({failTiming=false,throttleOnce=false,markup=null}={}) {
     {get:()=> 'test-only-secret'},
     markup|| (text=>'<speak><voice>'+text+'</voice></speak>'),
     text=>({text}),{},
-    async (_url,options)=>{spoken.push(options.body);return new Response(new Uint8Array([1,2,3,4]));},
+    async (_url,options)=>{spoken.push(options.body);return new Response(new Uint8Array([1,2,3,uniqueAudio?spoken.length:4]));},
     async (row,_key,bytes)=>{
       if(failTiming)throw new Error('Alignment failed');
       if(throttleOnce&&++measuredCount===1)throw Object.assign(new Error('Word timestamp service: 429'),{status:429});
@@ -152,7 +152,7 @@ test('original spelling removes only the selected IPA wrapper and keeps a previo
 });
 
 test('regenerate whole verse keeps approved overrides, measures the exact new take and does not create a word override',async()=>{
- const {call,published,spoken,timings}=mock();
+ const {call,published,spoken,timings}=mock({uniqueAudio:true});
  const initial=await call(base);
  assert.equal(initial.status,200);
  assert.equal((await call({...base,action:'apply',audio:initial.data.audio,token:initial.data.token,parent:initial.data.parent,timing:initial.data.timing})).status,200);
@@ -170,6 +170,8 @@ test('regenerate whole verse keeps approved overrides, measures the exact new ta
  assert.equal((await call({...apply,regenerate:false,word:'bow',ipa:'baʊ'})).status,400);
  assert.equal((await call({...apply,timing:{...trial.data.timing,duration:99}})).status,400);
  assert.equal((await call(apply)).status,200);
+ assert.equal(published.length,2);
+ assert.equal(timings.length,2);
  const last=published.at(-1);
  assert.deepEqual(JSON.parse(last.audit_ipa),{'bow#1':'baʊ'});
  assert.equal(last.voice,'en-GB-Ryan:DragonHDLatestNeural');
