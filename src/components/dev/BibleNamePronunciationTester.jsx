@@ -5,7 +5,7 @@ import { BIBLE_BOOKS } from '@/lib/bibleData';
 import { fetchChapterSync, resolveSubscript, resolveColophon, resolveEndMarker } from '@/lib/bibleApi';
 import { loadOverrides } from '@/lib/bibleTextOverrides';
 import VerseIpaExplorer from '@/components/dev/VerseIpaExplorer';
-import { auditSection, AUDIT_SECTIONS, matchesAuditReference, collectAuditUnits } from '@/lib/tts/verseIpaReview';
+import { auditSection, AUDIT_SECTIONS, matchesAuditReference, collectAuditUnits, readingAuditPage } from '@/lib/tts/verseIpaReview';
 import { buildWordList, displayRef, occurrenceLabel, occurrenceKey, printedText, verseMark, verseStatus, reviewCounts, fixLines } from '@/lib/tts/wordAudit';
 import { auditNoteUnits } from '@/lib/tts/auditNoteUnits';
 import useRecordedVersePlayer from '@/hooks/useRecordedVersePlayer';
@@ -42,7 +42,8 @@ export default function BibleNamePronunciationTester() {
   const [section,setSection]=useState('all');
   const [ipaRef,setIpaRef]=useState('GEN:1:1');
   const [matchWord, setMatchWord] = useState(true);
-  const [sort, setSort] = useState(()=>readView().sort??'az');
+  const [sort, setSort] = useState(()=>readView().sortMode===2?readView().sort??'auto':'auto');
+  const [pickedRef,setPickedRef]=useState('');
   const [trials, setTrials] = useState({});
   const [applying, setApplying] = useState('');
   const [detecting, setDetecting] = useState('');
@@ -73,7 +74,7 @@ export default function BibleNamePronunciationTester() {
 
   useEffect(() => {
     if(!words.length)return;
-    try { localStorage.setItem(VIEW, JSON.stringify({after,show,category,excludedCategories,custom,page,refIndex,auditTab,sort})); } catch {}
+    try { localStorage.setItem(VIEW, JSON.stringify({after,show,category,excludedCategories,custom,page,refIndex,auditTab,sort,sortMode:2})); } catch {}
   }, [after,show,category,excludedCategories,custom,page,refIndex,auditTab,sort,words.length]);
 
   const active = player.state.row;
@@ -100,15 +101,18 @@ export default function BibleNamePronunciationTester() {
     const sets=searchTerms.map(term=>new Set(categoryWords.filter(w=>matchWord?w.word===term:w.word.includes(term)).flatMap(w=>w.refs.map(v=>v.ref))));
     return new Set([...sets[0]].filter(ref=>sets.every(s=>s.has(ref))&&(!referenceRefs||referenceRefs.has(ref))));
   },[categoryWords,searchTerms,matchWord,referenceRefs]);
+  const readingOrder=sort==='reading'||(sort==='auto'&&referenceRefs!==null);
+  const effectiveSort=sort==='auto'?'az':sort;
+  const pickedReadingRefs=useMemo(()=>readingOrder&&pickedRef&&sharedRefs?.has(pickedRef)?new Set([pickedRef]):sharedRefs,[readingOrder,pickedRef,sharedRefs]);
   const rows = useMemo(() => {
-    const start = sort === 'az' ? after.trim().toLowerCase() : '';
+    const start = effectiveSort === 'az'&&!readingOrder ? after.trim().toLowerCase() : '';
     const term = find.trim().toLowerCase().replace(/[\u2019\u2018\u02bc]/g,"'").replace(/æ/g,'ae');
     const matched = categoryWords.filter(w => {
       // Search respects category and review status; only start position is bypassed.
       if (term && !searchTerms.some(t=>matchWord?w.word===t:w.word.includes(t))) return false;
       if(sharedRefs && !w.refs.some(v=>sharedRefs.has(v.ref)))return false;
       if (!term && !referenceRefs && start && w.word.localeCompare(start) < 0) return false;
-      if (show === 'all') return true;
+      if (readingOrder||show === 'all') return true;
       const tally = counts.get(w.word);
       if (show === 'fix') return (tally?.fixes || 0) > 0;
       if (show === 'passed') return tally?.passed === w.count;
@@ -117,12 +121,14 @@ export default function BibleNamePronunciationTester() {
     });
     // A–Z is the order the inventory is built in; the count orders rank the
     // heaviest (or lightest) words first, with ties kept alphabetical.
-    return sort === 'az' ? matched : matched.sort((a,b)=> (sort === 'count-desc' ? b.count - a.count : a.count - b.count) || a.word.localeCompare(b.word));
-  }, [categoryWords, after, show, counts, find, sort, matchWord, searchTerms, sharedRefs, referenceRefs]);
+    return readingOrder||effectiveSort === 'az' ? matched : matched.sort((a,b)=> (effectiveSort === 'count-desc' ? b.count - a.count : a.count - b.count) || a.word.localeCompare(b.word));
+  }, [categoryWords, after, show, counts, find, sort, matchWord, searchTerms, sharedRefs, referenceRefs, readingOrder, effectiveSort]);
 
-  const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
-  const current = Math.min(page, pageCount - 1);
-  const visible = rows.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
+  const orderedPage=useMemo(()=>readingOrder?readingAuditPage(rows,units,{refs:pickedReadingRefs,marks,counts,show,page,pageSize:PAGE_SIZE}):null,[readingOrder,rows,units,pickedReadingRefs,marks,counts,show,page]);
+  const total=orderedPage?.total??rows.length;
+  const pageCount=orderedPage?.pageCount??Math.max(1,Math.ceil(total/PAGE_SIZE));
+  const current=orderedPage?.page??Math.min(page,pageCount-1);
+  const visible=orderedPage?.visible??rows.slice(current*PAGE_SIZE,(current+1)*PAGE_SIZE).map(row=>({row,key:row.word,index:null}));
 
   const uniqueVerses=row=>row.refs.filter(v=>v.occurrence===1);
   const matchingVerses=row=>uniqueVerses(row).filter(v=>!sharedRefs||sharedRefs.has(v.ref));
@@ -231,7 +237,7 @@ export default function BibleNamePronunciationTester() {
     const row=words.find(w=>w.word===word);
     const index=row?.refs.findIndex(v=>v.ref===ref&&v.occurrence===occurrence);
     if(index==null||index<0)return;
-    setAfter('');setFind('');setReference('');setSection('all');setExcludedCategories([]);setCategory('custom');setCustom(word);setShow('all');setPage(0);
+    setAfter('');setFind('');setReference('');setSection('all');setPickedRef('');setSort('auto');setExcludedCategories([]);setCategory('custom');setCustom(word);setShow('all');setPage(0);
     setRefIndex(prev=>({...prev,[word]:index}));setAuditTab('review');
   });
 
@@ -258,15 +264,15 @@ export default function BibleNamePronunciationTester() {
             className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
         </label>
         <label className="text-xs">Find Bible reference
-          <input value={reference} onChange={e=>{player.stop();setReference(e.target.value);setRefIndex({});setPage(0);}} placeholder="Genesis 1:1-5 or GEN:0:title" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
+          <input value={reference} onChange={e=>{player.stop();setReference(e.target.value);setPickedRef('');setSort('auto');setRefIndex({});setPage(0);}} placeholder="Genesis 1:1-5 or GEN:0:title" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
         </label>
         <label className="text-xs">Spoken section
-          <select value={section} onChange={e=>changeView(()=>{setSection(e.target.value);setRefIndex({});setPage(0);})} className="block rounded-lg border border-border bg-background px-2 py-1 text-sm">
+          <select value={section} onChange={e=>changeView(()=>{setSection(e.target.value);setPickedRef('');setSort('auto');setRefIndex({});setPage(0);})} className="block rounded-lg border border-border bg-background px-2 py-1 text-sm">
             {AUDIT_SECTIONS.map(([value,label])=><option key={value} value={value}>{label}</option>)}
           </select>
         </label>
         <label className="text-xs">Find word
-          <input value={find} onChange={e => { setFind(e.target.value); setPage(0); }}
+          <input value={find} onChange={e => { setFind(e.target.value);setPickedRef('');setPage(0); }}
             placeholder="Seth, Adam, Enos" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
         </label>
         <label className="flex items-center gap-2 text-xs py-2">
@@ -292,36 +298,39 @@ export default function BibleNamePronunciationTester() {
         <label className="text-xs">Sort
           <select value={sort} onChange={e => changeView(() => { setSort(e.target.value); setPage(0); })}
             className="block rounded-lg border border-border bg-background px-2 py-1 text-sm">
+            <option value="auto">Automatic (reading order for sections / references)</option>
+            <option value="reading">Reading order (every occurrence)</option>
             <option value="az">A to Z</option>
             <option value="count-desc">Most occurrences first</option>
             <option value="count-asc">Fewest occurrences first</option>
           </select>
         </label>
-        <button onClick={()=>changeView(()=>{setAfter('');setFind('');setReference('');setSection('all');setMatchWord(true);setCategory('all');setExcludedCategories([]);setShow('unmarked');setSort('az');setPage(0);})} className={button}>Start from A / clear filters</button>
+        <button onClick={()=>changeView(()=>{setAfter('');setFind('');setReference('');setSection('all');setMatchWord(true);setCategory('all');setExcludedCategories([]);setShow('unmarked');setSort('auto');setPickedRef('');setPage(0);})} className={button}>Start from A / clear filters</button>
         <button onClick={copyFixes} className={button}>Copy Fix list</button>
       </div>
-      {find.trim() && <p className="text-xs text-muted-foreground">{matchWord ? 'Exact word' : 'Partial word'} search for “{find.trim()}”: {rows.length.toLocaleString()} match{rows.length === 1 ? '' : 'es'} within the selected categories, exclusions and review status.</p>}
+      {find.trim() && <p className="text-xs text-muted-foreground">{matchWord ? 'Exact word' : 'Partial word'} search for “{find.trim()}”: {total.toLocaleString()} match{total === 1 ? '' : 'es'} within the selected categories, exclusions and review status.</p>}
       {category === 'custom' && <label className="block text-xs">Names or words (one per line, or separated by commas)
         <textarea value={custom} onChange={e=>{setCustom(e.target.value);setPage(0);}} rows={4} className="mt-1 block w-full rounded-lg border border-border bg-background px-2 py-1 text-sm" />
       </label>}
       {status && <p role="status" className="text-sm">{status}</p>}
-      {sharedRefs && <label className="block text-xs">Shared verse ({sharedRefs.size} matches)
-        <select value="" onChange={e=>{const ref=e.target.value;if(!ref)return;player.stop();setRefIndex(prev=>({...prev,...Object.fromEntries(rows.map(w=>[w.word,w.refs.findIndex(v=>v.ref===ref)]).filter(([,i])=>i>=0))}));}} className="block rounded border border-border bg-background p-2"><option value="">Pick a shared verse</option>{[...sharedRefs].map(ref=><option key={ref} value={ref}>{ref}</option>)}</select>
+      {sharedRefs && <label className="block text-xs">{readingOrder?'Limit to one spoken unit':'Shared verse'} ({sharedRefs.size.toLocaleString()} matches)
+        <select value={readingOrder&&pickedReadingRefs?.has(pickedRef)?pickedRef:''} onChange={e=>{const ref=e.target.value;player.stop();if(readingOrder){setPickedRef(ref);setPage(0);return;}if(!ref)return;setRefIndex(prev=>({...prev,...Object.fromEntries(rows.map(w=>[w.word,w.refs.findIndex(v=>v.ref===ref)]).filter(([,i])=>i>=0))}));}} className="block rounded border border-border bg-background p-2"><option value="">{readingOrder?'All matching spoken units':'Pick a shared verse'}</option>{units.filter(u=>sharedRefs.has(u.ref)).map(u=><option key={u.ref} value={u.ref}>{displayRef(u)}</option>)}</select>
         <span>Adjust each occurrence separately; publish each correction before testing the next so the latest recording includes prior fixes.</span>
       </label>}
+      {readingOrder&&<p className="text-xs text-muted-foreground">Reading order · every matching printed occurrence, including repeated words. Review filters apply to individual occurrences.</p>}
       <RecordedVersePlayer player={player} />
 
       <div className="divide-y divide-border rounded-xl border border-border">
-        {visible.map(row => {
-          const eligible=sharedRefs?row.refs.map((v,i)=>sharedRefs.has(v.ref)?i:-1).filter(i=>i>=0):null;
+        {visible.map(({row,index:orderedIndex,key:rowKey}) => {
+          const eligible=!readingOrder&&sharedRefs?row.refs.map((v,i)=>sharedRefs.has(v.ref)?i:-1).filter(i=>i>=0):null;
           const initialIndex = eligible?.[0] ?? 0;
           const remembered = Math.min(refIndex[row.word] ?? initialIndex, row.refs.length - 1);
-          const index = eligible&&!eligible.includes(remembered)?initialIndex:remembered;
+          const index = orderedIndex??(eligible&&!eligible.includes(remembered)?initialIndex:remembered);
           const scope=eligible||null;
           const nextOccurrence=scope?scope[scope.indexOf(index)+1]:index+1<row.count?index+1:undefined;
           const prevOccurrence=scope?scope[scope.indexOf(index)-1]:index>0?index-1:undefined;
-          const nextVerse=row.refs.findIndex((v,i)=>i>index&&v.occurrence===1&&(!sharedRefs||sharedRefs.has(v.ref)));
-          const prevVerse=row.refs.findLastIndex((v,i)=>i<index&&v.occurrence===1&&v.ref!==row.refs[index].ref&&(!sharedRefs||sharedRefs.has(v.ref)));
+          const nextVerse=readingOrder?-1:row.refs.findIndex((v,i)=>i>index&&v.occurrence===1&&(!sharedRefs||sharedRefs.has(v.ref)));
+          const prevVerse=readingOrder?-1:row.refs.findLastIndex((v,i)=>i<index&&v.occurrence===1&&v.ref!==row.refs[index].ref&&(!sharedRefs||sharedRefs.has(v.ref)));
           const verse = row.refs[index];
           const result = verseMark(marks[row.word], verse.ref,verse.occurrence)?.result;
           const draftKey = row.word + '|' + occurrenceKey(verse);
@@ -333,27 +342,27 @@ export default function BibleNamePronunciationTester() {
           const trialKey = occurrenceKey(verse) + '|' + row.word + '|' + ipa.trim();
           const tally = counts.get(row.word) || { passed: 0, fixes: 0, remaining: row.count };
           const verseState = verseStatus(row, marks[row.word], verse.ref);
-          const isActive = active?.auditWord === row.word && active.ref === verse.ref;
+          const isActive = active?.auditWord === row.word && active.ref === verse.ref && (!readingOrder||active.occurrence===verse.occurrence);
           return (
-            <div key={row.word} className="space-y-2 p-3">
+            <div key={rowKey} className="space-y-2 p-3">
               <p className="text-sm font-semibold text-foreground">
-                {row.word} <span className="font-normal text-muted-foreground">· {row.count.toLocaleString()} occurrences in {row.verseCount.toLocaleString()} verses · {tally.passed} passed · {tally.fixes} fix</span>
+                {readingOrder?printedText(verse.text).slice(verse.start,verse.end):row.word} <span className="font-normal text-muted-foreground">· {row.count.toLocaleString()} occurrences in {row.verseCount.toLocaleString()} verses · {tally.passed} passed · {tally.fixes} fix</span>
                 {tally.remaining === 0
                   ? <span className="ml-2 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white">Pass</span>
                   : <span className="font-normal text-muted-foreground"> · {tally.remaining} remaining</span>}
               </p>
               <p className="text-xs font-medium text-foreground" aria-live="polite">
-                Verse {verse.verseIndex}/{row.verseCount} · {displayRef(verse)} · occurrence {verse.occurrence}/{verse.occurrenceCount}{verse.occurrenceCount > 1 && (result === 'pass' ? ' ✓' : result === 'fix' ? ' (fix)' : '')} · overall {index+1}/{row.count}{verseState && ' · ' + verseState}{isActive && player.state.phase === 'loading' ? ' · Loading…' : ''}
+                Verse {verse.verseIndex}/{row.verseCount} · {displayRef(verse)} · occurrence {verse.occurrence}/{verse.occurrenceCount}{(readingOrder||verse.occurrenceCount > 1) && (result === 'pass' ? ' ✓' : result === 'fix' ? ' (fix)' : '')} · overall {index+1}/{row.count}{verseState && ' · ' + verseState}{isActive && player.state.phase === 'loading' ? ' · Loading…' : ''}
               </p>
               <p className="text-sm text-foreground">{printedText(verse.text).slice(0,verse.start)}<mark className="rounded bg-yellow-200 px-0.5 text-black">{printedText(verse.text).slice(verse.start,verse.end)}</mark>{printedText(verse.text).slice(verse.end)}</p>
               <div className="flex flex-wrap gap-2">
                 <button onClick={() => player.play(verse)} className={button}>Play verse</button>
                 <button onClick={() => player.playAll(matchingVerses(row))} className={button}>Play {sharedRefs?'matching':'all'} verses ({sharedRefs?matchingVerses(row).length:row.verseCount})</button>
                 <button onClick={()=>changeView(()=>{setIpaRef(verse.ref);setAuditTab('verse-ipa');})} className={button}>View verse IPA</button>
-                <button disabled={prevOccurrence==null} onClick={() => navigateVerse(row, prevOccurrence)} className={button}>Previous occurrence</button>
+                {!readingOrder&&<><button disabled={prevOccurrence==null} onClick={() => navigateVerse(row, prevOccurrence)} className={button}>Previous occurrence</button>
                 <button disabled={nextOccurrence==null} onClick={() => navigateVerse(row, nextOccurrence)} className={button}>Next occurrence</button>
                 <button disabled={prevVerse<0} onClick={()=>navigateVerse(row,prevVerse)} className={button}>Previous verse</button>
-                <button disabled={nextVerse<0} onClick={()=>navigateVerse(row,nextVerse)} className={button}>Next verse</button>
+                <button disabled={nextVerse<0} onClick={()=>navigateVerse(row,nextVerse)} className={button}>Next verse</button></>}
                 <button onClick={() => mark(row, verse, 'pass')} disabled={!ready} className={button}>Pass occurrence</button>
                 <button onClick={() => approveVerse(row,verse)} disabled={!ready} className={button}>Pass this verse</button>
                 <button onClick={() => approveAll(row)} disabled={!ready} className={button}>Pass all verses</button>
@@ -396,7 +405,7 @@ export default function BibleNamePronunciationTester() {
 
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <button onClick={() => changeView(() => setPage(current - 1))} disabled={current === 0} className={button}>Previous</button>
-        <span>Page {current + 1} of {pageCount} · {rows.length.toLocaleString()} words</span>
+        <span>Page {current + 1} of {pageCount} · {total.toLocaleString()} {readingOrder?'occurrences':'words'}</span>
         <button onClick={() => changeView(() => setPage(current + 1))} disabled={current >= pageCount - 1} className={button}>Next</button>
       </div>
       </>}
