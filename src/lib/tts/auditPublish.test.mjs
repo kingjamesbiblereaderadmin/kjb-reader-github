@@ -189,3 +189,22 @@ test('whole-verse regeneration does not require an IPA; a throttled timestamp re
  assert.equal(result.status,200);
  assert.deepEqual(JSON.parse(published[0].audit_ipa),{});
 });
+
+test('combined trial sends both exact word occurrences in one take and publishes one timing with both overrides',async()=>{
+ const {call,published,spoken,timings}=mock();
+ const request={ref:'PHM:1:1',text:'Paul and Timothy.',corrections:[{word:'paul',occurrence:1,ipa:'pɔːl'},{word:'timothy',occurrence:1,directRespell:'TIM-uh-thee'}]};
+ const result=await call(request);
+ assert.equal(result.status,200);
+ assert.equal(result.data.corrections.length,2);
+ assert.equal(published.length,0);
+ assert.equal(spoken.length,1);
+ assert.match(spoken[0],/<phoneme alphabet="ipa" ph="pɔːl">Paul<\/phoneme>/);
+ assert.match(spoken[0],/<sub alias="TIM-uh-thee">Timothy<\/sub>/);
+ const apply={...request,action:'apply',audio:result.data.audio,token:result.data.token,parent:result.data.parent,timing:result.data.timing};
+ assert.equal((await call({...apply,corrections:[request.corrections[0]]})).status,400);
+ assert.equal((await call({...apply,corrections:[request.corrections[0],request.corrections[0]]})).status,400);
+ assert.equal((await call(apply)).status,200);
+ assert.equal(spoken.length,1);
+ assert.equal(timings.length,1);
+ assert.deepEqual(JSON.parse(published[0].audit_ipa),{'paul#1':'pɔːl','timothy#1':'direct:TIM-uh-thee'});
+});
