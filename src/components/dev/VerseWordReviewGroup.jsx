@@ -27,7 +27,7 @@ export default function VerseWordReviewGroup({unit,cards,shared,playback,activeP
     <div className="audit-verse-header"><h3 className="text-lg font-semibold text-foreground">{displayRef(unit)}</h3>{summary}</div>
     <div className="audit-verse-reading">
       {activePlayer?React.cloneElement(activePlayer,{ipaPreview}):<p className="audit-verse-text">{highlighted}{text.slice(offset)}</p>}
-      <div className="audit-playback-actions">{playback}</div>
+      {!activePlayer&&playback&&<div className="audit-player-panel audit-player-inactive"><h4 className="audit-player-title">Saved recording</h4>{playback}</div>}
       <p className="text-xs text-muted-foreground">Click any printed word to review its pronunciation.</p>
     </div>
     {(autoInspect||acoustic.rows)&&acoustic.status&&<div role="status" className={"audit-acoustic-status "+(acoustic.phase==='done'?'audit-acoustic-done':'')}><span>{acoustic.status}</span>{acoustic.phase==='error'&&<button type="button" className="underline text-foreground" onClick={onRetryIpa}>Retry</button>}</div>}

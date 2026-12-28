@@ -124,10 +124,10 @@ export function matchesAuditWord(row,terms,exact=true){
   return !terms.length||terms.some(term=>exact?row.word===term:row.word.includes(term));
 }
 // A reference/section constraint must intersect the word search, including
-// a single exact term. Single-word browsing without a constraint keeps the
-// existing per-word occurrence navigation rather than forcing shared mode.
+// a single exact term. A word search finds every matching spoken unit;
+// an empty search retains the ordinary per-word inventory browser.
 export function auditWordSearchRefs(rows,terms,exact=true,scope=null){
-  if(!terms.length||terms.length===1&&scope===null)return scope;
+  if(!terms.length)return scope;
   let refs=scope===null?null:new Set(scope);
   for(const term of terms){
     const found=new Set(rows.filter(row=>matchesAuditWord(row,[term],exact)).flatMap(row=>row.refs.map(v=>v.ref)));
@@ -135,4 +135,11 @@ export function auditWordSearchRefs(rows,terms,exact=true,scope=null){
     if(!refs.size)break;
   }
   return refs;
+}
+
+// Default to all matching units when there are multiple. An explicitly
+// selected unit still retains its existing single-verse review workflow.
+export function selectedAuditUnit(units,pickedRef){
+  if(pickedRef==='all')return null;
+  return units.find(unit=>unit.ref===pickedRef)||(units.length===1?units[0]:null);
 }

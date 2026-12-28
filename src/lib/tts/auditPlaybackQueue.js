@@ -9,3 +9,10 @@ export function nextReviewQueue(queue,event){
   const index=queue.index+1;
   return index>=queue.rows.length?{type:'complete'}:{type:'advance',index};
 }
+
+// One recording per spoken unit, independent of repeated word occurrences.
+export function matchingAuditVerses(refs,scope=null){
+  const seen=new Set();
+  return refs.filter(row=>row.occurrence===1&&(!scope||scope.has(row.ref))&&!seen.has(row.ref)&&(seen.add(row.ref),true));
+}
+export const canPlayAllAuditVerses=rows=>rows.length>1;

@@ -47,18 +47,7 @@ export default function RecordedVersePlayer({ player, selectedRow, reviewSelecti
         const word=<span data-audit-word={i} className={'data-[current-word]:rounded data-[current-word]:bg-yellow-200 data-[current-word]:text-black'+(chosen?' rounded bg-primary/15':'')}>{candidate&&!chosen?<button type="button" className="inline cursor-pointer rounded-sm underline decoration-dotted underline-offset-2 hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary" title={'Add '+candidate.label+' to review'} aria-label={'Add '+candidate.label+' to review'} onClick={()=>options.onAdd(candidate)}>{part.word}</button>:part.word}</span>;
         return <React.Fragment key={i}>{part.before}{inline&&ipaPreview?<AuditIpaWord reading={ipaPreview.get(part.start+':'+part.end)}>{word}</AuditIpaWord>:word}</React.Fragment>;
       })}{parts.tail}</p>;
-  return (
-    <section className={inline?"min-w-0 space-y-2":"rounded-xl border border-border bg-secondary/40 p-4 space-y-3"}>
-      {inline&&verseDisplay}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="min-w-0">
-          <h3 className="font-medium text-sm text-foreground">
-            {inline?(state.trial?'Trial recording':'Saved recording'):(row ? displayRef(row) : 'Recording player')}
-          </h3>
-          {queue && <p role="status" className="text-xs text-muted-foreground">{queue.active ? `Verse ${queue.index + 1} of ${queue.total}${queue.awaitingReview?' · awaiting review':''}` : `End of queue (${queue.total} verses)`}</p>}
-          {!inline&&state.recording?.ref && <p className="text-xs text-muted-foreground break-all">Stored clip: {state.recording.ref}</p>}
-        </div>
-        <div className="flex items-center gap-2">
+  const transportControls=<div className="flex items-center gap-2">
           <label className="text-xs text-muted-foreground">
             Speed <select value={rate} onChange={e => changeRate(Number(e.target.value))}
               className="rounded border border-border bg-background p-1 text-foreground">
@@ -71,19 +60,34 @@ export default function RecordedVersePlayer({ player, selectedRow, reviewSelecti
             className="inline-flex items-center gap-1 rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-40">
             <Square className="w-3.5 h-3.5" /> Stop
           </button>
+        </div>;
+  return (
+    <section className={inline?"min-w-0 space-y-2":"rounded-xl border border-border bg-secondary/40 p-4 space-y-3"}>
+      {inline&&verseDisplay}
+      <div className={inline?"audit-player-panel":"space-y-2"}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <h3 className={inline?"audit-player-title":"font-medium text-sm text-foreground"}>
+            {inline?(state.trial?'Trial recording':'Saved recording'):(row ? displayRef(row) : 'Recording player')}
+          </h3>
+          {queue && <p role="status" className="text-xs text-muted-foreground">{queue.active ? `Verse ${queue.index + 1} of ${queue.total}${queue.awaitingReview?' · awaiting review':''}` : `End of queue (${queue.total} verses)`}</p>}
+          {!inline&&state.recording?.ref && <p className="text-xs text-muted-foreground break-all">Stored clip: {state.recording.ref}</p>}
         </div>
+        {!inline&&transportControls}
       </div>
       {!inline&&verseDisplay}
       {isCurrent && <p className="text-xs text-muted-foreground">{clock?(clock.groups?.some(Boolean)?(inline?'Measured word highlighting':'Measured highlighting · numbers or compounds recognised together share one measured span'):(inline?'Measured word highlighting':'Measured word highlighting · listen and check synchronisation')):state.timing?'Word timestamps could not be matched reliably to the printed text.':'Word timestamps not available yet.'}</p>}
       {state.phase === 'loading' && <p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> {state.trial ? (state.stage||'Preparing trial…')+' ('+elapsed+'s)' : 'Finding saved MP3…'}</p>}
       <audio ref={audioRef} data-audit-audio-key={state.row?[state.row.ref,state.row.auditWord||'',state.row.occurrence||''].join('|'):undefined} controls preload="none" onError={mediaError} onEnded={ended} className="block w-full max-w-full"
         aria-label="Recorded Bible verse audio" />
+      {inline&&transportControls}
       {children}
       {state.message && <p role="status" className="text-sm text-muted-foreground">{state.message}</p>}
       {state.trial && !inline&&<p className="text-xs text-muted-foreground">Pronunciation trial · Azure Ryan Dragon HD</p>}
       {state.phase === 'ready' && state.recording && !inline&&<a href={state.recording.url} target="_blank" rel="noreferrer"
         className="text-xs text-primary underline break-words">Open the stored MP3</a>}
       {inline&&state.phase==='ready'&&state.recording&&<details className="text-xs text-muted-foreground"><summary className="cursor-pointer">Recording details</summary><a href={state.recording.url} target="_blank" rel="noreferrer" className="text-primary underline break-words">Open stored MP3</a> · {state.recording.ref}</details>}
+      </div>
     </section>
   );
 }
