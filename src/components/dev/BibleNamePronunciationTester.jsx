@@ -5,7 +5,7 @@ import { BIBLE_BOOKS } from '@/lib/bibleData';
 import { fetchChapterSync, resolveSubscript, resolveColophon, resolveEndMarker } from '@/lib/bibleApi';
 import { loadOverrides } from '@/lib/bibleTextOverrides';
 import VerseIpaExplorer from '@/components/dev/VerseIpaExplorer';
-import { AUDIT_SECTIONS, matchesAuditReference, collectAuditUnits, readingAuditPage, matchesAuditSection, sectionTextMatches, orderedAuditMatches, matchesAuditPhrase } from '@/lib/tts/verseIpaReview';
+import { AUDIT_SECTIONS, matchesAuditReference, collectAuditUnits, readingAuditPage, matchesAuditSection, sectionTextMatches, orderedAuditMatches, matchesAuditPhrase, auditWordSearchTerms, matchesAuditWord, auditWordSearchRefs } from '@/lib/tts/verseIpaReview';
 import { buildWordList, displayRef, occurrenceLabel, occurrenceKey, printedText, verseMark, verseStatus, reviewCounts, fixLines, planUnitApproval } from '@/lib/tts/wordAudit';
 import { auditNoteUnits } from '@/lib/tts/auditNoteUnits';
 import useRecordedVersePlayer from '@/hooks/useRecordedVersePlayer';
@@ -114,7 +114,7 @@ export default function BibleNamePronunciationTester() {
   }, [active, words]);
 
   const counts = useMemo(() => new Map(words.filter(w => marks[w.word]).map(w => [w.word, reviewCounts(w, marks[w.word])])), [words, marks]);
-  const searchTerms = useMemo(()=>[...new Set(find.trim().toLowerCase().replace(/[\u2019\u2018\u02bc]/g,"'").replace(/æ/g,'ae').split(/[\s,;]+/).filter(Boolean))],[find]);
+  const searchTerms=useMemo(()=>auditWordSearchTerms(find),[find]);
   const customList=useMemo(()=>new Set(custom.split(/[\s,;]+/).filter(Boolean).map(normalCategoryKey)),[custom]);
   const categoryWords=useMemo(()=>words.filter(w=>matchesCategory(w,category,excludedCategories,customList)),[words,category,excludedCategories,customList]);
   const units=useMemo(()=>collectAuditUnits(words,BIBLE_BOOKS),[words]);
@@ -125,9 +125,8 @@ export default function BibleNamePronunciationTester() {
     return refs;
   },[units,reference,section,sectionText]);
   const sharedRefs = useMemo(()=>{
-    if(searchTerms.length<2)return referenceRefs;
-    const sets=searchTerms.map(term=>new Set(categoryWords.filter(w=>matchWord?w.word===term:w.word.includes(term)).flatMap(w=>w.refs.map(v=>v.ref))));
-    const sameUnit=new Set([...sets[0]].filter(ref=>sets.every(s=>s.has(ref))&&(!referenceRefs||referenceRefs.has(ref))));
+    const sameUnit=auditWordSearchRefs(categoryWords,searchTerms,matchWord,referenceRefs);
+    if(searchTerms.length<2)return sameUnit;
     if(multiMode==='any'||(multiMode==='auto'&&(/[,;]/.test(find)||!matchWord)))return sameUnit;
     const phrase=new Set(units.filter(u=>sameUnit.has(u.ref)&&matchesAuditPhrase(u,find.replace(/[,;]+/g," "))).map(u=>u.ref));
     return multiMode==='phrase'||phrase.size?phrase:sameUnit;
@@ -145,7 +144,7 @@ export default function BibleNamePronunciationTester() {
     const term = find.trim().toLowerCase().replace(/[\u2019\u2018\u02bc]/g,"'").replace(/æ/g,'ae');
     const matched = categoryWords.filter(w => {
       // Search respects category and review status; only start position is bypassed.
-      if (term && !searchTerms.some(t=>matchWord?w.word===t:w.word.includes(t))) return false;
+      if (term && (!searchTerms.length||!matchesAuditWord(w,searchTerms,matchWord))) return false;
       if(coordinatedRefs && !w.refs.some(v=>coordinatedRefs.has(v.ref)))return false;
       if (!term && !referenceRefs && start && w.word.localeCompare(start) < 0) return false;
       if (readingOrder||show === 'all') return true;
@@ -538,10 +537,20 @@ export default function BibleNamePronunciationTester() {
       <div className="flex items-center gap-2 text-xs text-muted-foreground"><span role="status">{syncStatus}</span><button type="button" className={button} onClick={retry}>Retry sync</button></div>
       {auditTab==='verse-ipa' ? <VerseIpaExplorer units={units} books={BIBLE_BOOKS} refValue={ipaRef} onRefChange={ref=>{player.stop();setIpaRef(ref);}} player={player} busy={detecting} setBusy={setDetecting} onOpenWord={openSavedVerse} audioRevisions={audioRevisions}/> : auditTab==='history' ? <WordAuditHistory words={words} marks={marks} ready={ready} categoryOptions={categoryOptions.filter(([key])=>key!=='custom'||custom.trim())} selectCategory={selectHistoryCategory} excludedCategories={excludedCategories} onExclusionsChange={changeExclusions} onOpen={openSavedVerse}/> : <>
       <div className="flex flex-wrap items-end gap-2">
-        <label className="text-xs">Start at (A–Z)
-          <input placeholder="e.g. A" value={after} onChange={e => changeView(() => { setAfter(e.target.value); setPage(0); })}
-            className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
+        <label className="text-xs">Search word or phrase
+          <input value={find} onChange={e => changeView(()=>{ setFind(e.target.value);setPickedRef('');setPage(0); })}
+            placeholder="e.g. preserveth or Paul, Timothy" type="search" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
         </label>
+        <label className="flex items-center gap-2 text-xs py-2">
+          <input type="checkbox" checked={matchWord} onChange={e=>changeView(()=>{setMatchWord(e.target.checked);setPickedRef('');setPage(0);})} /> Match word
+        </label>
+        {searchTerms.length>1&&<label className="text-xs">Multiple-word matching
+          <select value={multiMode} onChange={e=>changeView(()=>{setMultiMode(e.target.value);setPickedRef('');setPage(0);})} className="block rounded-lg border border-border bg-background px-2 py-1 text-sm">
+            <option value="auto">Automatic (phrase or comma-separated words)</option>
+            <option value="phrase">Exact phrase</option>
+            <option value="any">Words in the same unit (any order)</option>
+          </select>
+        </label>}
         <label className="text-xs">Find Bible reference
           <input value={reference} onChange={e=>{player.stop();closeTemporaryReview();setReference(e.target.value);setPickedRef('');setSort('auto');setRefIndex({});setPage(0);}} placeholder="e.g. Philemon 1:1" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
         </label>
@@ -553,20 +562,6 @@ export default function BibleNamePronunciationTester() {
         <label className="text-xs">Search section text
           <input value={sectionText} onChange={e=>changeView(()=>{setSectionText(e.target.value);setPickedRef('');setSort('auto');setRefIndex({});setPage(0);})} placeholder="e.g. Chapter One" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
         </label>
-        <label className="text-xs">Word or phrase
-          <input value={find} onChange={e => changeView(()=>{ setFind(e.target.value);setPickedRef('');setPage(0); })}
-            placeholder="e.g. Paul, Timothy" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
-        </label>
-        <label className="flex items-center gap-2 text-xs py-2">
-          <input type="checkbox" checked={matchWord} onChange={e=>{setMatchWord(e.target.checked);setPage(0);}} /> Match word
-        </label>
-        {searchTerms.length>1&&<label className="text-xs">Multiple-word matching
-          <select value={multiMode} onChange={e=>changeView(()=>{setMultiMode(e.target.value);setPickedRef('');setPage(0);})} className="block rounded-lg border border-border bg-background px-2 py-1 text-sm">
-            <option value="auto">Automatic (phrase or comma-separated words)</option>
-            <option value="phrase">Exact phrase</option>
-            <option value="any">Words in the same unit (any order)</option>
-          </select>
-        </label>}
         <label className="text-xs">Show
           <select value={show} onChange={e => changeView(() => { setShow(e.target.value); setPage(0); })}
             className="block rounded-lg border border-border bg-background px-2 py-1 text-sm">
@@ -594,12 +589,16 @@ export default function BibleNamePronunciationTester() {
             <option value="count-asc">Fewest occurrences first</option>
           </select>
         </label>
+        <label className="text-xs">Browse from (A–Z, not a search)
+          <input placeholder="e.g. P" value={after} disabled={!!find.trim()||!!reference.trim()||!!sectionText.trim()||section!=='all'} onChange={e => changeView(() => { setAfter(e.target.value); setPage(0); })}
+            className="block rounded-lg border border-border bg-background px-2 py-1 text-sm disabled:opacity-50" />
+        </label>
         <button onClick={()=>changeView(()=>{setAfter('');setFind('');setReference('');setSection('all');setSectionText('');setMatchWord(true);setMultiMode('auto');setCategory('all');setExcludedCategories([]);setShow('unmarked');setSort('auto');setPickedRef('');setPage(0);})} className={button}>Start from A / clear filters</button>
         <button onClick={copyFixes} className={button}>Copy Fix list</button>
       </div>
-      {find.trim() && <p className="text-xs text-muted-foreground">{matchWord ? 'Exact word' : 'Partial word'} search for “{find.trim()}”: {total.toLocaleString()} match{total === 1 ? '' : 'es'} within the selected categories, exclusions and review status.</p>}
+      {find.trim() && <p role="status" className="text-xs text-muted-foreground">{matchWord ? 'Exact word' : 'Partial word'} search for “{find.trim()}”: {total.toLocaleString()} match{total === 1 ? '' : 'es'} within the selected categories, exclusions and review status.{!total&&' No matching results under these filters. Try Show → All words, Category → All words, or clear the reference/section and exclusions.'}</p>}
       {category === 'custom' && <label className="block text-xs">Names or words (one per line, or separated by commas)
-        <textarea value={custom} onChange={e=>{setCustom(e.target.value);setPage(0);}} rows={4} className="mt-1 block w-full rounded-lg border border-border bg-background px-2 py-1 text-sm" />
+        <textarea value={custom} onChange={e=>changeView(()=>{setCustom(e.target.value);setPickedRef('');setPage(0);})} rows={4} className="mt-1 block w-full rounded-lg border border-border bg-background px-2 py-1 text-sm" />
       </label>}
       {status && <p role="status" className="text-sm">{status}</p>}
       <RecordedVersePlayer player={player} selectedRow={selectedUnit}>

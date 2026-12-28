@@ -1,5 +1,5 @@
 import {wordClockTokens,buildWordClock} from './wordClock.js';
-import {printedText,wordTokens,verseMark,reviewCounts,compareAuditUnits} from './wordAudit.js';
+import {printedText,printedWordRoot,wordTokens,verseMark,reviewCounts,compareAuditUnits} from './wordAudit.js';
 import {phonemesInRange} from './phonemeDecode.js';
 
 export const AUDIT_SECTIONS=[['all','All sections'],['notes','All headings and notes'],['verse','Bible verses'],['title','Testament title pages'],['book-full','Full book names'],['chapter','Chapter announcements'],['sub','Subscripts / superscriptions'],['stanza','Stanza headings'],['col','Colophons'],['end','End notes']];
@@ -103,4 +103,27 @@ export function matchesAuditPhrase(unit,query){
 }
 export function orderedAuditMatches(units,refs){
   return refs?units.filter(u=>refs.has(u.ref)):[];
+}
+
+
+// Word identity is based on the same normalization as the printed inventory.
+// Do not use category normalization (which removes dashes and possessives).
+export function auditWordSearchTerms(query){
+  return [...new Set(printedWordRoot(String(query||'').trim()).split(/[\s,;]+/).filter(Boolean))];
+}
+export function matchesAuditWord(row,terms,exact=true){
+  return !terms.length||terms.some(term=>exact?row.word===term:row.word.includes(term));
+}
+// A reference/section constraint must intersect the word search, including
+// a single exact term. Single-word browsing without a constraint keeps the
+// existing per-word occurrence navigation rather than forcing shared mode.
+export function auditWordSearchRefs(rows,terms,exact=true,scope=null){
+  if(!terms.length||terms.length===1&&scope===null)return scope;
+  let refs=scope===null?null:new Set(scope);
+  for(const term of terms){
+    const found=new Set(rows.filter(row=>matchesAuditWord(row,[term],exact)).flatMap(row=>row.refs.map(v=>v.ref)));
+    refs=refs===null?found:new Set([...refs].filter(ref=>found.has(ref)));
+    if(!refs.size)break;
+  }
+  return refs;
 }

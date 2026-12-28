@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {alignedVerseIpa,auditSection,collectAuditUnits,matchesAuditReference,readingAuditPage,matchesAuditSection,sectionTextMatches,orderedAuditMatches,matchesAuditPhrase} from './verseIpaReview.js';
+import {alignedVerseIpa,auditSection,collectAuditUnits,matchesAuditReference,readingAuditPage,matchesAuditSection,sectionTextMatches,orderedAuditMatches,matchesAuditPhrase,auditWordSearchTerms,matchesAuditWord,auditWordSearchRefs} from './verseIpaReview.js';
 import {buildWordList} from './wordAudit.js';
 const books=[{abbr:'PHM',shortName:'Philemon',apiName:'Philemon',name:'The Epistle of Paul to Philemon'}];
 test('verse explorer retains verse, title, chapter, stanza and end-note units independent of word filters',()=>{
@@ -57,4 +57,26 @@ test('section search supports printed phrases, names and spoken chapter numbers'
   assert.equal(matchesAuditPhrase(book,'Epistle of Paul'),true);
   assert.equal(matchesAuditPhrase(verse,'Epistle of Paul'),false);
   assert.deepEqual(orderedAuditMatches(units,new Set([verse.ref,book.ref])).map(u=>u.ref),[book.ref,verse.ref]);
+});
+
+
+test('preserveth exact search cannot select presidents, even with a reference or section scope',()=>{
+  const rows=[
+    {word:'preserveth',refs:[{ref:'JOB:36:6'},{ref:'PSA:31:23'}]},
+    {word:'presidents',refs:[{ref:'DAN:6:2'},{ref:'DAN:6:3'}]},
+    {word:'preserve',refs:[{ref:'PSA:31:23'}]},
+    {word:'lord',refs:[{ref:'PSA:31:23'},{ref:'DAN:6:2'}]},
+  ];
+  const terms=auditWordSearchTerms(' Preserveth ');
+  assert.deepEqual(terms,['preserveth']);
+  assert.deepEqual(rows.filter(row=>matchesAuditWord(row,terms)).map(row=>row.word),['preserveth']);
+  assert.equal(auditWordSearchRefs(rows,terms,true,null),null);
+  const scope=new Set(rows.flatMap(row=>row.refs.map(v=>v.ref)));
+  assert.deepEqual([...auditWordSearchRefs(rows,terms,true,scope)],['JOB:36:6','PSA:31:23']);
+  assert.deepEqual([...auditWordSearchRefs(rows,terms,true,new Set(['DAN:6:2']))],[]);
+  assert.deepEqual([...auditWordSearchRefs(rows,auditWordSearchTerms('preserveth, lord'))],['PSA:31:23']);
+  assert.deepEqual([...auditWordSearchRefs(rows,auditWordSearchTerms('preserveth, presidents'))],[]);
+  assert.deepEqual([...auditWordSearchRefs(rows.filter(row=>row.word!=='preserveth'),terms,true,scope)],[]);
+  assert.deepEqual(rows.filter(row=>matchesAuditWord(row,auditWordSearchTerms('preserv'),false)).map(row=>row.word),['preserveth','preserve']);
+  assert.deepEqual(auditWordSearchTerms("Christ’s, Jehovah-Nissi"),["christ's","jehovah-nissi"]);
 });
