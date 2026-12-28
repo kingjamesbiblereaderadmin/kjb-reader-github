@@ -18,7 +18,7 @@ export function auditNoteUnits(books, bible, versesForChapter, resolvers = {}) {
   };
   for (const book of books) {
     const chapters = bible[book.apiName] || {};
-    push(`${book.abbr}:0:title`, TITLE_PAGE_TEXT[book.abbr] || '', book, 0, `${book.shortName} · testament title page`);
+    push(`${book.abbr}:0:title`, TITLE_PAGE_TEXT[book.abbr] || '', book, 0, `${book.abbr === 'GEN' ? 'Old Testament' : 'New Testament'} · title page`);
     push(`${book.abbr}:0:book-full`, book.name, book, 0, `${book.shortName} · book name`);
     for (const chapter of Object.keys(chapters).map(Number).filter(n => Number.isInteger(n) && n > 0).sort((a, b) => a - b)) {
       const verses = versesForChapter?.(book.apiName, chapter) ?? chapters[chapter] ?? [];

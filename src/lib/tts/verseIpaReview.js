@@ -2,7 +2,7 @@ import {wordClockTokens,buildWordClock} from './wordClock.js';
 import {printedText,wordTokens,verseMark,reviewCounts} from './wordAudit.js';
 import {phonemesInRange} from './phonemeDecode.js';
 
-export const AUDIT_SECTIONS=[['all','All sections'],['verse','Bible verses'],['title','Testament title pages'],['book-full','Full book names'],['chapter','Chapter announcements'],['sub','Subscripts / superscriptions'],['stanza','Stanza headings'],['col','Colophons'],['end','End notes']];
+export const AUDIT_SECTIONS=[['all','All sections'],['notes','All headings and notes'],['verse','Bible verses'],['title','Testament title pages'],['book-full','Full book names'],['chapter','Chapter announcements'],['sub','Subscripts / superscriptions'],['stanza','Stanza headings'],['col','Colophons'],['end','End notes']];
 export function auditSection(ref){
   const part=String(ref).split(':')[2];
   return /^\d+$/.test(part)?'verse':/^h\d+$/.test(part)?'stanza':part;
@@ -80,4 +80,37 @@ export function readingAuditPage(rows,units,{refs=null,marks={},counts=new Map()
   const pageCount=Math.max(1,Math.ceil(total/pageSize));
   if(page>=pageCount)return readingAuditPage(rows,units,{refs,marks,counts,show,page:pageCount-1,pageSize});
   return {total,visible,page,pageCount};
+}
+
+export function matchesAuditSection(ref,section){
+  return section==='all'||(section==='notes'?auditSection(ref)!=='verse':auditSection(ref)===section);
+}
+const smallNumbers='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
+const tens=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function sayChapterNumber(n){
+  if(n<20)return smallNumbers[n];
+  if(n<100)return tens[Math.floor(n/10)]+(n%10?' '+smallNumbers[n%10]:'');
+  if(n<1000)return smallNumbers[Math.floor(n/100)]+' hundred'+(n%100?' and '+sayChapterNumber(n%100):'');
+  return String(n);
+}
+const searchPhrase=value=>String(value||'').toLowerCase().replace(/[\u2018\u2019\u02bc]/g,"'").replace(/æ/g,'ae').replace(/[^a-z0-9'-]+/g,' ').replace(/-+/g,' ').replace(/\s+/g,' ').trim();
+const includesPhrase=(value,query)=>(' '+searchPhrase(value)+' ').includes(' '+searchPhrase(query)+' ');
+export function sectionTextMatches(unit,query){
+  if(!query.trim())return true;
+  if(!searchPhrase(query))return false;
+  if(includesPhrase(printedText(unit.text),query)||includesPhrase(unit.label,query))return true;
+  return auditSection(unit.ref)==='chapter'&&includesPhrase('Chapter '+sayChapterNumber(unit.chapter),query);
+}
+// An exact phrase is more relevant than words that merely co-occur. Within
+// each relevance tier the input's canonical reading order is preserved.
+export function orderedAuditMatches(units,refs,query=''){
+  if(!refs)return [];
+  const exact=[],loose=[];
+  const phrase=searchPhrase(query);
+  for(const u of units){
+    if(!refs.has(u.ref))continue;
+    if(phrase.includes(' ')&&includesPhrase(printedText(u.text),phrase))exact.push(u);
+    else loose.push(u);
+  }
+  return [...exact,...loose];
 }
