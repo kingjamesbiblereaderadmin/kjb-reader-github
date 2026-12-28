@@ -392,6 +392,7 @@ export default function BibleNamePronunciationTester() {
           {result==='pass'||result==='fix'?<span className="text-xs text-muted-foreground">{result==='pass'?'Passed':'Fix saved'}</span>:null}
           {verse.occurrenceCount>1&&<span className="text-xs text-muted-foreground">#{verse.occurrence}/{verse.occurrenceCount}</span>}
           {extra&&<span className="text-xs text-muted-foreground">Added</span>}
+          <span className="text-xs text-muted-foreground tabular-nums">{index+1}/{row.count} occurrences · {tally.passed} passed · {tally.fixes} fixed · {tally.remaining} left</span>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {!selectedUnit&&!readingOrder&&!extra&&navigate(prevVerse,nextVerse,'verse','Verse '+verse.verseIndex+'/'+row.verseCount)}
@@ -410,7 +411,7 @@ export default function BibleNamePronunciationTester() {
       <details className="text-xs text-muted-foreground">
         <summary className="cursor-pointer select-none w-fit">More word options</summary>
         <div className="mt-2 space-y-2">
-          <p>{tally.passed} passed · {tally.fixes} fixed · {tally.remaining} remaining · {row.count.toLocaleString()} occurrences in {row.verseCount.toLocaleString()} verses · occurrence {index+1}/{row.count}{verseStatus(row,marks[row.word],verse.ref)?' · '+verseStatus(row,marks[row.word],verse.ref):''}</p>
+          <p>{row.count.toLocaleString()} occurrences in {row.verseCount.toLocaleString()} verses{verseStatus(row,marks[row.word],verse.ref)?' · '+verseStatus(row,marks[row.word],verse.ref):''}</p>
           <div className="flex flex-wrap items-center gap-1.5">
             {!selectedUnit&&!readingOrder&&!extra&&verse.occurrenceCount===1&&navigate(prevOccurrence,nextOccurrence,'occurrence','Occurrence '+(index+1)+'/'+row.count)}
             {(extra||selectedUnit&&renderCards[0]?.key!==rowKey)&&<button type="button" className={button} disabled={!ready} onClick={()=>approveVerse(row,verse)}>Pass this word in verse</button>}
@@ -450,7 +451,7 @@ export default function BibleNamePronunciationTester() {
           </div>
         </div>}
       </RecordedVersePlayer>:null}
-      wordIndex={wordIndex} existingKeys={existingKeys}
+      wordIndex={wordIndex} marks={marks} existingKeys={existingKeys}
       onAdd={card=>addReviewWord(group,card)}
       busy={detecting} setBusy={setDetecting} revision={audioRevisions[unit.ref]} epoch={temporaryEpoch} scope={key}
       regeneration={regenerateControls(unit,anchor?.key)} renderEditor={renderWordEditor}/>;

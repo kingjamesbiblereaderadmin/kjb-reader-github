@@ -3,8 +3,9 @@ import {buildWordClock,wordClockTokens} from '@/lib/tts/wordClock';
 import watchWordHighlight from '@/lib/tts/watchWordHighlight';
 import {printedText,displayRef} from '@/lib/tts/wordAudit';
 import { Loader2, Square, SkipForward } from 'lucide-react';
+import AuditIpaWord from './AuditIpaWord';
 
-export default function RecordedVersePlayer({ player, selectedRow, reviewSelection, inline=false, children }) {
+export default function RecordedVersePlayer({ player, selectedRow, reviewSelection, ipaPreview, inline=false, children }) {
   const { audioRef, state, rate, stop, changeRate, mediaError, ended, queue, next } = player;
   const row=selectedRow||state.row;
   const isCurrent=!!state.row&&state.row.ref===row?.ref;
@@ -36,7 +37,8 @@ export default function RecordedVersePlayer({ player, selectedRow, reviewSelecti
   })),[options?.candidates]);
   const verseDisplay=row && <p ref={verseTextRef} className="font-serif text-base leading-relaxed text-foreground">{parts.result.map((part,i)=>{
         const candidate=bySpan.get(part.start+':'+part.end),chosen=candidate&&options?.existingKeys.has(candidate.key);
-        return <React.Fragment key={i}>{part.before}<span data-audit-word={i} className={'data-[current-word]:rounded data-[current-word]:bg-yellow-200 data-[current-word]:text-black'+(chosen?' rounded bg-primary/15':'')}>{candidate&&!chosen?<button type="button" className="inline cursor-pointer rounded-sm underline decoration-dotted underline-offset-2 hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary" title={'Add '+candidate.label+' to review'} aria-label={'Add '+candidate.label+' to review'} onClick={()=>options.onAdd(candidate)}>{part.word}</button>:part.word}</span></React.Fragment>;
+        const word=<span data-audit-word={i} className={'data-[current-word]:rounded data-[current-word]:bg-yellow-200 data-[current-word]:text-black'+(chosen?' rounded bg-primary/15':'')}>{candidate&&!chosen?<button type="button" className="inline cursor-pointer rounded-sm underline decoration-dotted underline-offset-2 hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary" title={'Add '+candidate.label+' to review'} aria-label={'Add '+candidate.label+' to review'} onClick={()=>options.onAdd(candidate)}>{part.word}</button>:part.word}</span>;
+        return <React.Fragment key={i}>{part.before}{inline&&candidate&&ipaPreview?<AuditIpaWord reading={ipaPreview.get(part.start+':'+part.end)}>{word}</AuditIpaWord>:word}</React.Fragment>;
       })}{parts.tail}</p>;
   return (
     <section className={inline?"min-w-0 space-y-2":"rounded-xl border border-border bg-secondary/40 p-4 space-y-3"}>
