@@ -80,3 +80,14 @@ test('preserveth exact search cannot select presidents, even with a reference or
   assert.deepEqual(rows.filter(row=>matchesAuditWord(row,auditWordSearchTerms('preserv'),false)).map(row=>row.word),['preserveth','preserve']);
   assert.deepEqual(auditWordSearchTerms("Christ’s, Jehovah-Nissi"),["christ's","jehovah-nissi"]);
 });
+
+test('all-units pagination never splits the matching words of one verse into different panels',()=>{
+ const words=buildWordList(books,{Philemon:{1:[{verse:1,text:'Paul and Timothy'},{verse:2,text:'Paul and Timothy'},{verse:3,text:'Paul and Timothy and Paul'}]}});
+ const units=collectAuditUnits(words,books);
+ const options={pageSize:4,keepUnitsTogether:true};
+ const first=readingAuditPage(words,units,options),second=readingAuditPage(words,units,{...options,page:1}),third=readingAuditPage(words,units,{...options,page:2});
+ assert.equal(first.pageCount,3);assert.equal(first.total,11);
+ assert.deepEqual(first.visible.map(c=>c.row.refs[c.index].ref),['PHM:1:1','PHM:1:1','PHM:1:1']);
+ assert.deepEqual(second.visible.map(c=>c.row.refs[c.index].ref),['PHM:1:2','PHM:1:2','PHM:1:2']);
+ assert.equal(third.visible.length,5);
+});

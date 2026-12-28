@@ -41,15 +41,15 @@ export function alignedVerseIpa(text,timing,tokens,duration){
 // Paginate individual printed occurrences, not a list of unique word types.
 // A repeated word must appear at every printed position in reading-order
 // mode. Only materialize the current page even for a full-Bible selection.
-export function readingAuditPage(rows,units,{refs=null,marks={},counts=new Map(),show='all',page=0,pageSize=20}={}){
+export function readingAuditPage(rows,units,{refs=null,marks={},counts=new Map(),show='all',page=0,pageSize=20,keepUnitsTogether=false}={}){
   const byWord=new Map(rows.map(w=>[w.word,w]));
   const partial=new Map();
-  let total=0;
+  let total=0,unitPage=0,unitPageSize=0;
   const visible=[];
   const first=page*pageSize,last=first+pageSize;
   for(const unit of units){
     if(refs&&!refs.has(unit.ref))continue;
-    const seen=new Map();
+    const seen=new Map(),unitMatches=[];
     for(const token of wordTokens(unit.text)){
       const n=(seen.get(token.word)||0)+1;seen.set(token.word,n);
       const row=byWord.get(token.word);
@@ -65,15 +65,24 @@ export function readingAuditPage(rows,units,{refs=null,marks={},counts=new Map()
         }
         if(!partial.get(row.word))continue;
       }
-      if(total>=first&&total<last){
+      if(keepUnitsTogether)unitMatches.push({row,n,start:token.start});
+      else if(total>=first&&total<last){
         const index=row.refs.findIndex(v=>v.ref===unit.ref&&v.occurrence===n&&v.start===token.start);
         if(index>=0)visible.push({row,index,key:unit.ref+'|'+row.word+'#'+n});
       }
       total++;
     }
+    if(keepUnitsTogether&&unitMatches.length){
+      if(unitPageSize&&unitPageSize+unitMatches.length>pageSize){unitPage++;unitPageSize=0;}
+      if(unitPage===page)for(const {row,n,start} of unitMatches){
+        const index=row.refs.findIndex(v=>v.ref===unit.ref&&v.occurrence===n&&v.start===start);
+        if(index>=0)visible.push({row,index,key:unit.ref+'|'+row.word+'#'+n});
+      }
+      unitPageSize+=unitMatches.length;
+    }
   }
-  const pageCount=Math.max(1,Math.ceil(total/pageSize));
-  if(page>=pageCount)return readingAuditPage(rows,units,{refs,marks,counts,show,page:pageCount-1,pageSize});
+  const pageCount=keepUnitsTogether?unitPage+1:Math.max(1,Math.ceil(total/pageSize));
+  if(page>=pageCount)return readingAuditPage(rows,units,{refs,marks,counts,show,page:pageCount-1,pageSize,keepUnitsTogether});
   return {total,visible,page,pageCount};
 }
 

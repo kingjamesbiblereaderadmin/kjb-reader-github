@@ -155,7 +155,7 @@ export default function BibleNamePronunciationTester() {
     return readingOrder||effectiveSort === 'az' ? matched : matched.sort((a,b)=> (effectiveSort === 'count-desc' ? b.count - a.count : a.count - b.count) || a.word.localeCompare(b.word));
   }, [categoryWords, after, show, counts, find, sort, matchWord, searchTerms, coordinatedRefs, referenceRefs, readingOrder, effectiveSort]);
 
-  const orderedPage=useMemo(()=>readingOrder?readingAuditPage(rows,units,{refs:coordinatedRefs,marks,counts,show,page,pageSize:PAGE_SIZE}):null,[readingOrder,rows,units,coordinatedRefs,marks,counts,show,page]);
+  const orderedPage=useMemo(()=>readingOrder?readingAuditPage(rows,units,{refs:coordinatedRefs,marks,counts,show,page,pageSize:PAGE_SIZE,keepUnitsTogether:!selectedUnit}):null,[readingOrder,rows,units,coordinatedRefs,marks,counts,show,page,selectedUnit]);
   const total=orderedPage?.total??rows.length;
   const pageCount=orderedPage?.pageCount??Math.max(1,Math.ceil(total/PAGE_SIZE));
   const current=orderedPage?.page??Math.min(page,pageCount-1);
