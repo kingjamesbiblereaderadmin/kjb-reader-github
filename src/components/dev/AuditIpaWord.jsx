@@ -1,6 +1,6 @@
 import React from 'react';
 
-// The lower line is an instruction/reference, not an acoustic transcription.
+// Separate dictionary/override references from uncertain acoustic estimates.
 export default function AuditIpaWord({reading,children}){
   return <span className="inline-flex flex-col align-top items-start leading-tight gap-0.5 mb-1">
     {reading?.override?<span className={'audit-override-word audit-override-'+reading.override.provenance} title={reading.override.description}>{children}</span>:children}
