@@ -42,6 +42,7 @@ export default function BibleNamePronunciationTester() {
   const [category, setCategory] = useState(()=>readView().category??'all');
   const [custom, setCustom] = useState(()=>readView().custom??'');
   const [find, setFind] = useState('');
+  const [matchWord, setMatchWord] = useState(true);
   const [sort, setSort] = useState(()=>readView().sort??'az');
   const [trials, setTrials] = useState({});
   const [applying, setApplying] = useState('');
@@ -90,9 +91,9 @@ export default function BibleNamePronunciationTester() {
     const term = find.trim().toLowerCase().replace(/[\u2019\u2018\u02bc]/g,"'").replace(/æ/g,'ae');
     const list = new Set(custom.split(/[\s,;]+/).filter(Boolean).map(normalKey));
     const matched = words.filter(w => {
-      // Search bypasses category and start position, but respects review status.
-      if (term && !w.word.includes(term)) return false;
-      if (!term && !matchesCategory(w,category,list)) return false;
+      // Search respects category and review status; only start position is bypassed.
+      if (term && !(matchWord ? w.word === term : w.word.includes(term))) return false;
+      if (!matchesCategory(w,category,list)) return false;
       if (!term && start && w.word.localeCompare(start) < 0) return false;
       if (show === 'all') return true;
       const tally = counts.get(w.word);
@@ -104,7 +105,7 @@ export default function BibleNamePronunciationTester() {
     // A–Z is the order the inventory is built in; the count orders rank the
     // heaviest (or lightest) words first, with ties kept alphabetical.
     return sort === 'az' ? matched : matched.sort((a,b)=> (sort === 'count-desc' ? b.count - a.count : a.count - b.count) || a.word.localeCompare(b.word));
-  }, [words, after, show, counts, category, custom, find, sort]);
+  }, [words, after, show, counts, category, custom, find, sort, matchWord]);
 
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const current = Math.min(page, pageCount - 1);
@@ -241,6 +242,9 @@ export default function BibleNamePronunciationTester() {
           <input value={find} onChange={e => { setFind(e.target.value); setPage(0); }}
             placeholder="bless" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
         </label>
+        <label className="flex items-center gap-2 text-xs py-2">
+          <input type="checkbox" checked={matchWord} onChange={e=>{setMatchWord(e.target.checked);setPage(0);}} /> Match word
+        </label>
         <label className="text-xs">Show
           <select value={show} onChange={e => changeView(() => { setShow(e.target.value); setPage(0); })}
             className="block rounded-lg border border-border bg-background px-2 py-1 text-sm">
@@ -265,10 +269,10 @@ export default function BibleNamePronunciationTester() {
             <option value="count-asc">Fewest occurrences first</option>
           </select>
         </label>
-        <button onClick={()=>changeView(()=>{setAfter('');setCategory('all');setShow('unmarked');setSort('az');setPage(0);})} className={button}>Start from A / clear filters</button>
+        <button onClick={()=>changeView(()=>{setAfter('');setFind('');setMatchWord(true);setCategory('all');setShow('unmarked');setSort('az');setPage(0);})} className={button}>Start from A / clear filters</button>
         <button onClick={copyFixes} className={button}>Copy Fix list</button>
       </div>
-      {find.trim() && <p className="text-xs text-muted-foreground">Searching every word for “{find.trim()}”: {rows.length.toLocaleString()} match{rows.length === 1 ? '' : 'es'}, ignoring the filters above.</p>}
+      {find.trim() && <p className="text-xs text-muted-foreground">{matchWord ? 'Exact word' : 'Partial word'} search for “{find.trim()}”: {rows.length.toLocaleString()} match{rows.length === 1 ? '' : 'es'} within the selected category and review status.</p>}
       {category === 'custom' && <label className="block text-xs">Names or words (one per line, or separated by commas)
         <textarea value={custom} onChange={e=>{setCustom(e.target.value);setPage(0);}} rows={4} className="mt-1 block w-full rounded-lg border border-border bg-background px-2 py-1 text-sm" />
       </label>}
