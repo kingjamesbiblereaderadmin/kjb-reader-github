@@ -25,7 +25,7 @@ import {combinedReviewCorrections,combinedRequest,changedVerse,groupReviewCards}
 import {prepareAuditTrial} from '@/lib/tts/auditTrialRequest';
 import {retainPushCards} from '@/lib/tts/auditPushFeedback';
 import VerseWordReviewGroup from '@/components/dev/VerseWordReviewGroup';
-import { ChevronLeft, ChevronRight, Play, X, Search, SlidersHorizontal, Check, History, AudioLines, Copy, RefreshCw, Upload, Headphones } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronDown, Play, X, Search, SlidersHorizontal, Check, History, AudioLines, Copy, RefreshCw, Upload, Headphones } from 'lucide-react';
 import WordAuditHistory, {WordAuditProgress} from '@/components/dev/WordAuditHistory';
 import './wordAudit.css';
 
@@ -223,6 +223,7 @@ export default function BibleNamePronunciationTester() {
   const existingReviewKeys=ref=>new Set(renderCards.filter(c=>c.row.refs[c.index]?.ref===ref).map(c=>c.row.word+'|'+occurrenceKey(c.row.refs[c.index])));
   const playingGroup=selectedUnit?reviewGroups[0]:reviewGroups.find(g=>g.unit.ref===active?.ref&&g.cards.some(c=>c.row.word===active.auditWord))||reviewGroups.find(g=>g.unit.ref===active?.ref);
   const playerReviewUnit=playingGroup?.unit;
+  const browseReference=singleWordBrowse?(playingGroup?.unit||reviewGroups.find(g=>g.key===ipaFocus)?.unit||reviewGroups[0]?.unit):null;
   const playbackTakeFor=group=>{
     if(active?.ref!==group.unit.ref)return null;
     if(player.state.trial)return playingGroup?.key===group.key?{trial:true,url:player.state.trialUrl,timing:player.state.timing}:null;
@@ -513,10 +514,14 @@ export default function BibleNamePronunciationTester() {
       <span className="audit-count-chip audit-count-left">{tally.remaining} left</span>
       {show==='all'&&tally.remaining===0&&<span className={tally.passed===anchor.row.count?'audit-decision audit-decision-pass':'audit-decision audit-decision-fix'}>{tally.passed===anchor.row.count?'All passed':'All reviewed'}</span>}
     </div>;
-    const referenceSelector=singleWordBrowse&&anchor&&matchedUnits.length>1?<select className="audit-reference-select" aria-label="Jump to matching verse or section" title="Jump to matching verse or section" value={unit.ref} style={{width:Math.min(28,Math.max(11,displayRef(unit).length+3))+'ch'}} onChange={e=>{
-      const index=anchor.row.refs.findIndex(v=>v.ref===e.target.value);
-      if(index>=0)navigateVerse(anchor.row,index);
-    }}>{matchingAuditVerses(anchor.row.refs,sharedRefs).map(v=><option key={v.ref} value={v.ref}>{displayRef(v)}</option>)}</select>:null;
+    const referenceOptions=singleWordBrowse&&anchor?matchingAuditVerses(anchor.row.refs,sharedRefs):[];
+    const referenceSelector=referenceOptions.length>1?<span className="audit-reference-picker">
+      <span aria-hidden="true">{displayRef(unit)}</span><ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true"/>
+      <select className="audit-reference-select" aria-label="Jump to matching verse or section" title={'Current reference: '+displayRef(unit)+' — jump to another match'} value={unit.ref} onChange={e=>{
+        const index=anchor.row.refs.findIndex(v=>v.ref===e.target.value);
+        if(index>=0)navigateVerse(anchor.row,index);
+      }}>{referenceOptions.map(v=><option key={v.ref} value={v.ref}>{displayRef(v)}</option>)}</select>
+    </span>:null;
     const queueLabel='Play all '+queueUnits.length+' '+(queueUnits.every(v=>v.verse>0)?'verses':'recordings');
     const headerControls=<>
       {summary}
@@ -653,7 +658,7 @@ export default function BibleNamePronunciationTester() {
       {sharedRefs && <div className="audit-results-toolbar">
         <label className="audit-field flex-1">Matching verse or spoken section ({matchedUnits.length.toLocaleString()})
           <select value={singleWordBrowse?'browse':selectedUnit?.ref??'all'} onChange={e=>{player.stop();setPickedRef(e.target.value==='browse'?'':e.target.value);if(e.target.value==='browse')setSort('auto');setPage(0);setRefIndex({});closeTemporaryReview();}} className="audit-input">
-            {searchTerms.length===1&&referenceRefs===null&&<option value="browse">Browse word (previous / next)</option>}<option value="all">List all matching units</option>{matchedUnits.map(u=><option key={u.ref} value={u.ref}>{displayRef(u)}</option>)}
+            {searchTerms.length===1&&referenceRefs===null&&<option value="browse">{browseReference?displayRef(browseReference)+' — browse word':'Browse word (previous / next)'}</option>}<option value="all">List all matching units</option>{matchedUnits.map(u=><option key={u.ref} value={u.ref}>{displayRef(u)}</option>)}
           </select>
         </label>
       </div>}

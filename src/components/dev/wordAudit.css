@@ -317,8 +317,17 @@
 .dark .audit-header-actions .audit-action-play-all{background:#4338ca;border-color:#a5b4fc;color:#fff;}
 
 
-/* Two centered toolbars, with verse text between them. Same placement
+/* Two left-aligned toolbars, with verse text between them. Same placement
    whether the inline audio panel is open or the saved take is idle. */
-.audit-verse-header{justify-content:center;}
-.audit-verse-header>.audit-summary,.audit-header-navigation,.audit-header-navigation .audit-player-nav-row{justify-content:center;}
-.audit-verse-reading .audit-header-actions{justify-content:center;align-items:center;width:100%;margin:0;gap:.4rem;}
+.audit-verse-header{justify-content:flex-start;}
+.audit-verse-header>.audit-summary,.audit-header-navigation,.audit-header-navigation .audit-player-nav-row{justify-content:flex-start;}
+.audit-verse-reading .audit-header-actions{justify-content:flex-start;align-items:center;width:100%;margin:0;gap:.4rem;}
+
+/* Show the entire current reference rather than relying on native select
+   sizing, which may clip the chapter/verse numbers. The native select still
+   handles keyboard, screen-reader and touch interaction. */
+.audit-reference-picker{position:relative;display:inline-flex;align-items:center;gap:.4rem;min-height:32px;max-width:100%;padding:.3rem .5rem;border:1px solid #93b4ed;border-radius:.4rem;background:#f0f7ff;color:#1e40af;cursor:pointer;}
+.audit-reference-picker:focus-within{outline:2px solid #2563eb;outline-offset:2px;}
+.audit-reference-picker .audit-reference-select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}
+.dark .audit-reference-picker{background:#25395f;border-color:#7495cf;color:#eff6ff;}
+
