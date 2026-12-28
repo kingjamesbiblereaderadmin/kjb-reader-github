@@ -3,9 +3,10 @@ import { clipUrl } from '@/lib/tts/offlineAudio';
 import { lookupRecordedVerse } from '@/lib/tts/recordedVerseLookup';
 import { lookupGithubRecording } from '@/lib/tts/githubRecordings';
 import { base44 } from '@/api/base44Client';
+import {nextReviewQueue} from '@/lib/tts/auditPlaybackQueue';
 
 // source: 'app' (live clip table) or 'github' (audio-data export in the repo).
-export default function useRecordedVersePlayer(source = 'app') {
+export default function useRecordedVersePlayer(source = 'app', {reviewGate=false,inlinePlayer=false}={}) {
   const sourceRef = useRef(source);
   sourceRef.current = source;
   const audioRef = useRef(null);
@@ -39,6 +40,17 @@ export default function useRecordedVersePlayer(source = 'app') {
     setState({ phase: 'idle' });
   }, [clear]);
 
+  const findAudio=async id=>{
+    if(!inlinePlayer)return generation.current===id?audioRef.current:null;
+    // Let React commit the verse-local player before assigning the recording.
+    for(let attempt=0;attempt<100;attempt++){
+      await new Promise(resolve=>setTimeout(resolve,25));
+      if(generation.current!==id)return null;
+      if(audioRef.current)return audioRef.current;
+    }
+    return null;
+  };
+
   const playRecording = async row => {
     clear();
     const id = generation.current;
@@ -58,7 +70,7 @@ export default function useRecordedVersePlayer(source = 'app') {
           : 'No saved recording for this verse. No audio was generated.' });
         return;
       }
-      const audio = audioRef.current;
+      const audio = await findAudio(id);
       if (!audio) return;
       audio.defaultPlaybackRate = rateRef.current;
       audio.src = recording.url;
@@ -100,8 +112,8 @@ export default function useRecordedVersePlayer(source = 'app') {
 
   const playAll = (rows, index = 0) => {
     if (!rows[index]) return;
-    sequence.current = { rows: [...rows], index };
-    setQueue({ index, total: rows.length, active: true });
+    sequence.current = { rows: [...rows], index, reviewGate, awaitingReview:false };
+    setQueue({ index, total: rows.length, active: true, reviewGate, awaitingReview:false });
     return playRecording(rows[index]);
   };
 
@@ -116,8 +128,9 @@ export default function useRecordedVersePlayer(source = 'app') {
     try {
       const loaded = await loadTrial();
       const {url,timing,timingError} = typeof loaded === 'string' ? {url:loaded,timing:null} : loaded;
-      if (generation.current !== id || !audioRef.current) return;
-      const audio = audioRef.current;
+      if (generation.current !== id) return;
+      const audio = await findAudio(id);
+      if(!audio)return;
       audio.src = url;
       audio.playbackRate = rateRef.current;
       setState({ phase: 'ready', row, trial: true, timing, message: timingError||'' });
@@ -134,22 +147,28 @@ export default function useRecordedVersePlayer(source = 'app') {
     }
   };
 
-  const advance = () => {
-    const current = sequence.current;
-    if (!current) return;
-    const index = current.index + 1;
-    if (index >= current.rows.length) {
-      sequence.current = null;
-      setQueue({ index: current.index, total: current.rows.length, active: false });
+  const advance = (event='next') => {
+    const current=sequence.current;
+    if(!current)return;
+    const result=nextReviewQueue(current,event);
+    if(!result)return;
+    if(result.type==='waiting'){
+      current.awaitingReview=true;
+      setQueue({index:current.index,total:current.rows.length,active:true,reviewGate:true,awaitingReview:true});
       return;
     }
-    current.index = index;
-    setQueue({ index, total: current.rows.length, active: true });
-    return playRecording(current.rows[index]);
+    if(result.type==='complete'){
+      sequence.current=null;
+      setQueue({index:current.index,total:current.rows.length,active:false,reviewGate:current.reviewGate,awaitingReview:false});
+      return;
+    }
+    current.index=result.index;current.awaitingReview=false;
+    setQueue({index:current.index,total:current.rows.length,active:true,reviewGate:current.reviewGate,awaitingReview:false});
+    return playRecording(current.rows[current.index]);
   };
 
   const ended = () => {
-    if (audioRef.current?.ended) advance();
+    if (audioRef.current?.ended) advance('ended');
   };
 
   const changeRate = next => {
@@ -164,5 +183,5 @@ export default function useRecordedVersePlayer(source = 'app') {
     if (audioRef.current?.getAttribute('src')) setState(current => current.phase === 'ready'
       ? { ...current, message: 'The saved audio could not be played. Try looking it up again.' } : current);
   };
-  return { audioRef, state, rate, play, playAll, playTrial, queue, next: advance, ended, stop, changeRate, mediaError };
+  return { audioRef, state, rate, play, playAll, playTrial, queue, next:()=>advance('next'), continueAfterReview:()=>advance('reviewed'), ended, stop, changeRate, mediaError };
 }
