@@ -289,3 +289,25 @@
 .dark .audit-count-fix{background:#4c1d95;border-color:#a78bfa;color:#ede9fe;}
 .dark .audit-count-left{background:#78350f;border-color:#f59e0b;color:#fef3c7;}
 @media(max-width:620px){.audit-header-controls{flex-basis:100%;}.audit-verse-header{padding:.7rem;}.audit-header-controls .audit-player-action-buttons{width:100%;}.audit-header-controls .audit-player-position{flex-basis:100%;}}
+
+/* Compact command strip; groups wrap only when space actually runs out. */
+.audit-verse-header{justify-content:flex-start;align-items:center;gap:.35rem .45rem;padding:.5rem;}
+.audit-verse-header .audit-reference-title{font-size:.9rem;line-height:1.2;margin:0;max-width:100%;}
+.audit-reference-select{font:inherit;font-weight:800;min-height:32px;padding:.25rem .3rem;max-width:100%;border:1px solid #93b4ed;border-radius:.4rem;background:#f0f7ff;color:#1e40af;cursor:pointer;}
+.audit-reference-select:focus-visible{outline:2px solid #2563eb;outline-offset:2px;}
+.dark .audit-reference-select{background:#25395f;border-color:#7495cf;color:#eff6ff;}
+.audit-verse-header>.audit-summary{display:flex;align-items:center;flex:0 1 auto;flex-wrap:wrap;gap:.2rem;min-width:0;max-width:100%;line-height:1.15;}
+.audit-verse-header .audit-summary-word{font-size:.78rem;}
+.audit-verse-header .audit-count-chip{font-size:.69rem;padding:.2rem .3rem;}
+.audit-header-navigation,.audit-header-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem;min-width:0;max-width:100%;}
+.audit-header-navigation{flex:0 1 auto;}
+.audit-header-navigation .audit-player-nav-row{gap:.3rem;flex-wrap:wrap;}
+.audit-header-navigation .audit-player-nav-row>div{border:1px solid #a5b4fc;background:#fff;padding:.15rem;gap:.2rem;white-space:nowrap;}
+.dark .audit-header-navigation .audit-player-nav-row>div{background:#232f5b;border-color:#6366f1;}
+.audit-header-navigation .audit-nav-counter,.audit-header-navigation .audit-nav-count{font-size:.7rem;white-space:nowrap;}
+.audit-header-navigation .audit-nav-arrow{width:25px;height:26px;}
+.audit-header-actions{margin-left:auto;flex:0 1 auto;}
+.audit-header-actions .audit-button,.audit-header-navigation .audit-button{padding:.35rem .48rem;font-size:.75rem;min-height:32px;font-weight:750;white-space:nowrap;gap:.25rem;}
+.audit-header-navigation .audit-action-nav{background:#4338ca;border-color:#3730a3;color:white;}
+.audit-header-navigation .audit-action-nav:hover:not(:disabled){background:#3730a3;color:white;}
+@media(max-width:620px){.audit-header-actions{margin-left:0;}.audit-verse-header{gap:.4rem;padding:.5rem;}}
