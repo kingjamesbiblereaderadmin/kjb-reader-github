@@ -3,6 +3,7 @@ import { secrets } from 'base44:runtime';
 import { buildSsml } from '../../shared/speechSsml.ts';
 import { speechText, IPA_NAMES } from '../../shared/speechText.ts';
 import { respellToIpa } from '../../shared/respellToIpa.ts';
+import { measureRecordedWords } from '../../shared/recordedWordTiming.ts';
 
 // Admin-only word audit: voices one PCE verse with Ryan Dragon HD exactly as
 // the shared engine would, optionally trying a different IPA on one word.
@@ -33,7 +34,9 @@ const printedCount = (text: string, word: string) => Array.from(text.replace(/[[
 // Refuse ambiguous respellings rather than changing the wrong occurrence.
 function overrideWord(ssml: string, word: string, ipa: string, occurrence: number|null) {
   const token = /[A-Za-zÆæ]+(?:(?:-|'|&apos;|&#39;|&#x27;)[A-Za-zÆæ]+)*|&(?:[a-z]+|#\d+|#x[0-9a-f]+);/gi;
-  const wrap = (w: string) => '<phoneme alphabet="ipa" ph="' + escapeXml(ipa) + '">' + w + '</phoneme>';
+  const wrap = (w: string) => ipa.startsWith('direct:')
+    ? '<sub alias="' + escapeXml(ipa.slice(7)) + '">' + w + '</sub>'
+    : '<phoneme alphabet="ipa" ph="' + escapeXml(ipa) + '">' + w + '</phoneme>';
   let hits=0;
   const select=(w: string)=>{if(root(w)!==word)return false;hits++;return occurrence===null||hits===occurrence;};
   const out=ssml.replace(/<(phoneme|sub)\b[^>]*>([^<]*)<\/\1>|<[^>]+>|[^<]+/g,(part,tag,inner)=>{
@@ -49,10 +52,10 @@ export default async function(req: Request) {
     const client = createClientFromRequest(req);
     const user = await client.auth.me().catch(()=>null);
     if (user?.role !== 'admin') return Response.json({error:'Forbidden'},{status:403});
-    let {ref, text, word = '', ipa = '', respell = '', action = 'try', audio, token, parent = '', occurrence: requestedOccurrence} = await req.json().catch(()=>({}));
+    let {ref, text, word = '', ipa = '', respell = '', directRespell = '', action = 'try', audio, timing, token, parent = '', occurrence: requestedOccurrence} = await req.json().catch(()=>({}));
     if (typeof ref !== 'string' || !AUDIT_REF.test(ref) || typeof text !== 'string' || !text.trim() || text.length > 1000
       || typeof word !== 'string' || !/^[a-z][a-z'-]{0,79}$/i.test(word)
-      || typeof ipa !== 'string' || typeof respell !== 'string') {
+      || typeof ipa !== 'string' || typeof respell !== 'string' || typeof directRespell !== 'string') {
       return Response.json({error:'Invalid verse or IPA'},{status:400});
     }
     // A reading may be given either as IPA or as an English respelling
@@ -60,13 +63,17 @@ export default async function(req: Request) {
     // function the trial and the approval use, so what is heard, what the field
     // shows and what gets published are one reading.
     const typedRespell = respell.trim().replace(/[\u2018\u2019\u02bc]/g, "'").replace(/[\s\u2010-\u2015-]+/g, '-').replace(/^-|-$/g, '');
-    if (!ipa.trim() && typedRespell) {
+    if (directRespell) {
+      // Preserve exactly the entered speech spelling, including dashes and capitals.
+      if (ipa.trim() || respell.trim() || !directRespell.trim() || !/^[A-Za-z0-9 '\u2018\u2019\u02bc\u2010-\u2015-]{1,120}$/u.test(directRespell)) return Response.json({error:'Enter a direct respelling using letters, numbers, spaces, dashes or apostrophes.'},{status:400});
+      ipa = 'direct:' + directRespell;
+    } else if (!ipa.trim() && typedRespell) {
       if (!/^[A-Za-z][A-Za-z'-]{0,79}$/.test(typedRespell)) return Response.json({error:'Respellings can use only letters, hyphens, spaces and apostrophes, e.g. mel-KIZ-uh-dek.'},{status:400});
       ipa = respellToIpa(typedRespell);
       if (!ipa.trim()) return Response.json({error:'The respelling produced no reading. Try IPA instead.'},{status:400});
     }
-    ipa = ipa.trim().replace(/^\/([^/]+)\/$/, '$1').replace(/^\[([^\]]+)\]$/, '$1').trim().normalize('NFC');
-    if (!ipa || !/^[a-z\u00e6\u00f0\u00f8\u0250-\u02af\u02b0-\u02ff\u0300-\u036f\u03b2\u03b8\u03c7. ]{1,120}$/u.test(ipa)) {
+    if (!directRespell) ipa = ipa.trim().replace(/^\/([^/]+)\/$/, '$1').replace(/^\[([^\]]+)\]$/, '$1').trim().normalize('NFC');
+    if (!directRespell && (!ipa || !/^[a-z\u00e6\u00f0\u00f8\u0250-\u02af\u02b0-\u02ff\u0300-\u036f\u03b2\u03b8\u03c7. ]{1,120}$/u.test(ipa))) {
       return Response.json({error:'Enter valid IPA (up to 120 characters). Surrounding slashes or brackets are accepted.'},{status:400});
     }
     const targetWord=word.toLowerCase(), count=printedCount(text,targetWord);
@@ -84,7 +91,8 @@ export default async function(req: Request) {
       let bytes;
       try { bytes = Uint8Array.from(atob(audio), c=>c.charCodeAt(0)); } catch { return Response.json({error:'Invalid trial recording'},{status:400}); }
       const digest = await sha(bytes);
-      const expected = await proof(key,[user.id,ref,text,word,occurrence,ipa,parent,digest]);
+      if (!timing || timing.audio_hash !== digest || !Array.isArray(timing.words) || !timing.words.length || timing.words.length > 250 || !Number.isFinite(timing.duration) || timing.duration <= 0) return Response.json({error:'Try the pronunciation again to measure its word timestamps before publishing.'},{status:400});
+      const expected = await proof(key,[user.id,ref,text,word,occurrence,ipa,parent,digest,timing]);
       if (token !== expected) return Response.json({error:'Trial does not match this verse and IPA. Try IPA again.'},{status:400});
       const hash = await sha(encoder.encode(ref+'|'+digest+'|'+JSON.stringify(overrides)));
       if (previousHash === hash) return Response.json({ref,url:previous.url,hash});
@@ -96,7 +104,9 @@ export default async function(req: Request) {
       if (!/^https:\/\//.test(upload?.file_url || '')) throw new Error('Audio upload did not return a permanent URL');
       const current = await latestAudit(db,ref);
       if ((current?.hash || '') !== parent) return Response.json({error:'Verse changed during upload. Try IPA again.'},{status:409});
-      await db.entities.TtsClip.create({hash,voice:VOICE,chars:0,url:upload.file_url,ref:ref+AUDIT_SUFFIX,audit_ipa:JSON.stringify(overrides),timing_version:0});
+      // Store exact-audio timing before making the recording visible.
+      await db.entities.AudioTiming.create({...timing, audio_url:upload.file_url});
+      await db.entities.TtsClip.create({hash,voice:VOICE,chars:0,url:upload.file_url,ref:ref+AUDIT_SUFFIX,audit_ipa:JSON.stringify(overrides),timing_version:1});
       return Response.json({ref,url:upload.file_url,hash});
     }
     if (action !== 'try') return Response.json({error:'Invalid audit action'},{status:400});
@@ -143,10 +153,14 @@ export default async function(req: Request) {
     const bytes = new Uint8Array(await response.arrayBuffer());
     let binary = '';
     for (let i=0;i<bytes.length;i+=8192) binary += String.fromCharCode(...bytes.subarray(i,i+8192));
-    const trialToken = await proof(key,[user.id,ref,text,word,occurrence,ipa,previousHash,await sha(bytes)]);
+    // Measure this take only, before listening/approval. No second synthesis.
+    const digest = await sha(bytes);
+    const measured = await measureRecordedWords({ref:ref+AUDIT_SUFFIX,voice:VOICE,url:'data:audio/mpeg;base64,'+btoa(binary)},key,bytes.buffer);
+    if (measured.audio_hash !== digest || !Number.isFinite(measured.duration) || measured.duration <= 0) throw new Error('Alignment did not match the trial audio. Try again.');
+    const trialToken = await proof(key,[user.id,ref,text,word,occurrence,ipa,previousHash,digest,measured]);
     // `ipa` is echoed back: a respelling was converted here, and the client
     // needs the reading that was actually spoken to replay and publish it.
-    return Response.json({audio:btoa(binary), ssml, ipa, token:trialToken, parent:previousHash});
+    return Response.json({audio:btoa(binary), ssml, ipa:directRespell ? '' : ipa, directRespell:directRespell || undefined, timing:measured, token:trialToken, parent:previousHash});
   } catch (e) {
     return Response.json({error:'Pronunciation synthesis failed: ' + String((e as Error)?.message || e).slice(0,200)},{status:500});
   }

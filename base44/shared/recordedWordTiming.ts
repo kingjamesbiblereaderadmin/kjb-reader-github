@@ -2,15 +2,17 @@ import { timingReference } from './timingScope.ts';
 
 // Only stored, approved Bible recordings reach this helper. Inline recordings
 // are decoded in memory, never sent back to the database as oversized queries.
-export async function measureRecordedWords(row, key) {
+export async function measureRecordedWords(row, key, recordedBytes?: ArrayBuffer) {
   const inline = /^data:audio\/mpeg;base64,[A-Za-z0-9+/=]+$/.test(row.url);
   if (row.url.length > 2100000) throw new Error('Recording exceeds alignment bounds');
   // github.com is a clip's public release address; it redirects to
   // objects.githubusercontent.com, which is where the bytes actually come from.
   if (!inline && !/^https:\/\/([a-z0-9-]+\.)*(base44\.app|base44\.com|wixstatic\.com|discloud\.dev|github\.com|githubusercontent\.com)\//i.test(row.url)) throw new Error('Recording is not on approved storage');
+  const bytes = recordedBytes ?? await (async () => {
   const response = await fetch(row.url, { signal: AbortSignal.timeout(12000) });
   if (!response.ok) throw new Error(`Recording download: ${response.status}`);
-  const bytes = await response.arrayBuffer();
+  return response.arrayBuffer();
+  })();
   if (!bytes.byteLength || bytes.byteLength > 1500000) throw new Error('Recording exceeds alignment bounds');
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   const audioHash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
