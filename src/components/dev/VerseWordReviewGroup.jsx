@@ -23,16 +23,18 @@ export default function VerseWordReviewGroup({unit,cards,shared,playback,activeP
     offset=v.end;
     return part;
   });
-  return <section onFocusCapture={onFocus} onPointerDownCapture={onFocus} aria-label={displayRef(unit)+' word review'} className="min-w-0 space-y-2 rounded-xl border border-border p-3">
-    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1"><h3 className="text-sm font-semibold text-foreground">{displayRef(unit)}</h3>{summary}</div>
-    {activePlayer?React.cloneElement(activePlayer,{ipaPreview}):<p className="font-serif text-sm text-foreground leading-relaxed">{highlighted}{text.slice(offset)}</p>}
-    {playback}
-    <p className="text-xs text-muted-foreground">Click a word to correct it. [ ] = detected from audio; / / = saved fix or reference; — = unavailable.</p>
-    {(autoInspect||acoustic.rows)&&acoustic.status&&<div role="status" className="flex items-center gap-2 text-xs text-muted-foreground"><span>{acoustic.status}</span>{acoustic.phase==='error'&&<button type="button" className="underline text-foreground" onClick={onRetryIpa}>Retry</button>}</div>}
-    {cards.length>0?<div className="divide-y divide-border border-y border-border">{cards.map(renderEditor)}</div>:<p className="text-xs text-muted-foreground">Select a printed word to review.</p>}
+  return <section onFocusCapture={onFocus} onPointerDownCapture={onFocus} aria-label={displayRef(unit)+' word review'} className={"audit-verse-card "+(activePlayer?"audit-verse-active":"")}>
+    <div className="audit-verse-header"><h3 className="text-lg font-semibold text-foreground">{displayRef(unit)}</h3>{summary}</div>
+    <div className="audit-verse-reading">
+      {activePlayer?React.cloneElement(activePlayer,{ipaPreview}):<p className="audit-verse-text">{highlighted}{text.slice(offset)}</p>}
+      <div className="audit-playback-actions">{playback}</div>
+      <p className="text-xs text-muted-foreground">Click any printed word to review its pronunciation.</p>
+    </div>
+    {(autoInspect||acoustic.rows)&&acoustic.status&&<div role="status" className={"audit-acoustic-status "+(acoustic.phase==='done'?'audit-acoustic-done':'')}><span>{acoustic.status}</span>{acoustic.phase==='error'&&<button type="button" className="underline text-foreground" onClick={onRetryIpa}>Retry</button>}</div>}
+    {cards.length>0?<div className="audit-editors"><h4 className="text-xs font-semibold text-muted-foreground">Word review</h4><div className="divide-y divide-border">{cards.map(renderEditor)}</div></div>:<p className="text-xs text-muted-foreground">Select a printed word to review.</p>}
     {regeneration}
-    <details className="text-xs text-muted-foreground">
-      <summary className="w-fit cursor-pointer select-none">{unit.verse>0?'Verse IPA':'Section IPA'}</summary>
+    <details className="audit-evidence">
+      <summary>{unit.verse>0?'Verse IPA':'Section IPA'}</summary>
       <div className="mt-2"><VerseIpaPanel key={unit.ref+'|'+epoch} unit={unit} busy={busy} setBusy={setBusy} revision={revision} scope={scope} autoInspect={autoInspect}
         reviewState={(word,occurrence)=>{const c=byKey.get(word+'#'+occurrence);return !c?'unavailable':existingKeys.has(c.key)?'editing':'available';}}
         onReviewWord={(word,occurrence)=>{const c=byKey.get(word+'#'+occurrence);if(c&&!existingKeys.has(c.key))onAdd(c);}}/></div>

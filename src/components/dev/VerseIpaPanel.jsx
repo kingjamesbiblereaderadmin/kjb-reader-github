@@ -55,11 +55,11 @@ export default function VerseIpaPanel({unit: selected,busy,setBusy,onReviewWord,
     return map;
   },[acoustic,loaded,selected]);
   if(!selected)return null;
-  return <section className="rounded-lg border border-border p-3 space-y-2" aria-label="Verse IPA">
+  return <section className="space-y-3" aria-label="Verse IPA">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="font-medium text-sm mr-1">{selected.verse>0?'Verse IPA':'Section IPA'}</h3>
+        
         <button className={button} disabled={!!status} onClick={()=>inspect(false)}>{loaded?'Refresh IPA instructions':'Show IPA instructions'}</button>
-        {!autoInspect&&<button className={button} disabled={!!busy||!!status} onClick={()=>inspect(true)}>Detect recorded IPA by word</button>}
+        <button className={button} disabled={!!busy||!!status} onClick={()=>inspect(true)}>Detect saved audio manually</button>
         {!!status&&pending.current&&<button className={button} onClick={()=>{cancel();setStatus('Inspection cancelled.');}}>Cancel</button>}
       </div>
       {!loaded&&<p className="text-xs text-muted-foreground">Instructions and dictionary references are read-only. Acoustic detection runs locally and is approximate; the first use downloads about 355 MB. No Azure synthesis.</p>}

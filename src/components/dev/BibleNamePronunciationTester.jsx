@@ -22,8 +22,9 @@ import {combinedReviewCorrections,combinedRequest,changedVerse,groupReviewCards}
 import {prepareAuditTrial} from '@/lib/tts/auditTrialRequest';
 import {retainPushCards} from '@/lib/tts/auditPushFeedback';
 import VerseWordReviewGroup from '@/components/dev/VerseWordReviewGroup';
-import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Play, X, Search, SlidersHorizontal, Check, History, AudioLines, Copy, RefreshCw, ListFilter, Upload, Headphones } from 'lucide-react';
 import WordAuditHistory, {WordAuditProgress} from '@/components/dev/WordAuditHistory';
+import './wordAudit.css';
 
 const PAGE_SIZE = 20;
 // A blob: URL, because iOS Safari and WKWebView often refuse to play data: audio.
@@ -31,7 +32,8 @@ const trialUrl = base64 => URL.createObjectURL(new Blob([Uint8Array.from(atob(ba
 const VIEW='kjb-word-audit-view-v2';
 const dropOldStart=saved=>(saved&&saved.after==='abundantly'?{...saved,after:''}:saved)||{};
 const readView=()=>{try{const saved=JSON.parse(localStorage.getItem(VIEW));return saved?dropOldStart(saved):{...dropOldStart(JSON.parse(localStorage.getItem('kjb-word-audit-view-v1')||'{}')),legacyPosition:true};}catch{return {};}};
-const button = 'rounded-lg border border-border px-3 py-2 text-xs disabled:opacity-40';
+const button = 'audit-button';
+const primaryButton=button+' audit-button-primary';
 const matchesCategory = createAuditCategoryMatcher(categories);
 
 export default function BibleNamePronunciationTester() {
@@ -323,11 +325,11 @@ export default function BibleNamePronunciationTester() {
     const trial=regenerated[unit.ref],feedback=regenFeedback[unit.ref],pending=pendingCorrections(unit);
     const matchesTrial=trial?.requestKey===JSON.stringify(combinedRequest(pending));
     const noun=unit.verse>0?'verse':'section';
-    return <div className="space-y-1">
-      <div className="flex flex-wrap gap-2">
-        <button type="button" className={button+' bg-primary text-primary-foreground font-medium'} disabled={!ready||!!applying||!!regenActive} onClick={()=>regenerateUnit(unit)}>{trial?.pendingToken&&matchesTrial?'Retry regenerated timestamps':pending.length?'Try '+noun+' ('+pending.length+' correction'+(pending.length===1?'':'s')+')':'Regenerate '+noun}</button>
+    return <div className="audit-trial-controls">
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" className={pending.length||trial?.pendingToken?primaryButton:button} disabled={!ready||!!applying||!!regenActive} onClick={()=>regenerateUnit(unit)}><RefreshCw className="h-3.5 w-3.5"/>{trial?.pendingToken&&matchesTrial?'Retry regenerated timestamps':pending.length?'Try '+noun+' ('+pending.length+' correction'+(pending.length===1?'':'s')+')':'Regenerate '+noun}</button>
         {trial&&<button type="button" className={button} disabled={!!regenActive} onClick={()=>player.playTrial(unit,async()=>trial)}>Replay trial</button>}
-        <button type="button" className={button} disabled={!ready||!trial?.token||!!applying||!!regenActive||!matchesTrial} onClick={()=>pushRegenerated(unit,rowKey)}>{applying==='regenerate|'+unit.ref?'Pushing…':'Push to reader'}</button>
+        <button type="button" className={primaryButton} disabled={!ready||!trial?.token||!!applying||!!regenActive||!matchesTrial} onClick={()=>pushRegenerated(unit,rowKey)}><Upload className="h-3.5 w-3.5"/>{applying==='regenerate|'+unit.ref?'Pushing…':'Push to reader'}</button>
       </div>
       {trial?.corrections.length>0&&<p className="text-xs text-muted-foreground">Tested together: {trial.corrections.map(c=>c.word+' #'+c.occurrence+' ('+(c.reading.startsWith('direct:')?c.reading.slice(7):c.reading==='original:'?'original spelling':c.reading)+')').join(' · ')}</p>}
       {trial&&!matchesTrial&&<p className="text-xs text-muted-foreground">Entered readings changed. Regenerate again before pushing.</p>}
@@ -411,11 +413,11 @@ export default function BibleNamePronunciationTester() {
     </div>;
     const tally=counts.get(row.word)||{passed:0,fixes:0,remaining:row.count};
     const name=printedText(verse.text).slice(verse.start,verse.end);
-    return <div key={rowKey} className="min-w-0 py-2 space-y-1.5" aria-label={row.word+' pronunciation review'}>
+    return <div key={rowKey} className="audit-word-editor" aria-label={row.word+' pronunciation review'}>
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <div className="flex flex-wrap items-baseline gap-1.5 min-w-0">
-          <span className="text-sm font-semibold">{name}</span>
-          {result==='pass'||result==='fix'?<span className="text-xs text-muted-foreground">{result==='pass'?'Passed':'Fix saved'}</span>:null}
+          <span className="text-base font-semibold text-foreground">{name}</span>
+          {result==='pass'||result==='fix'?<span className={"audit-decision "+(result==='pass'?'audit-decision-pass':'audit-decision-fix')}>{result==='pass'?'Passed':'Fix saved'}</span>:null}
           {verse.occurrenceCount>1&&<span className="text-xs text-muted-foreground">#{verse.occurrence}/{verse.occurrenceCount}</span>}
           {extra&&<span className="text-xs text-muted-foreground">Added</span>}
           {(rowKey!==anchorKey)&&<span className="text-xs text-muted-foreground tabular-nums">{index+1}/{row.count} occurrences · {tally.passed} passed · {tally.fixes} fixed · {tally.remaining} left</span>}
@@ -427,20 +429,20 @@ export default function BibleNamePronunciationTester() {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
-        <div role="group" aria-label={'Pronunciation method for '+name} className="inline-flex rounded-md border border-border overflow-hidden">
-          {[[ 'direct','Respell'],['ipa','IPA']].map(([value,label])=><button key={value} type="button" aria-pressed={mode===value} onClick={()=>setMode(value)} className={'px-2.5 py-2 text-xs '+(mode===value?'bg-primary text-primary-foreground font-medium':'bg-background')}>{label}</button>)}
+        <div role="group" aria-label={'Pronunciation method for '+name} className="audit-methods">
+          {[[ 'direct','Respell'],['ipa','IPA']].map(([value,label])=><button key={value} type="button" aria-pressed={mode===value} onClick={()=>setMode(value)} className={'audit-method '+(mode===value?'audit-method-selected':'')}>{label}</button>)}
         </div>
-        {mode!=='original'?<input aria-label={(mode==='ipa'?'IPA':'Respell')+' for '+name+' in '+displayRef(verse)} placeholder={mode==='ipa'?'Enter IPA':mode==='convert'?'Respell → IPA':'Enter respelling'} value={inputValue} onChange={e=>setValue(e.target.value)} className="min-w-[8rem] flex-1 rounded-md border border-border bg-background px-2 py-2 text-sm"/>:<span className="flex-1 text-xs text-muted-foreground">Use printed spelling</span>}
-        <button type="button" className={button+' bg-primary text-primary-foreground'} disabled={!canTry||!ready||!!applying||!!regenActive} title={canTry?"Try this reading together with all corrections entered for the same verse":"Enter a reading first"} onClick={()=>{
+        {mode!=='original'?<input aria-label={(mode==='ipa'?'IPA':'Respell')+' for '+name+' in '+displayRef(verse)} placeholder={mode==='ipa'?'Enter IPA':mode==='convert'?'Respell → IPA':'Enter respelling'} value={inputValue} onChange={e=>setValue(e.target.value)} className="audit-reading-input"/>:<span className="flex-1 text-xs text-muted-foreground">Use printed spelling</span>}
+        <button type="button" className={primaryButton} disabled={!canTry||!ready||!!applying||!!regenActive} title={canTry?"Try this reading together with all corrections entered for the same verse":"Enter a reading first"} onClick={()=>{
           setMode(mode);
           const preferred={word:row.word,occurrence:verse.occurrence,...(mode==='original'?{original:true}:mode==='ipa'?{ipa:inputValue.trim()}:mode==='convert'?{respell:inputValue.trim()}:{directRespell:inputValue})};
           regenerateUnit(verse,pendingCorrections(verse,preferred));
         }}>{tryLabel}</button>
-        <button type="button" className={button} title="Pass this occurrence only"  aria-label={'Pass '+name+' occurrence '+verse.occurrence} disabled={!ready||!!applying} onClick={()=>mark(row,verse,'pass')}>Pass</button>
+        <button type="button" className={button} title="Approve the saved pronunciation of this occurrence without regenerating audio"  aria-label={'Pass '+name+' occurrence '+verse.occurrence} disabled={!ready||!!applying} onClick={()=>mark(row,verse,'pass')}><Check className="w-3.5 h-3.5"/>Pass saved</button>
         {entered&&<button type="button" title="Discard this draft, keep saved pronunciation" className="text-xs text-muted-foreground underline px-1" onClick={()=>clearEntered([draftKey])}>Undo edit</button>}
       </div>
-      <details className="text-xs text-muted-foreground">
-        <summary className="cursor-pointer select-none w-fit">More word options</summary>
+      <details className="audit-word-options">
+        <summary>More word options</summary>
         <div className="mt-2 space-y-2">
           <p>{row.count.toLocaleString()} occurrences in {row.verseCount.toLocaleString()} verses{verseStatus(row,marks[row.word],verse.ref)?' · '+verseStatus(row,marks[row.word],verse.ref):''}</p>
           <div className="flex flex-wrap items-center gap-1.5 text-foreground">
@@ -448,8 +450,8 @@ export default function BibleNamePronunciationTester() {
             {(rowKey!==anchorKey)&&<button type="button" className={button} disabled={!ready} onClick={()=>approveVerse(row,verse)}>Pass this word in verse</button>}
             {!extra&&<button type="button" className={button} disabled={!ready} onClick={()=>approveAll(row)}>Pass all verses</button>}
             {result&&result!=='unmarked'&&<button type="button" className={button} disabled={!ready} onClick={()=>mark(row,verse,'unmarked')}>Clear occurrence mark</button>}
-            <button type="button" className={button+(mode==='original'?' bg-primary text-primary-foreground':' bg-background text-foreground')} aria-pressed={mode==='original'} onClick={()=>setMode('original')}>Original spelling</button>
-            <button type="button" className={button+(mode==='convert'?' bg-primary text-primary-foreground':' bg-background text-foreground')} aria-pressed={mode==='convert'} onClick={()=>setMode('convert')}>Convert respell to IPA</button>
+            <button type="button" className={mode==='original'?primaryButton:button} aria-pressed={mode==='original'} onClick={()=>setMode('original')}>Original spelling</button>
+            <button type="button" className={mode==='convert'?primaryButton:button} aria-pressed={mode==='convert'} onClick={()=>setMode('convert')}>Convert respell to IPA</button>
           </div>
 
         </div>
@@ -468,7 +470,7 @@ export default function BibleNamePronunciationTester() {
     const summary=anchor&&<span className="text-xs text-muted-foreground tabular-nums">{anchor.row.word} · {anchor.index+1}/{anchor.row.count} occurrences · {tally.passed} passed · {tally.fixes} fixed · {tally.remaining} left</span>;
     const ipaJob=ipaJobsByGroup.get(key);
     const playback=<div className="flex flex-wrap items-center gap-2">
-      {(!isPlaying||player.state.trial||player.state.phase==='error')&&<button type="button" onClick={()=>isPlaying&&player.queue?.active?player.replayCurrent():player.play(unit)} className={button+' inline-flex items-center gap-1'}><Play className="h-3.5 w-3.5"/>{isPlaying&&player.state.trial?'Replay original recording':'Play current '+(unit.verse>0?'verse':'section')}</button>}
+      {(!isPlaying||player.state.trial||player.state.phase==='error')&&<button type="button" onClick={()=>isPlaying&&player.queue?.active?player.replayCurrent():player.play(unit)} className={primaryButton}><Play className="h-3.5 w-3.5"/>{isPlaying&&player.state.trial?'Replay original recording':'Play current '+(unit.verse>0?'verse':'section')}</button>}
       {!selectedUnit&&anchor&&!anchor.extra&&!(isPlaying&&player.queue?.active)&&<button type="button" className={button} onClick={()=>player.playAll(matchingVerses(anchor.row))}>Play all verses</button>}
       {anchor&&!gate&&<button type="button" title={'Pass only '+anchor.row.word+' in this verse; other words unchanged'} className={button} disabled={!ready||!!applying} onClick={()=>approveVerse(anchor.row,anchor.row.refs[anchor.index])}>Pass this verse{cards.length>1?' ('+anchor.row.word+')':''}</button>}
       {currentApproval&&<button type="button" onClick={()=>approveWholeUnit()} disabled={approvalDisabled||!approvalPlan.remaining} className={button}>{approvalPlan.remaining?'Approve all words':'All words reviewed'}</button>}
@@ -495,49 +497,47 @@ export default function BibleNamePronunciationTester() {
   };
 
   return (
-    <section className="space-y-4">
-      <div>
-        <h2 className="font-serif text-xl font-bold text-foreground">Word Audit</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Review saved recordings, add pronunciation corrections and regenerate with Ryan Dragon HD and measured word timestamps before pushing the tested take to the reader.
-        </p>
-      </div>
-
-      <div className="flex flex-wrap gap-2" aria-label="Word audit views">
-        {[['review','Review words & verse IPA'],['history','Audit history & progress']].map(([value,label])=><button type="button" key={value} aria-pressed={auditTab===value} onClick={()=>changeView(()=>setAuditTab(value))} className={button+(auditTab===value?' bg-primary text-primary-foreground font-semibold':' bg-background')}>{label}</button>)}
-      </div>
+    <section className="audit-workspace">
+      <header className="audit-heading">
+        <div>
+          <h2 className="text-2xl font-semibold tracking-tight text-foreground">Word audit</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Review saved audio, test pronunciation changes and approve recordings for the reader.</p>
+        </div>
+        <div className="audit-tabs" aria-label="Word audit views">
+          {[['review','Review',Headphones],['history','History & progress',History]].map(([value,label,Icon])=><button type="button" key={value} aria-pressed={auditTab===value} onClick={()=>changeView(()=>setAuditTab(value))} className={'audit-tab '+(auditTab===value?'audit-tab-selected':'')}><Icon className="h-4 w-4"/>{label}</button>)}
+        </div>
+      </header>
       <WordAuditProgress words={words} marks={marks} ready={ready}/>
-      <div className="flex items-center gap-2 text-xs text-muted-foreground"><span role="status">{syncStatus}</span><button type="button" className={button} onClick={retry}>Retry sync</button></div>
+      <div className="audit-sync"><span role="status">{syncStatus}</span><button type="button" className={button} onClick={retry}><RefreshCw className="w-3.5 h-3.5"/>Retry sync</button></div>
       {auditTab==='history' ? <WordAuditHistory words={words} marks={marks} ready={ready} categoryOptions={categoryOptions.filter(([key])=>key!=='custom'||custom.trim())} selectCategory={selectHistoryCategory} excludedCategories={excludedCategories} onExclusionsChange={changeExclusions} onOpen={openSavedVerse}/> : <>
-      <div className="flex flex-wrap items-end gap-2">
-        <label className="text-xs">Search word or phrase
+      <div className="audit-filter-card">
+        <div className="audit-filter-header"><h3><Search className="h-4 w-4"/> Find words or verses</h3><div className="flex flex-wrap gap-2">        <button onClick={()=>changeView(()=>{setAfter('');setFind('');setReference('');setSection('all');setSectionText('');setMatchWord(true);setMultiMode('auto');setCategory('all');setExcludedCategories([]);setShow('unmarked');setSort('auto');setPickedRef('');setPage(0);})} className={button}>Clear filters</button>
+<button onClick={copyFixes} className={button}><Copy className="h-3.5 w-3.5"/>Copy Fix list</button></div></div>
+        <div className="audit-search-grid">
+        <label className="audit-field">Word or phrase
           <input value={find} onChange={e => changeView(()=>{ setFind(e.target.value);setPickedRef('');setPage(0); })}
-            placeholder="e.g. preserveth or Paul, Timothy" type="search" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
+            placeholder="e.g. preserveth or Paul, Titus" type="search" className="audit-input" />
         </label>
-        <label className="flex items-center gap-2 text-xs py-2">
-          <input type="checkbox" checked={matchWord} onChange={e=>changeView(()=>{setMatchWord(e.target.checked);setPickedRef('');setPage(0);})} /> Match word
+        <label className="audit-field">Bible reference
+          <input value={reference} onChange={e=>{player.stop();closeTemporaryReview();setReference(e.target.value);setPickedRef('');setSort('auto');setRefIndex({});setPage(0);}} placeholder="e.g. Philemon 1:1" className="audit-input" />
         </label>
-        {searchTerms.length>1&&<label className="text-xs">Multiple-word matching
-          <select value={multiMode} onChange={e=>changeView(()=>{setMultiMode(e.target.value);setPickedRef('');setPage(0);})} className="block rounded-lg border border-border bg-background px-2 py-1 text-sm">
+        </div>
+        <div className="audit-inline-filters">
+        <label className="audit-check">
+          <input type="checkbox" checked={matchWord} onChange={e=>changeView(()=>{setMatchWord(e.target.checked);setPickedRef('');setPage(0);})} /> Whole word
+        </label>
+        {searchTerms.length>1&&<label className="audit-field">Multiple-word matching
+          <select value={multiMode} onChange={e=>changeView(()=>{setMultiMode(e.target.value);setPickedRef('');setPage(0);})} className="audit-input">
             <option value="auto">Automatic (phrase or comma-separated words)</option>
             <option value="phrase">Exact phrase</option>
             <option value="any">Words in the same unit (any order)</option>
           </select>
         </label>}
-        <label className="text-xs">Find Bible reference
-          <input value={reference} onChange={e=>{player.stop();closeTemporaryReview();setReference(e.target.value);setPickedRef('');setSort('auto');setRefIndex({});setPage(0);}} placeholder="e.g. Philemon 1:1" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
-        </label>
-        <label className="text-xs">Spoken section
-          <select value={section} onChange={e=>changeView(()=>{setSection(e.target.value);setPickedRef('');setSort('auto');setRefIndex({});setPage(0);})} className="block rounded-lg border border-border bg-background px-2 py-1 text-sm">
-            {AUDIT_SECTIONS.map(([value,label])=><option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
-        <label className="text-xs">Search section text
-          <input value={sectionText} onChange={e=>changeView(()=>{setSectionText(e.target.value);setPickedRef('');setSort('auto');setRefIndex({});setPage(0);})} placeholder="e.g. Chapter One" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
-        </label>
-        <label className="text-xs">Show
+        </div>
+        <div className="audit-filter-grid">
+        <label className="audit-field">Show
           <select value={show} onChange={e => changeView(() => { setShow(e.target.value); setPage(0); })}
-            className="block rounded-lg border border-border bg-background px-2 py-1 text-sm">
+            className="audit-input">
             <option value="unmarked">Not fully reviewed</option>
             <option value="fix">Marked Fix</option>
             <option value="passed">Fully passed</option>
@@ -545,16 +545,28 @@ export default function BibleNamePronunciationTester() {
             <option value="all">All words</option>
           </select>
         </label>
-        <label className="text-xs">Category
+        <label className="audit-field">Category
           <select value={category} onChange={e => changeView(() => {setCategory(e.target.value);setAfter('');setPage(0);})}
-            className="block rounded-lg border border-border bg-background px-2 py-1 text-sm">
+            className="audit-input">
             {categoryOptions.map(([value,label])=><option key={value} value={value}>{label}</option>)}
           </select>
         </label>
         <AuditCategoryExclusions value={excludedCategories} onChange={changeExclusions}/>
-        <label className="text-xs">Sort
+        </div>
+        <details className="audit-advanced" open={section!=='all'||!!sectionText||sort!=='auto'||!!after||undefined}>
+          <summary><SlidersHorizontal className="h-4 w-4"/> More filters</summary>
+          <div className="audit-filter-grid">
+        <label className="audit-field">Spoken section
+          <select value={section} onChange={e=>changeView(()=>{setSection(e.target.value);setPickedRef('');setSort('auto');setRefIndex({});setPage(0);})} className="audit-input">
+            {AUDIT_SECTIONS.map(([value,label])=><option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+        <label className="audit-field">Search section text
+          <input value={sectionText} onChange={e=>changeView(()=>{setSectionText(e.target.value);setPickedRef('');setSort('auto');setRefIndex({});setPage(0);})} placeholder="e.g. Chapter One" className="audit-input" />
+        </label>
+        <label className="audit-field">Sort
           <select value={sort} onChange={e => changeView(() => { setSort(e.target.value); setPage(0); })}
-            className="block rounded-lg border border-border bg-background px-2 py-1 text-sm">
+            className="audit-input">
             <option value="auto">Automatic (reading order for matching units)</option>
             <option value="reading">Reading order (every occurrence)</option>
             <option value="az">A to Z</option>
@@ -562,26 +574,30 @@ export default function BibleNamePronunciationTester() {
             <option value="count-asc">Fewest occurrences first</option>
           </select>
         </label>
-        <label className="text-xs">Browse from (A–Z, not a search)
+        <label className="audit-field">Browse from (A–Z, not a search)
           <input placeholder="e.g. P" value={after} disabled={!!find.trim()||!!reference.trim()||!!sectionText.trim()||section!=='all'} onChange={e => changeView(() => { setAfter(e.target.value); setPage(0); })}
-            className="block rounded-lg border border-border bg-background px-2 py-1 text-sm disabled:opacity-50" />
+            className="audit-input" />
         </label>
-        <button onClick={()=>changeView(()=>{setAfter('');setFind('');setReference('');setSection('all');setSectionText('');setMatchWord(true);setMultiMode('auto');setCategory('all');setExcludedCategories([]);setShow('unmarked');setSort('auto');setPickedRef('');setPage(0);})} className={button}>Start from A / clear filters</button>
-        <button onClick={copyFixes} className={button}>Copy Fix list</button>
+          </div>
+        </details>
       </div>
       {find.trim() && <p role="status" className="text-xs text-muted-foreground">{matchWord ? 'Exact word' : 'Partial word'} search for “{find.trim()}”: {total.toLocaleString()} match{total === 1 ? '' : 'es'} within the selected categories, exclusions and review status.{!total&&' No matching results under these filters. Try Show → All words, Category → All words, or clear the reference/section and exclusions.'}</p>}
-      {category === 'custom' && <label className="block text-xs">Names or words (one per line, or separated by commas)
-        <textarea value={custom} onChange={e=>changeView(()=>{setCustom(e.target.value);setPickedRef('');setPage(0);})} rows={4} className="mt-1 block w-full rounded-lg border border-border bg-background px-2 py-1 text-sm" />
+      {category === 'custom' && <label className="audit-field audit-filter-card">Names or words (one per line, or separated by commas)
+        <textarea value={custom} onChange={e=>changeView(()=>{setCustom(e.target.value);setPickedRef('');setPage(0);})} rows={4} className="audit-input" />
       </label>}
-      <label className="flex items-center gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={autoAudioIpa} onChange={e=>setAutoAudioIpa(e.target.checked)}/> Automatically analyse audio IPA for all displayed verses (first use downloads ~355 MB)</label>
-      {autoAudioIpa&&ipaQueue.counts.total>0&&<div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground" role="status">
-        <span>Audio IPA: {ipaQueue.counts.checked}/{ipaQueue.counts.total} verses checked · {ipaQueue.counts.detected} detected{ipaQueue.counts.unavailable?' · '+ipaQueue.counts.unavailable+' unavailable':''}</span>
-        {ipaQueue.blocker&&<><span className="text-destructive">{ipaQueue.blocker}</span><button type="button" className={button} onClick={()=>ipaQueue.retry()}>Retry audio IPA queue</button></>}
-      </div>}
-      {status && <p role="status" className="text-sm">{status}</p>}
-      {sharedRefs && <div className="space-y-2">
-        <label className="block text-xs">Matching verse or spoken section ({matchedUnits.length.toLocaleString()})
-          <select value={selectedUnit?.ref??'all'} onChange={e=>{player.stop();setPickedRef(e.target.value);setPage(0);setRefIndex({});closeTemporaryReview();}} className="block max-w-full rounded border border-border bg-background p-2">
+      <div className="audit-ipa-queue">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <label className="audit-check font-medium"><input type="checkbox" checked={autoAudioIpa} onChange={e=>setAutoAudioIpa(e.target.checked)}/><AudioLines className="h-4 w-4"/> Auto-analyse displayed verses</label>
+          {autoAudioIpa&&ipaQueue.counts.total>0&&<span className="text-xs tabular-nums text-muted-foreground" role="status">{ipaQueue.counts.checked}/{ipaQueue.counts.total} checked · {ipaQueue.counts.detected} detected{ipaQueue.counts.unavailable?' · '+ipaQueue.counts.unavailable+' unavailable':''}</span>}
+        </div>
+        {autoAudioIpa&&ipaQueue.counts.total>0&&<progress className="audit-ipa-progress" max={ipaQueue.counts.total} value={ipaQueue.counts.checked} aria-label="Audio IPA analysis progress"/>}
+        <p className="text-xs text-muted-foreground">Local audio analysis · first use downloads approximately 355 MB. No new audio is generated.</p>
+        {ipaQueue.blocker&&autoAudioIpa&&<div className="flex flex-wrap items-center gap-2 text-xs text-destructive"><span>{ipaQueue.blocker}</span><button type="button" className={button} onClick={()=>ipaQueue.retry()}>Retry audio IPA queue</button></div>}
+      </div>
+      {status && <p role="status" className="audit-notice">{status}</p>}
+      {sharedRefs && <div className="audit-results-toolbar">
+        <label className="audit-field flex-1">Matching verse or spoken section ({matchedUnits.length.toLocaleString()})
+          <select value={selectedUnit?.ref??'all'} onChange={e=>{player.stop();setPickedRef(e.target.value);setPage(0);setRefIndex({});closeTemporaryReview();}} className="audit-input">
             <option value="all">List all matching units</option>{matchedUnits.map(u=><option key={u.ref} value={u.ref}>{displayRef(u)}</option>)}
           </select>
         </label>
@@ -593,6 +609,7 @@ export default function BibleNamePronunciationTester() {
           </div>
         </>}
       </div>}
+      <div className="audit-results-heading"><div><h3 className="text-base font-semibold">Review results</h3><p className="text-xs text-muted-foreground">{total.toLocaleString()} {readingOrder?'matching occurrences':'matching words'}</p></div><div className="audit-legend"><span><b>[ IPA ]</b> detected</span><span><b>/ IPA /</b> reference / saved</span><span><b>—</b> unavailable</span></div></div>
       {selectedUnit&&reviewGroups.map(group=>renderReviewGroup(group,true))}
       {readingOrder&&<p className="text-xs text-muted-foreground">Reading order · every matching printed occurrence, including repeated words. Review filters apply to individual occurrences.</p>}
 
@@ -601,7 +618,7 @@ export default function BibleNamePronunciationTester() {
         {!selectedUnit&&!renderCards.length && words.length > 0 && <p className="p-6 text-center text-sm text-muted-foreground">No words to show.</p>}
       </div>
 
-      <div className="flex items-center justify-between text-xs text-muted-foreground">
+      <div className="audit-pagination">
         <button onClick={() => changeView(() => setPage(current - 1))} disabled={current === 0} className={button}>Previous</button>
         <span>Page {current + 1} of {pageCount} · {total.toLocaleString()} {readingOrder?'occurrences':'words'}</span>
         <button onClick={() => changeView(() => setPage(current + 1))} disabled={current >= pageCount - 1} className={button}>Next</button>

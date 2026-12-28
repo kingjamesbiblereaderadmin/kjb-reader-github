@@ -22,13 +22,13 @@ function Progress({label,total,segments,description}){
 }
 export function WordAuditProgress({words,marks,ready,title='Overall audit progress'}){
   const p=useMemo(()=>auditProgress(words,marks),[words,marks]);
-  return <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+  return <div className="audit-progress-card">
     <h3 className="text-sm font-semibold">{title}</h3>
-    {!ready?<p className="text-sm text-muted-foreground">Loading saved review history…</p>:<>
+    {!ready?<p className="text-sm text-muted-foreground">Loading saved review history…</p>:<div className="audit-progress-grid">
       <Progress label="Words fully reviewed" total={p.words} segments={[{label:'complete',count:p.complete,colour:'bg-emerald-600'}]} description={fmt(p.partial)+' partly reviewed · '+fmt(p.untouched)+' not started'}/>
       <Progress label="Individual occurrences" total={p.occurrences} segments={[{label:'passed',count:p.passed,colour:'bg-emerald-600'},{label:'fix saved',count:p.fixes,colour:'bg-blue-500'}]} description={fmt(p.remaining)+' remaining'}/>
-      <p className="text-xs text-muted-foreground">Every printed occurrence counts separately, including repeated words and one-letter words. Earlier verse-wide passes and fixes are retained.</p>
-    </>}
+      <p className="text-xs text-muted-foreground sm:col-span-2">Every printed occurrence counts separately, including repeated words and one-letter words. Earlier verse-wide passes and fixes are retained.</p>
+    </div>}
   </div>;
 }
 
@@ -61,7 +61,7 @@ export default function WordAuditHistory({words,marks,ready,categoryOptions,sele
   const max=Math.max(1,Math.ceil(rows.length/WORD_PAGE)),current=Math.min(page,max-1);
   const matched=rows.reduce((sum,r)=>sum+r.refs.length,0);
   return <div className="space-y-4">
-    <div className="flex flex-wrap items-end gap-3">
+    <div className="audit-filter-card flex flex-wrap items-end gap-3">
       <label className="min-w-[160px] flex-1 text-xs">Search saved reviews<input className={input} type="search" placeholder="Word, verse reference or IPA" value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}}/></label>
       <label className="text-xs">Category<select className={input} value={scope} onChange={e=>{setScope(e.target.value);setPage(0);}}>{categoryOptions.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
       <AuditCategoryExclusions value={excludedCategories} onChange={value=>{onExclusionsChange(value);setPage(0);}}/>
@@ -70,7 +70,7 @@ export default function WordAuditHistory({words,marks,ready,categoryOptions,sele
     {(scope!=='all'||excludedCategories.length>0)&&<WordAuditProgress words={scoped} marks={marks} ready={ready} title="Category progress"/>}
     {!ready?<p className="text-sm text-muted-foreground">Loading saved decisions…</p>:<>
       <p className="text-sm text-muted-foreground">{fmt(rows.length)} matching words · {fmt(matched)} saved occurrences</p>
-      <div className="divide-y divide-border rounded-xl border border-border">
+      <div className="divide-y divide-border rounded-xl border border-border bg-card overflow-hidden">
         {rows.slice(current*WORD_PAGE,(current+1)*WORD_PAGE).map(row=><SavedWord key={row.word+'|'+scope+'|'+filter+'|'+query} row={row} onOpen={onOpen}/>)}
         {!rows.length&&<p className="p-6 text-center text-sm text-muted-foreground">No saved reviews match these filters.</p>}
       </div>
