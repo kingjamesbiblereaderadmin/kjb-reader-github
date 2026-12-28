@@ -65,8 +65,9 @@ export default async function(req: Request) {
       ipa = respellToIpa(typedRespell);
       if (!ipa.trim()) return Response.json({error:'The respelling produced no reading. Try IPA instead.'},{status:400});
     }
-    if (!ipa.trim() || !/^[a-zæðθŋɐ-ʯˈˌːˑ. ̩̃͡]{1,120}$/u.test(ipa)) {
-      return Response.json({error:'That IPA is empty, too long, or has a character that is not allowed (no slashes or capitals).'},{status:400});
+    ipa = ipa.trim().replace(/^\/([^/]+)\/$/, '$1').replace(/^\[([^\]]+)\]$/, '$1').trim().normalize('NFC');
+    if (!ipa || !/^[a-z\u00e6\u00f0\u00f8\u0250-\u02af\u02b0-\u02ff\u0300-\u036f\u03b2\u03b8\u03c7. ]{1,120}$/u.test(ipa)) {
+      return Response.json({error:'Enter valid IPA (up to 120 characters). Surrounding slashes or brackets are accepted.'},{status:400});
     }
     const targetWord=word.toLowerCase(), count=printedCount(text,targetWord);
     const occurrence=requestedOccurrence===undefined&&count===1?1:requestedOccurrence;
