@@ -1,5 +1,6 @@
 import React,{useMemo,useState} from 'react';
 import {auditProgress,savedReviewRows,unmatchedReviewRows} from '@/lib/tts/wordAuditHistory';
+import AuditCategoryExclusions from '@/components/dev/AuditCategoryExclusions';
 import {occurrenceLabel,occurrenceKey,printedText} from '@/lib/tts/wordAudit';
 
 const button='rounded-lg border border-border px-3 py-2 text-xs disabled:opacity-40';
@@ -52,7 +53,7 @@ function SavedWord({row,onOpen}){
   </div>;
 }
 
-export default function WordAuditHistory({words,marks,ready,categoryOptions,selectCategory,onOpen}){
+export default function WordAuditHistory({words,marks,ready,categoryOptions,selectCategory,excludedCategories,onExclusionsChange,onOpen}){
   const [scope,setScope]=useState('all'),[query,setQuery]=useState(''),[filter,setFilter]=useState('all'),[page,setPage]=useState(0);
   const scoped=useMemo(()=>words.filter(w=>selectCategory(w,scope)),[words,scope,selectCategory]);
   const rows=useMemo(()=>savedReviewRows(scoped,marks,query,filter),[scoped,marks,query,filter]);
@@ -63,9 +64,10 @@ export default function WordAuditHistory({words,marks,ready,categoryOptions,sele
     <div className="flex flex-wrap items-end gap-3">
       <label className="min-w-[160px] flex-1 text-xs">Search saved reviews<input className={input} type="search" placeholder="Word, verse reference or IPA" value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}}/></label>
       <label className="text-xs">Category<select className={input} value={scope} onChange={e=>{setScope(e.target.value);setPage(0);}}>{categoryOptions.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
+      <AuditCategoryExclusions value={excludedCategories} onChange={value=>{onExclusionsChange(value);setPage(0);}}/>
       <label className="text-xs">Decision<select className={input} value={filter} onChange={e=>{setFilter(e.target.value);setPage(0);}}><option value="all">All saved</option><option value="pass">Passed</option><option value="fix">Fix saved</option></select></label>
     </div>
-    {scope!=='all'&&<WordAuditProgress words={scoped} marks={marks} ready={ready} title="Category progress"/>}
+    {(scope!=='all'||excludedCategories.length>0)&&<WordAuditProgress words={scoped} marks={marks} ready={ready} title="Category progress"/>}
     {!ready?<p className="text-sm text-muted-foreground">Loading saved decisions…</p>:<>
       <p className="text-sm text-muted-foreground">{fmt(rows.length)} matching words · {fmt(matched)} saved occurrences</p>
       <div className="divide-y divide-border rounded-xl border border-border">

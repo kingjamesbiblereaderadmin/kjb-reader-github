@@ -10,6 +10,8 @@ import useWordAuditReview from '@/hooks/useWordAuditReview';
 import { rememberAuditRecording } from '@/lib/tts/offlineAudio';
 import { buildWordClock } from '@/lib/tts/wordClock';
 import categories from '@/lib/tts/auditCategories.json';
+import { auditCategoryOptions as categoryOptions, createAuditCategoryMatcher, normalCategoryKey, validExcludedCategories } from '@/lib/tts/auditCategoryFilters';
+import AuditCategoryExclusions from '@/components/dev/AuditCategoryExclusions';
 import RecordedVersePlayer from '@/components/dev/RecordedVersePlayer';
 import WordIpaDetection from '@/components/dev/WordIpaDetection';
 import WordAuditHistory, {WordAuditProgress} from '@/components/dev/WordAuditHistory';
@@ -20,19 +22,8 @@ const trialUrl = base64 => URL.createObjectURL(new Blob([Uint8Array.from(atob(ba
 const VIEW='kjb-word-audit-view-v2';
 const dropOldStart=saved=>(saved&&saved.after==='abundantly'?{...saved,after:''}:saved)||{};
 const readView=()=>{try{const saved=JSON.parse(localStorage.getItem(VIEW));return saved?dropOldStart(saved):{...dropOldStart(JSON.parse(localStorage.getItem('kjb-word-audit-view-v1')||'{}')),legacyPosition:true};}catch{return {};}};
-const categorySets = Object.fromEntries(Object.entries(categories).map(([key, values]) => [key, new Set(values)]));
-const normalKey = word => word.toLowerCase().replace(/æ/g,'ae').replace(/-/g,'').replace(/'s$/,'');
 const button = 'rounded-lg border border-border px-3 py-2 text-xs disabled:opacity-40';
-const categoryOptions = [['all','All words'],['names','Bible name inventory'],['candidates','Possible names (review needed)'],['ordinary','Other words'],['contextual','Contextual / heteronym review candidates'],['rare','Rare words (1–3 occurrences)'],['hyphenated','Hyphenated words'],['custom','Custom word or name list']];
-const matchesCategory = (w, category, list=new Set()) => {
-  const key=normalKey(w.word);
-  if(category==='all')return true;
-  if(category==='custom')return list.has(key);
-  if(category==='rare')return w.count<=3;
-  if(category==='hyphenated')return w.word.includes('-');
-  if(category==='ordinary')return !categorySets.names.has(key)&&!categorySets.candidates.has(key);
-  return !!categorySets[category]?.has(key);
-};
+const matchesCategory = createAuditCategoryMatcher(categories);
 
 export default function BibleNamePronunciationTester() {
   const [words, setWords] = useState([]);
@@ -41,6 +32,7 @@ export default function BibleNamePronunciationTester() {
   const [after, setAfter] = useState(()=>readView().legacyPosition&&readView().after==='abundantly'?'':(readView().after??''));
   const [show, setShow] = useState(()=>readView().show??'unmarked');
   const [category, setCategory] = useState(()=>readView().category??'all');
+  const [excludedCategories, setExcludedCategories] = useState(()=>validExcludedCategories(readView().excludedCategories));
   const [custom, setCustom] = useState(()=>readView().custom??'');
   const [find, setFind] = useState('');
   const [reference,setReference]=useState('');
@@ -76,8 +68,8 @@ export default function BibleNamePronunciationTester() {
 
   useEffect(() => {
     if(!words.length)return;
-    try { localStorage.setItem(VIEW, JSON.stringify({after,show,category,custom,page,refIndex,auditTab,sort})); } catch {}
-  }, [after,show,category,custom,page,refIndex,auditTab,sort,words.length]);
+    try { localStorage.setItem(VIEW, JSON.stringify({after,show,category,excludedCategories,custom,page,refIndex,auditTab,sort})); } catch {}
+  }, [after,show,category,excludedCategories,custom,page,refIndex,auditTab,sort,words.length]);
 
   const active = player.state.row;
   useEffect(() => {
@@ -89,27 +81,27 @@ export default function BibleNamePronunciationTester() {
 
   const counts = useMemo(() => new Map(words.filter(w => marks[w.word]).map(w => [w.word, reviewCounts(w, marks[w.word])])), [words, marks]);
   const searchTerms = useMemo(()=>[...new Set(find.trim().toLowerCase().replace(/[\u2019\u2018\u02bc]/g,"'").replace(/æ/g,'ae').split(/[\s,;]+/).filter(Boolean))],[find]);
+  const customList=useMemo(()=>new Set(custom.split(/[\s,;]+/).filter(Boolean).map(normalCategoryKey)),[custom]);
+  const categoryWords=useMemo(()=>words.filter(w=>matchesCategory(w,category,excludedCategories,customList)),[words,category,excludedCategories,customList]);
   const referenceRefs=useMemo(()=>{
     if(!reference.trim())return null;
     const queries=reference.split(/[,;]+/).map(s=>s.trim().toLowerCase()).filter(Boolean).map(s=>s.match(/^(.+?)(?:\s+(\d+)(?::(\d+)(?:\s*[-–]\s*(\d+))?)?)?$/)).filter(Boolean);
     const refs=new Set();
-    for(const w of words)for(const v of w.refs){if(queries.some(([,book,ch,first,last])=>[String(v.book).toLowerCase(),String(v.ref).split(':')[0].toLowerCase()].includes(book)&&(!ch||Number(ch)===Number(v.chapter))&&(!first||(Number(v.verse)>=Number(first)&&Number(v.verse)<=Number(last||first)))))refs.add(v.ref);}
+    for(const w of categoryWords)for(const v of w.refs){if(queries.some(([,book,ch,first,last])=>[String(v.book).toLowerCase(),String(v.ref).split(':')[0].toLowerCase()].includes(book)&&(!ch||Number(ch)===Number(v.chapter))&&(!first||(Number(v.verse)>=Number(first)&&Number(v.verse)<=Number(last||first)))))refs.add(v.ref);}
     return refs;
-  },[words,reference]);
+  },[categoryWords,reference]);
   const sharedRefs = useMemo(()=>{
     if(searchTerms.length<2)return referenceRefs;
-    const sets=searchTerms.map(term=>new Set(words.filter(w=>matchWord?w.word===term:w.word.includes(term)).flatMap(w=>w.refs.map(v=>v.ref))));
+    const sets=searchTerms.map(term=>new Set(categoryWords.filter(w=>matchWord?w.word===term:w.word.includes(term)).flatMap(w=>w.refs.map(v=>v.ref))));
     return new Set([...sets[0]].filter(ref=>sets.every(s=>s.has(ref))&&(!referenceRefs||referenceRefs.has(ref))));
-  },[words,searchTerms,matchWord,referenceRefs]);
+  },[categoryWords,searchTerms,matchWord,referenceRefs]);
   const rows = useMemo(() => {
     const start = sort === 'az' ? after.trim().toLowerCase() : '';
     const term = find.trim().toLowerCase().replace(/[\u2019\u2018\u02bc]/g,"'").replace(/æ/g,'ae');
-    const list = new Set(custom.split(/[\s,;]+/).filter(Boolean).map(normalKey));
-    const matched = words.filter(w => {
+    const matched = categoryWords.filter(w => {
       // Search respects category and review status; only start position is bypassed.
       if (term && !searchTerms.some(t=>matchWord?w.word===t:w.word.includes(t))) return false;
       if(sharedRefs && !w.refs.some(v=>sharedRefs.has(v.ref)))return false;
-      if (!matchesCategory(w,category,list)) return false;
       if (!term && !referenceRefs && start && w.word.localeCompare(start) < 0) return false;
       if (show === 'all') return true;
       const tally = counts.get(w.word);
@@ -121,7 +113,7 @@ export default function BibleNamePronunciationTester() {
     // A–Z is the order the inventory is built in; the count orders rank the
     // heaviest (or lightest) words first, with ties kept alphabetical.
     return sort === 'az' ? matched : matched.sort((a,b)=> (sort === 'count-desc' ? b.count - a.count : a.count - b.count) || a.word.localeCompare(b.word));
-  }, [words, after, show, counts, category, custom, find, sort, matchWord, searchTerms, sharedRefs, referenceRefs]);
+  }, [categoryWords, after, show, counts, find, sort, matchWord, searchTerms, sharedRefs, referenceRefs]);
 
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const current = Math.min(page, pageCount - 1);
@@ -223,12 +215,13 @@ export default function BibleNamePronunciationTester() {
   };
 
   const changeView = callback => { player.stop(); callback(); };
-  const selectHistoryCategory = React.useCallback((row,scope)=>matchesCategory(row,scope,new Set(custom.split(/[\s,;]+/).filter(Boolean).map(normalKey))),[custom]);
+  const selectHistoryCategory = React.useCallback((row,scope)=>matchesCategory(row,scope,excludedCategories,customList),[excludedCategories,customList]);
+  const changeExclusions = value=>changeView(()=>{setExcludedCategories(value);setPage(0);});
   const openSavedVerse=(word,ref,occurrence)=>changeView(()=>{
     const row=words.find(w=>w.word===word);
     const index=row?.refs.findIndex(v=>v.ref===ref&&v.occurrence===occurrence);
     if(index==null||index<0)return;
-    setAfter('');setCategory('custom');setCustom(word);setShow('all');setPage(0);
+    setAfter('');setFind('');setReference('');setExcludedCategories([]);setCategory('custom');setCustom(word);setShow('all');setPage(0);
     setRefIndex(prev=>({...prev,[word]:index}));setAuditTab('review');
   });
 
@@ -248,14 +241,14 @@ export default function BibleNamePronunciationTester() {
       </div>
       <WordAuditProgress words={words} marks={marks} ready={ready}/>
       <div className="flex items-center gap-2 text-xs text-muted-foreground"><span role="status">{syncStatus}</span><button type="button" className={button} onClick={retry}>Retry sync</button></div>
-      {auditTab==='history' ? <WordAuditHistory words={words} marks={marks} ready={ready} categoryOptions={categoryOptions.filter(([key])=>key!=='custom'||custom.trim())} selectCategory={selectHistoryCategory} onOpen={openSavedVerse}/> : <>
+      {auditTab==='history' ? <WordAuditHistory words={words} marks={marks} ready={ready} categoryOptions={categoryOptions.filter(([key])=>key!=='custom'||custom.trim())} selectCategory={selectHistoryCategory} excludedCategories={excludedCategories} onExclusionsChange={changeExclusions} onOpen={openSavedVerse}/> : <>
       <div className="flex flex-wrap items-end gap-2">
         <label className="text-xs">Start at
           <input value={after} onChange={e => changeView(() => { setAfter(e.target.value); setPage(0); })}
             className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
         </label>
         <label className="text-xs">Find Bible reference
-          <input value={reference} onChange={e=>{player.stop();setReference(e.target.value);setRefIndex({});setPage(0);setShow('all');setCategory('all');}} placeholder="Genesis 1:1-5" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
+          <input value={reference} onChange={e=>{player.stop();setReference(e.target.value);setRefIndex({});setPage(0);}} placeholder="Genesis 1:1-5" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
         </label>
         <label className="text-xs">Find word
           <input value={find} onChange={e => { setFind(e.target.value); setPage(0); }}
@@ -280,6 +273,7 @@ export default function BibleNamePronunciationTester() {
             {categoryOptions.map(([value,label])=><option key={value} value={value}>{label}</option>)}
           </select>
         </label>
+        <AuditCategoryExclusions value={excludedCategories} onChange={changeExclusions}/>
         <label className="text-xs">Sort
           <select value={sort} onChange={e => changeView(() => { setSort(e.target.value); setPage(0); })}
             className="block rounded-lg border border-border bg-background px-2 py-1 text-sm">
@@ -288,10 +282,10 @@ export default function BibleNamePronunciationTester() {
             <option value="count-asc">Fewest occurrences first</option>
           </select>
         </label>
-        <button onClick={()=>changeView(()=>{setAfter('');setFind('');setReference('');setMatchWord(true);setCategory('all');setShow('unmarked');setSort('az');setPage(0);})} className={button}>Start from A / clear filters</button>
+        <button onClick={()=>changeView(()=>{setAfter('');setFind('');setReference('');setMatchWord(true);setCategory('all');setExcludedCategories([]);setShow('unmarked');setSort('az');setPage(0);})} className={button}>Start from A / clear filters</button>
         <button onClick={copyFixes} className={button}>Copy Fix list</button>
       </div>
-      {find.trim() && <p className="text-xs text-muted-foreground">{matchWord ? 'Exact word' : 'Partial word'} search for “{find.trim()}”: {rows.length.toLocaleString()} match{rows.length === 1 ? '' : 'es'} within the selected category and review status.</p>}
+      {find.trim() && <p className="text-xs text-muted-foreground">{matchWord ? 'Exact word' : 'Partial word'} search for “{find.trim()}”: {rows.length.toLocaleString()} match{rows.length === 1 ? '' : 'es'} within the selected categories, exclusions and review status.</p>}
       {category === 'custom' && <label className="block text-xs">Names or words (one per line, or separated by commas)
         <textarea value={custom} onChange={e=>{setCustom(e.target.value);setPage(0);}} rows={4} className="mt-1 block w-full rounded-lg border border-border bg-background px-2 py-1 text-sm" />
       </label>}
