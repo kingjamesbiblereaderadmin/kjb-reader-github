@@ -86,13 +86,20 @@ export default function BibleNamePronunciationTester() {
   }, [active, words]);
 
   const counts = useMemo(() => new Map(words.filter(w => marks[w.word]).map(w => [w.word, reviewCounts(w, marks[w.word])])), [words, marks]);
+  const searchTerms = useMemo(()=>[...new Set(find.trim().toLowerCase().replace(/[\u2019\u2018\u02bc]/g,"'").replace(/æ/g,'ae').split(/[\s,;]+/).filter(Boolean))],[find]);
+  const sharedRefs = useMemo(()=>{
+    if(searchTerms.length<2)return null;
+    const sets=searchTerms.map(term=>new Set(words.filter(w=>matchWord?w.word===term:w.word.includes(term)).flatMap(w=>w.refs.map(v=>v.ref))));
+    return new Set([...sets[0]].filter(ref=>sets.every(s=>s.has(ref))));
+  },[words,searchTerms,matchWord]);
   const rows = useMemo(() => {
     const start = sort === 'az' ? after.trim().toLowerCase() : '';
     const term = find.trim().toLowerCase().replace(/[\u2019\u2018\u02bc]/g,"'").replace(/æ/g,'ae');
     const list = new Set(custom.split(/[\s,;]+/).filter(Boolean).map(normalKey));
     const matched = words.filter(w => {
       // Search respects category and review status; only start position is bypassed.
-      if (term && !(matchWord ? w.word === term : w.word.includes(term))) return false;
+      if (term && !searchTerms.some(t=>matchWord?w.word===t:w.word.includes(t))) return false;
+      if(sharedRefs && !w.refs.some(v=>sharedRefs.has(v.ref)))return false;
       if (!matchesCategory(w,category,list)) return false;
       if (!term && start && w.word.localeCompare(start) < 0) return false;
       if (show === 'all') return true;
@@ -105,7 +112,7 @@ export default function BibleNamePronunciationTester() {
     // A–Z is the order the inventory is built in; the count orders rank the
     // heaviest (or lightest) words first, with ties kept alphabetical.
     return sort === 'az' ? matched : matched.sort((a,b)=> (sort === 'count-desc' ? b.count - a.count : a.count - b.count) || a.word.localeCompare(b.word));
-  }, [words, after, show, counts, category, custom, find, sort, matchWord]);
+  }, [words, after, show, counts, category, custom, find, sort, matchWord, searchTerms, sharedRefs]);
 
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const current = Math.min(page, pageCount - 1);
@@ -240,7 +247,7 @@ export default function BibleNamePronunciationTester() {
         </label>
         <label className="text-xs">Find word
           <input value={find} onChange={e => { setFind(e.target.value); setPage(0); }}
-            placeholder="bless" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
+            placeholder="Seth, Adam, Enos" className="block rounded-lg border border-border bg-background px-2 py-1 text-sm" />
         </label>
         <label className="flex items-center gap-2 text-xs py-2">
           <input type="checkbox" checked={matchWord} onChange={e=>{setMatchWord(e.target.checked);setPage(0);}} /> Match word
@@ -277,11 +284,16 @@ export default function BibleNamePronunciationTester() {
         <textarea value={custom} onChange={e=>{setCustom(e.target.value);setPage(0);}} rows={4} className="mt-1 block w-full rounded-lg border border-border bg-background px-2 py-1 text-sm" />
       </label>}
       {status && <p role="status" className="text-sm">{status}</p>}
+      {sharedRefs && <label className="block text-xs">Shared verse ({sharedRefs.size} matches)
+        <select value="" onChange={e=>{const ref=e.target.value;if(!ref)return;player.stop();setRefIndex(prev=>({...prev,...Object.fromEntries(rows.map(w=>[w.word,w.refs.findIndex(v=>v.ref===ref)]).filter(([,i])=>i>=0))}));}} className="block rounded border border-border bg-background p-2"><option value="">Pick a shared verse</option>{[...sharedRefs].map(ref=><option key={ref} value={ref}>{ref}</option>)}</select>
+        <span>Adjust each occurrence separately; publish each correction before testing the next so the latest recording includes prior fixes.</span>
+      </label>}
       <RecordedVersePlayer player={player} />
 
       <div className="divide-y divide-border rounded-xl border border-border">
         {visible.map(row => {
-          const index = Math.min(refIndex[row.word] || 0, row.refs.length - 1);
+          const savedIndex = Math.min(refIndex[row.word] || 0, row.refs.length - 1);
+          const index = sharedRefs && !sharedRefs.has(row.refs[savedIndex].ref) ? row.refs.findIndex(v=>sharedRefs.has(v.ref)) : savedIndex;
           const verse = row.refs[index];
           const result = verseMark(marks[row.word], verse.ref,verse.occurrence)?.result;
           const draftKey = row.word + '|' + occurrenceKey(verse);
