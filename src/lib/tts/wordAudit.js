@@ -143,7 +143,7 @@ export function planUnitApproval(words,unit,marks={}){
 // than search/category filters. The key contains the exact printed occurrence.
 export function unitReviewCandidates(words,unit){
   if(!unit)return [];
-  const byWord=new Map(words.map(row=>[row.word,row]));
+  const byWord=words instanceof Map?words:new Map(words.map(row=>[row.word,row]));
   const plain=printedText(unit.text), seen=new Map(), result=[];
   for(const token of wordTokens(unit.text)){
     const occurrence=(seen.get(token.word)||0)+1;seen.set(token.word,occurrence);

@@ -72,6 +72,7 @@ test('temporary review candidates include all other printed occurrences without 
  const rows=buildWordList(books,{Philemon:{1:[{verse:1,text:'Paul and Timothy, Paul'},{verse:2,text:'Timothy'}]}});
  const verse=rows.find(r=>r.word==='paul').refs[0];
  const candidates=unitReviewCandidates(rows,verse);
+ assert.deepEqual(unitReviewCandidates(new Map(rows.map(w=>[w.word,w])),verse),candidates);
  assert.deepEqual(candidates.map(c=>[c.row.word,c.row.refs[c.index].occurrence]),[['paul',1],['and',1],['timothy',1],['paul',2]]);
  assert.ok(candidates.every(c=>c.row.refs[c.index].ref==='PHM:1:1'));
 });

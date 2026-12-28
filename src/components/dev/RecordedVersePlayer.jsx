@@ -4,7 +4,7 @@ import watchWordHighlight from '@/lib/tts/watchWordHighlight';
 import {printedText,displayRef} from '@/lib/tts/wordAudit';
 import { Loader2, Square, SkipForward } from 'lucide-react';
 
-export default function RecordedVersePlayer({ player, selectedRow, children }) {
+export default function RecordedVersePlayer({ player, selectedRow, reviewSelection, children }) {
   const { audioRef, state, rate, stop, changeRate, mediaError, ended, queue, next } = player;
   const row=selectedRow||state.row;
   const isCurrent=!!state.row&&state.row.ref===row?.ref;
@@ -26,10 +26,14 @@ export default function RecordedVersePlayer({ player, selectedRow, children }) {
   const parts=useMemo(()=>{
     let offset=0;const result=[];
     for(const match of wordClockTokens(text)){
-      result.push({before:text.slice(offset,match.index),word:match[0]});offset=match.index+match[0].length;
+      result.push({before:text.slice(offset,match.index),word:match[0],start:match.index,end:match.index+match[0].length});offset=match.index+match[0].length;
     }
     return {result,tail:text.slice(offset)};
   },[text]);
+  const options=reviewSelection?.ref===row?.ref?reviewSelection:null;
+  const bySpan=useMemo(()=>new Map((options?.candidates||[]).map(c=>{
+    const v=c.row.refs[c.index];return [v.start+':'+v.end,c];
+  })),[options?.candidates]);
   return (
     <section className="rounded-xl border border-border bg-secondary/40 p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -55,7 +59,10 @@ export default function RecordedVersePlayer({ player, selectedRow, children }) {
           </button>
         </div>
       </div>
-      {row && <p ref={verseTextRef} className="font-serif text-base leading-relaxed text-foreground">{parts.result.map((part,i)=><React.Fragment key={i}>{part.before}<span data-audit-word={i} className="data-[current-word]:rounded data-[current-word]:bg-yellow-200 data-[current-word]:text-black">{part.word}</span></React.Fragment>)}{parts.tail}</p>}
+      {row && <p ref={verseTextRef} className="font-serif text-base leading-relaxed text-foreground">{parts.result.map((part,i)=>{
+        const candidate=bySpan.get(part.start+':'+part.end),chosen=candidate&&options?.existingKeys.has(candidate.key);
+        return <React.Fragment key={i}>{part.before}<span data-audit-word={i} className={'data-[current-word]:rounded data-[current-word]:bg-yellow-200 data-[current-word]:text-black'+(chosen?' rounded bg-primary/15':'')}>{candidate&&!chosen?<button type="button" className="inline cursor-pointer rounded-sm underline decoration-dotted underline-offset-2 hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary" title={'Add '+candidate.label+' to review'} aria-label={'Add '+candidate.label+' to review'} onClick={()=>options.onAdd(candidate)}>{part.word}</button>:part.word}</span></React.Fragment>;
+      })}{parts.tail}</p>}
       {isCurrent && <p className="text-xs text-muted-foreground">{clock?(clock.groups?.some(Boolean)?'Measured highlighting · numbers or compounds recognised together share one measured span':'Measured word highlighting · listen and check synchronisation'):state.timing?'Word timestamps could not be matched reliably to the printed text.':'Word timestamps not available yet.'}</p>}
       {state.phase === 'loading' && <p role="status" className="flex items-center gap-2 text-sm"><Loader2 className="w-4 h-4 animate-spin" /> {state.trial ? 'Generating and measuring trial…' : 'Finding saved MP3…'}</p>}
       <audio ref={audioRef} controls preload="none" onError={mediaError} onEnded={ended} className="block w-full max-w-full"

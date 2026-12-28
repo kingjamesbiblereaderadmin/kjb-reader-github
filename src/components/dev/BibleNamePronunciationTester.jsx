@@ -4,9 +4,8 @@ import { getBibleData } from '@/lib/bibleCache';
 import { BIBLE_BOOKS } from '@/lib/bibleData';
 import { fetchChapterSync, resolveSubscript, resolveColophon, resolveEndMarker } from '@/lib/bibleApi';
 import { loadOverrides } from '@/lib/bibleTextOverrides';
-import VerseIpaExplorer from '@/components/dev/VerseIpaExplorer';
 import { AUDIT_SECTIONS, matchesAuditReference, collectAuditUnits, readingAuditPage, matchesAuditSection, sectionTextMatches, orderedAuditMatches, matchesAuditPhrase, auditWordSearchTerms, matchesAuditWord, auditWordSearchRefs } from '@/lib/tts/verseIpaReview';
-import { buildWordList, displayRef, occurrenceLabel, occurrenceKey, printedText, verseMark, verseStatus, reviewCounts, fixLines, planUnitApproval } from '@/lib/tts/wordAudit';
+import { buildWordList, displayRef, occurrenceLabel, occurrenceKey, printedText, verseMark, verseStatus, reviewCounts, fixLines, planUnitApproval, unitReviewCandidates } from '@/lib/tts/wordAudit';
 import { auditNoteUnits } from '@/lib/tts/auditNoteUnits';
 import useRecordedVersePlayer from '@/hooks/useRecordedVersePlayer';
 import useWordAuditReview from '@/hooks/useWordAuditReview';
@@ -20,7 +19,6 @@ import ReaderPushNotice from '@/components/dev/ReaderPushNotice';
 import {combinedReviewCorrections,combinedRequest,changedVerse,groupReviewCards} from '@/lib/tts/auditCombinedReview';
 import {retainPushCards,pushMethod} from '@/lib/tts/auditPushFeedback';
 import VerseWordReviewGroup from '@/components/dev/VerseWordReviewGroup';
-import ExtraVerseWordsPicker from '@/components/dev/ExtraVerseWordsPicker';
 import WordIpaDetection from '@/components/dev/WordIpaDetection';
 import WordAuditHistory, {WordAuditProgress} from '@/components/dev/WordAuditHistory';
 
@@ -36,7 +34,7 @@ const matchesCategory = createAuditCategoryMatcher(categories);
 export default function BibleNamePronunciationTester() {
   const [words, setWords] = useState([]);
   const {marks,ready,record,recordBatch,syncStatus,retry}=useWordAuditReview(words);
-  const [auditTab,setAuditTab]=useState(()=>['history','verse-ipa'].includes(readView().auditTab)?readView().auditTab:'review');
+  const [auditTab,setAuditTab]=useState(()=>readView().auditTab==='history'?'history':'review');
   const [after, setAfter] = useState(()=>readView().legacyPosition&&readView().after==='abundantly'?'':(readView().after??''));
   const [show, setShow] = useState(()=>readView().show??'unmarked');
   const [category, setCategory] = useState(()=>readView().category??'all');
@@ -46,7 +44,6 @@ export default function BibleNamePronunciationTester() {
   const [reference,setReference]=useState('');
   const [section,setSection]=useState('all');
   const [sectionText,setSectionText]=useState('');
-  const [ipaRef,setIpaRef]=useState('GEN:1:1');
   const [matchWord, setMatchWord] = useState(true);
   const [multiMode,setMultiMode]=useState('auto');
   const [sort, setSort] = useState(()=>readView().sortMode===2?readView().sort??'auto':'auto');
@@ -190,6 +187,11 @@ export default function BibleNamePronunciationTester() {
   const feedbackScope=JSON.stringify([auditTab,reference,section,sectionText,find,selectedUnit?.ref,pickedRef,page,show,category,excludedCategories,custom,after,sort,matchWord,multiMode,temporaryEpoch]);
   const renderCards=retainPushCards(rawRenderCards,pushFeedback,feedbackScope);
   const reviewGroups=groupReviewCards(renderCards,selectedUnit);
+  const wordIndex=useMemo(()=>new Map(words.map(w=>[w.word,w])),[words]);
+  const existingReviewKeys=ref=>new Set(renderCards.filter(c=>c.row.refs[c.index]?.ref===ref).map(c=>c.row.word+'|'+occurrenceKey(c.row.refs[c.index])));
+  const playingGroup=selectedUnit?reviewGroups[0]:reviewGroups.find(g=>g.unit.ref===active?.ref&&g.cards.some(c=>c.row.word===active.auditWord))||reviewGroups.find(g=>g.unit.ref===active?.ref);
+  const playerReviewUnit=playingGroup?.unit;
+  const playerReviewCandidates=useMemo(()=>unitReviewCandidates(wordIndex,playerReviewUnit),[wordIndex,playerReviewUnit?.ref,playerReviewUnit?.text]);
   const pendingCorrections=(unit,preferred=null)=>combinedReviewCorrections(renderCards,unit.ref,drafts,respells,readingModes,preferred);
   const chooseMode=(key,mode)=>setReadingModes(old=>({...old,[key]:mode}));
   const clearEntered=keys=>{setReadingModes(old=>Object.fromEntries(Object.entries(old).filter(([k])=>!keys.includes(k))));setDrafts(old=>Object.fromEntries(Object.entries(old).filter(([k])=>!keys.includes(k))));setRespells(old=>Object.fromEntries(Object.entries(old).filter(([k])=>!keys.includes(k))));};
@@ -197,7 +199,10 @@ export default function BibleNamePronunciationTester() {
   const addTemporary=(scope,card)=>setTemporary(old=>({...old,[scope]:[...(old[scope]||[]).filter(x=>x.key!==card.key),card]}));
   const clearTemporary=scope=>setTemporary(old=>{const next={...old};delete next[scope];return next;});
   const removeTemporary=(scope,key)=>setTemporary(old=>({...old,[scope]:(old[scope]||[]).filter(x=>x.key!==key)}));
-  const extraPicker=(unit,scope,exclude)=><ExtraVerseWordsPicker key={scope+'|'+temporaryEpoch} unit={unit} words={words} marks={marks} exclude={exclude} picked={(temporary[scope]||[]).map(x=>x.key)} onAdd={card=>addTemporary(scope,card)} onClear={()=>clearTemporary(scope)}/>;
+  const addReviewWord=(group,card)=>{
+    if(!group||card.row.refs[card.index]?.ref!==group.unit.ref||existingReviewKeys(group.unit.ref).has(card.key))return;
+    addTemporary(group.key,card);
+  };
 
   const uniqueVerses=row=>row.refs.filter(v=>v.occurrence===1);
   const matchingVerses=row=>uniqueVerses(row).filter(v=>!coordinatedRefs||coordinatedRefs.has(v.ref));
@@ -508,13 +513,14 @@ export default function BibleNamePronunciationTester() {
   const renderReviewGroup=(group,shared=false)=>{
     const {unit,cards,key}=group;
     const anchor=cards.find(c=>!c.extra)||cards[0];
-    const exclusion=renderCards.filter(c=>!c.extra&&c.row.refs[c.index]?.ref===unit.ref).map(c=>c.row.word+'|'+occurrenceKey(c.row.refs[c.index]));
+    const existingKeys=existingReviewKeys(unit.ref);
     return <VerseWordReviewGroup key={key} unit={unit} cards={cards} shared={shared}
       playback={!shared&&<div className="flex flex-wrap gap-2">
         <button type="button" onClick={()=>player.play(unit)} className={button}>Play / replay original recording</button>
-        <button type="button" onClick={()=>changeView(()=>{setIpaRef(unit.ref);setAuditTab('verse-ipa');})} className={button}>View verse IPA</button>
       </div>}
-      picker={extraPicker(unit,key,exclusion)}
+      wordIndex={wordIndex} marks={marks} existingKeys={existingKeys} picked={temporary[key]||[]}
+      onAdd={card=>addReviewWord(group,card)} onClear={()=>clearTemporary(key)}
+      busy={detecting} setBusy={setDetecting} revision={audioRevisions[unit.ref]} epoch={temporaryEpoch}
       regeneration={regenerateControls(unit,anchor?.key)}
       renderEditor={renderWordEditor}/>;
   };
@@ -531,11 +537,11 @@ export default function BibleNamePronunciationTester() {
       </div>
 
       <div className="flex flex-wrap gap-2" aria-label="Word audit views">
-        {[['review','Review words'],['verse-ipa','Verse IPA'],['history','Audit history & progress']].map(([value,label])=><button type="button" key={value} aria-pressed={auditTab===value} onClick={()=>changeView(()=>setAuditTab(value))} className={button+(auditTab===value?' bg-primary text-primary-foreground font-semibold':' bg-background')}>{label}</button>)}
+        {[['review','Review words & verse IPA'],['history','Audit history & progress']].map(([value,label])=><button type="button" key={value} aria-pressed={auditTab===value} onClick={()=>changeView(()=>setAuditTab(value))} className={button+(auditTab===value?' bg-primary text-primary-foreground font-semibold':' bg-background')}>{label}</button>)}
       </div>
       <WordAuditProgress words={words} marks={marks} ready={ready}/>
       <div className="flex items-center gap-2 text-xs text-muted-foreground"><span role="status">{syncStatus}</span><button type="button" className={button} onClick={retry}>Retry sync</button></div>
-      {auditTab==='verse-ipa' ? <VerseIpaExplorer units={units} books={BIBLE_BOOKS} refValue={ipaRef} onRefChange={ref=>{player.stop();setIpaRef(ref);}} player={player} busy={detecting} setBusy={setDetecting} onOpenWord={openSavedVerse} audioRevisions={audioRevisions}/> : auditTab==='history' ? <WordAuditHistory words={words} marks={marks} ready={ready} categoryOptions={categoryOptions.filter(([key])=>key!=='custom'||custom.trim())} selectCategory={selectHistoryCategory} excludedCategories={excludedCategories} onExclusionsChange={changeExclusions} onOpen={openSavedVerse}/> : <>
+      {auditTab==='history' ? <WordAuditHistory words={words} marks={marks} ready={ready} categoryOptions={categoryOptions.filter(([key])=>key!=='custom'||custom.trim())} selectCategory={selectHistoryCategory} excludedCategories={excludedCategories} onExclusionsChange={changeExclusions} onOpen={openSavedVerse}/> : <>
       <div className="flex flex-wrap items-end gap-2">
         <label className="text-xs">Search word or phrase
           <input value={find} onChange={e => changeView(()=>{ setFind(e.target.value);setPickedRef('');setPage(0); })}
@@ -601,7 +607,10 @@ export default function BibleNamePronunciationTester() {
         <textarea value={custom} onChange={e=>changeView(()=>{setCustom(e.target.value);setPickedRef('');setPage(0);})} rows={4} className="mt-1 block w-full rounded-lg border border-border bg-background px-2 py-1 text-sm" />
       </label>}
       {status && <p role="status" className="text-sm">{status}</p>}
-      <RecordedVersePlayer player={player} selectedRow={selectedUnit}>
+      <RecordedVersePlayer player={player} selectedRow={selectedUnit} reviewSelection={playingGroup?{
+        ref:playingGroup.unit.ref,candidates:playerReviewCandidates,existingKeys:existingReviewKeys(playingGroup.unit.ref),
+        onAdd:card=>addReviewWord(playingGroup,card)
+      }:null}>
       {sharedRefs && <div className="space-y-2">
         <label className="block text-xs">Matching verse or spoken section ({matchedUnits.length.toLocaleString()})
           <select value={selectedUnit?.ref??'all'} onChange={e=>{player.stop();setPickedRef(e.target.value);setPage(0);setRefIndex({});closeTemporaryReview();}} className="block max-w-full rounded border border-border bg-background p-2">
@@ -616,7 +625,6 @@ export default function BibleNamePronunciationTester() {
           </div>
           <div className="flex flex-wrap gap-2">
             <button className={button} onClick={()=>player.play(selectedUnit)}>Play / replay original recording</button>
-            <button className={button} onClick={()=>changeView(()=>{setIpaRef(selectedUnit.ref);setAuditTab('verse-ipa');})}>View verse / section IPA</button>
           </div>
         </>}
       </div>}
