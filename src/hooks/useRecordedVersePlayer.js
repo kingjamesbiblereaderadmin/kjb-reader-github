@@ -107,7 +107,13 @@ export default function useRecordedVersePlayer(source = 'app') {
       audio.src = url;
       audio.playbackRate = rateRef.current;
       setState({ phase: 'ready', row, trial: true, message: '' });
-      await audio.play();
+      // Synthesis takes long enough for iOS to drop the tap that started it, so
+      // autoplay can be refused even though the recording itself is fine.
+      try { await audio.play(); }
+      catch (error) {
+        if (generation.current === id) setState({ phase: 'ready', row, trial: true,
+          message: error?.name === 'NotAllowedError' ? 'Trial ready. Press play on it.' : 'Could not play the trial. Try the audio controls.' });
+      }
     } catch (error) {
       if (generation.current === id) setState({ phase: 'error', row, trial: true,
         message: error?.response?.data?.error || error?.message || 'IPA playback failed.' });
