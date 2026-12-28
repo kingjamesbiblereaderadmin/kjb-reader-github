@@ -16,6 +16,7 @@ import categories from '@/lib/tts/auditCategories.json';
 import { auditCategoryOptions as categoryOptions, createAuditCategoryMatcher, normalCategoryKey, validExcludedCategories } from '@/lib/tts/auditCategoryFilters';
 import AuditCategoryExclusions from '@/components/dev/AuditCategoryExclusions';
 import RecordedVersePlayer from '@/components/dev/RecordedVersePlayer';
+import ExtraVerseWordsPicker from '@/components/dev/ExtraVerseWordsPicker';
 import WordIpaDetection from '@/components/dev/WordIpaDetection';
 import WordAuditHistory, {WordAuditProgress} from '@/components/dev/WordAuditHistory';
 
@@ -46,6 +47,7 @@ export default function BibleNamePronunciationTester() {
   const [multiMode,setMultiMode]=useState('auto');
   const [sort, setSort] = useState(()=>readView().sortMode===2?readView().sort??'auto':'auto');
   const [pickedRef,setPickedRef]=useState('');
+  const [temporary,setTemporary]=useState({});
   const [trials, setTrials] = useState({});
   const [applying, setApplying] = useState('');
   const [detecting, setDetecting] = useState('');
@@ -139,6 +141,33 @@ export default function BibleNamePronunciationTester() {
   const pageCount=orderedPage?.pageCount??Math.max(1,Math.ceil(total/PAGE_SIZE));
   const current=orderedPage?.page??Math.min(page,pageCount-1);
   const visible=orderedPage?.visible??rows.slice(current*PAGE_SIZE,(current+1)*PAGE_SIZE).map(row=>({row,key:row.word,index:null}));
+
+  const resolveIndex=(row,forced)=>{
+    if(forced!==null&&forced!==undefined)return forced;
+    const eligible=coordinatedRefs?row.refs.map((v,i)=>coordinatedRefs.has(v.ref)?i:-1).filter(i=>i>=0):null;
+    const remembered=Math.min(refIndex[row.word]??(eligible?.[0]??0),row.refs.length-1);
+    return eligible&&!eligible.includes(remembered)?eligible[0]:remembered;
+  };
+  const baseCards=visible.map(item=>({...item,index:resolveIndex(item.row,item.index)}));
+  const presentKeys=new Set(baseCards.map(c=>c.row.word+'|'+occurrenceKey(c.row.refs[c.index])));
+  const scopeKey=(unit,key)=>key+'|'+unit.ref;
+  const temporaryCards=(scope)=>{
+    const out=[];
+    for(const card of temporary[scope]||[]){
+      if(presentKeys.has(card.key))continue;
+      presentKeys.add(card.key);
+      out.push({...card,key:'temporary|'+scope+'|'+card.key,extra:true,temporaryScope:scope,temporaryKey:card.key});
+    }
+    return out;
+  };
+  const renderCards=selectedUnit?[...baseCards,...temporaryCards(scopeKey(selectedUnit,'shared'))]:baseCards.flatMap(card=>[card,...temporaryCards(scopeKey(card.row.refs[card.index],card.key))]);
+  if(!selectedUnit&&player.state.row?.ref){
+    for(const scope of Object.keys(temporary))if(scope.endsWith('|'+player.state.row.ref)&&!baseCards.some(c=>scope===scopeKey(c.row.refs[c.index],c.key)))renderCards.push(...temporaryCards(scope));
+  }
+  const addTemporary=(scope,card)=>setTemporary(old=>({...old,[scope]:[...(old[scope]||[]).filter(x=>x.key!==card.key),card]}));
+  const clearTemporary=scope=>setTemporary(old=>{const next={...old};delete next[scope];return next;});
+  const removeTemporary=(scope,key)=>setTemporary(old=>({...old,[scope]:(old[scope]||[]).filter(x=>x.key!==key)}));
+  const extraPicker=(unit,scope,exclude)=><ExtraVerseWordsPicker key={scope} unit={unit} words={words} marks={marks} exclude={exclude} picked={(temporary[scope]||[]).map(x=>x.key)} onAdd={card=>addTemporary(scope,card)} onClear={()=>clearTemporary(scope)}/>;
 
   const uniqueVerses=row=>row.refs.filter(v=>v.occurrence===1);
   const matchingVerses=row=>uniqueVerses(row).filter(v=>!coordinatedRefs||coordinatedRefs.has(v.ref));
@@ -245,7 +274,7 @@ export default function BibleNamePronunciationTester() {
     const unit=matchedUnits[index];
     if(!unit)return;
     const wasPlaying=player.state.phase==='ready'&&!player.audioRef.current?.paused&&!player.state.trial;
-    setPickedRef(unit.ref);setPage(0);setRefIndex({});
+    setPickedRef(unit.ref);setPage(0);setRefIndex({});setTemporary({});
     if(wasPlaying)player.play(unit);else player.stop();
   };
   const approveWholeUnit=(advance=false)=>{
@@ -350,7 +379,7 @@ export default function BibleNamePronunciationTester() {
       <RecordedVersePlayer player={player} selectedRow={selectedUnit}>
       {sharedRefs && <div className="space-y-2">
         <label className="block text-xs">Matching verse or spoken section ({matchedUnits.length.toLocaleString()})
-          <select value={selectedUnit?.ref??'all'} onChange={e=>{player.stop();setPickedRef(e.target.value);setPage(0);setRefIndex({});}} className="block max-w-full rounded border border-border bg-background p-2">
+          <select value={selectedUnit?.ref??'all'} onChange={e=>{player.stop();setPickedRef(e.target.value);setPage(0);setRefIndex({});setTemporary({});}} className="block max-w-full rounded border border-border bg-background p-2">
             <option value="all">List all matching units</option>{matchedUnits.map(u=><option key={u.ref} value={u.ref}>{displayRef(u)}</option>)}
           </select>
         </label>
@@ -373,11 +402,12 @@ export default function BibleNamePronunciationTester() {
         </div>
         <p className="text-xs text-muted-foreground">{approvalPlan.remaining} of {approvalPlan.total} word occurrences remaining in this {approvalTarget.verse>0?'verse':'section'}. Whole-unit approval includes words outside the search and category filters; prior fixes are kept.</p>
       </div>}
+      {selectedUnit&&extraPicker(selectedUnit,scopeKey(selectedUnit,'shared'),baseCards.map(c=>c.row.word+'|'+occurrenceKey(c.row.refs[c.index])))}
       </RecordedVersePlayer>
       {readingOrder&&<p className="text-xs text-muted-foreground">Reading order · every matching printed occurrence, including repeated words. Review filters apply to individual occurrences.</p>}
 
       <div className="divide-y divide-border rounded-xl border border-border">
-        {visible.map(({row,index:orderedIndex,key:rowKey}) => {
+        {renderCards.map(({row,index:orderedIndex,key:rowKey,extra,temporaryScope,temporaryKey}) => {
           const eligible=!readingOrder&&coordinatedRefs?row.refs.map((v,i)=>coordinatedRefs.has(v.ref)?i:-1).filter(i=>i>=0):null;
           const initialIndex = eligible?.[0] ?? 0;
           const remembered = Math.min(refIndex[row.word] ?? initialIndex, row.refs.length - 1);
@@ -400,9 +430,10 @@ export default function BibleNamePronunciationTester() {
           const verseState = verseStatus(row, marks[row.word], verse.ref);
           const isActive = active?.auditWord === row.word && active.ref === verse.ref && (!readingOrder||active.occurrence===verse.occurrence);
           return (
-            <div key={rowKey} className="space-y-2 p-3">
+            <div key={rowKey} className={"space-y-2 p-3"+(extra?" bg-secondary/30 border-l-4 border-primary/40":"")}>
+              {extra&&<div className="flex items-center justify-between gap-2"><span className="text-xs font-medium text-muted-foreground">Temporary review · this occurrence only</span><button className={button} onClick={()=>removeTemporary(temporaryScope,temporaryKey)}>Remove</button></div>}
               <p className="text-sm font-semibold text-foreground">
-                {readingOrder||selectedUnit?printedText(verse.text).slice(verse.start,verse.end):row.word} <span className="font-normal text-muted-foreground">· {row.count.toLocaleString()} occurrences in {row.verseCount.toLocaleString()} verses · {tally.passed} passed · {tally.fixes} fix</span>
+                {readingOrder||selectedUnit||extra?printedText(verse.text).slice(verse.start,verse.end):row.word} <span className="font-normal text-muted-foreground">· {row.count.toLocaleString()} occurrences in {row.verseCount.toLocaleString()} verses · {tally.passed} passed · {tally.fixes} fix</span>
                 {tally.remaining === 0
                   ? <span className="ml-2 rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white">Pass</span>
                   : <span className="font-normal text-muted-foreground"> · {tally.remaining} remaining</span>}
@@ -413,15 +444,15 @@ export default function BibleNamePronunciationTester() {
               {!selectedUnit&&<p className="text-sm text-foreground">{printedText(verse.text).slice(0,verse.start)}<mark className="rounded bg-yellow-200 px-0.5 text-black">{printedText(verse.text).slice(verse.start,verse.end)}</mark>{printedText(verse.text).slice(verse.end)}</p>}
               <div className="flex flex-wrap gap-2">
                 {!selectedUnit&&<><button onClick={() => player.play(verse)} className={button}>Play verse</button>
-                <button onClick={() => player.playAll(matchingVerses(row))} className={button}>Play {sharedRefs?'matching':'all'} verses ({sharedRefs?matchingVerses(row).length:row.verseCount})</button>
+                {!extra&&<button onClick={() => player.playAll(matchingVerses(row))} className={button}>Play {sharedRefs?'matching':'all'} verses ({sharedRefs?matchingVerses(row).length:row.verseCount})</button>}
                 <button onClick={()=>changeView(()=>{setIpaRef(verse.ref);setAuditTab('verse-ipa');})} className={button}>View verse IPA</button></>}
-                {!readingOrder&&!selectedUnit&&<><button disabled={prevOccurrence==null} onClick={() => navigateVerse(row, prevOccurrence)} className={button}>Previous occurrence</button>
+                {!readingOrder&&!selectedUnit&&!extra&&<><button disabled={prevOccurrence==null} onClick={() => navigateVerse(row, prevOccurrence)} className={button}>Previous occurrence</button>
                 <button disabled={nextOccurrence==null} onClick={() => navigateVerse(row, nextOccurrence)} className={button}>Next occurrence</button>
                 <button disabled={prevVerse<0} onClick={()=>navigateVerse(row,prevVerse)} className={button}>Previous verse</button>
                 <button disabled={nextVerse<0} onClick={()=>navigateVerse(row,nextVerse)} className={button}>Next verse</button></>}
                 <button onClick={() => mark(row, verse, 'pass')} disabled={!ready} className={button}>Pass occurrence</button>
                 <button onClick={() => approveVerse(row,verse)} disabled={!ready} className={button}>Pass this verse</button>
-                <button onClick={() => approveAll(row)} disabled={!ready} className={button}>Pass all verses</button>
+                {!extra&&<button onClick={() => approveAll(row)} disabled={!ready} className={button}>Pass all verses</button>}
                 <button onClick={() => applyFix(row, verse, ipa.trim())} disabled={!ready || !trials[trialKey]?.token || !!applying} className={button}>{applying === trialKey ? 'Publishing…' : 'Apply fix to reader'}</button>
                 {result && result !== 'unmarked' && <button onClick={() => mark(row, verse, 'unmarked')} disabled={!ready} className={button}>Clear occurrence mark</button>}
               </div>
@@ -431,7 +462,7 @@ export default function BibleNamePronunciationTester() {
                   className="rounded-lg border border-border bg-background px-2 py-1 text-sm" />
                 <button onClick={() => tryIpa(row, verse, ipa.trim())} disabled={!ipa.trim() || (player.state.phase === 'loading' && player.state.trial)} className={button}>{trials[trialKey]?.pendingToken?'Retry IPA timestamps':'Try IPA'}</button>
                 <button onClick={()=>tryIpa(row,verse,'original:')} disabled={player.state.phase==='loading'&&player.state.trial} className={button}>{trials[originalKey]?.pendingToken?'Retry original timestamps':'Try original spelling (no IPA)'}</button>
-                {trials[originalKey]&&<button onClick={()=>player.playTrial(verse,async()=>trials[originalKey])} className={button}>Replay original</button>}
+                {trials[originalKey]&&<button onClick={()=>player.playTrial(verse,async()=>trials[originalKey])} className={button}>Replay original spelling trial</button>}
                 {trials[originalKey]&&<button onClick={()=>applyFix(row,verse,'original:')} disabled={!ready||!trials[originalKey]?.token||!!applying} className={button}>Apply original spelling</button>}
                 {trials[trialKey] && <button type="button" onClick={()=>player.playTrial(verse, async()=>trials[trialKey])} className={button}>Replay trial</button>}
                 {trials[trialKey] && <span className="self-center text-xs text-muted-foreground">{trials[trialKey]?.pendingToken?'Audio ready; timestamps pending. Retry IPA timestamps before applying.':'Trial ready. Replay trial uses the shared recording player. “Play verse” plays the saved recording.'}</span>}
@@ -445,6 +476,7 @@ export default function BibleNamePronunciationTester() {
                   disabled={!respellValue.trim() || (player.state.phase === 'loading' && player.state.trial)} className={button}>{trials[directKey]?.pendingToken?'Retry respell timestamps':'Try respell'}</button>
                 <button onClick={() => tryRespell(row, verse, respellValue, false)}
                   disabled={!respellValue.trim() || (player.state.phase === 'loading' && player.state.trial)} className={button}>Convert to IPA and try</button>
+                <button type="button" onClick={()=>player.play(verse)} className={button}>Replay original recording</button>
                 {trials[directKey] && <button type="button" onClick={()=>player.playTrial(verse,async()=>trials[directKey])} className={button}>Replay respell</button>}
                 {trials[directKey] && <button type="button" onClick={()=>applyFix(row,verse,'direct:'+respellValue)} disabled={!ready||!trials[directKey]?.token||!!applying} className={button}>{applying===directKey?'Publishing…':'Apply respell to reader'}</button>}
                 {trials[directKey]?.pendingToken&&<span className="self-center text-xs text-muted-foreground">Audio ready. Retry respell timestamps before applying.</span>}
@@ -452,11 +484,12 @@ export default function BibleNamePronunciationTester() {
               </div>
               {isActive && player.state.trial && player.state.phase === 'loading' && <p role="status" className="text-sm">Preparing trial…</p>}
               {isActive && player.state.trial && player.state.message && <p role="alert" className="text-sm font-medium text-destructive">{player.state.message}</p>}
+              {!selectedUnit&&!extra&&extraPicker(verse,scopeKey(verse,rowKey),[row.word+"|"+occurrenceKey(verse)])}
               {<WordIpaDetection key={draftKey} word={row.word} verse={verse} busy={detecting} setBusy={setDetecting} revision={audioRevisions[verse.ref]} onUseIpa={value=>setDrafts(p=>({...p,[draftKey]:value}))} />}
             </div>
           );
         })}
-        {!visible.length && words.length > 0 && <p className="p-6 text-center text-sm text-muted-foreground">No words to show.</p>}
+        {!renderCards.length && words.length > 0 && <p className="p-6 text-center text-sm text-muted-foreground">No words to show.</p>}
       </div>
 
       <div className="flex items-center justify-between text-xs text-muted-foreground">
