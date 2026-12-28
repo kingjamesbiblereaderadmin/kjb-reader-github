@@ -1,0 +1,9 @@
+{
+  "name": "Audit timing backtrack — 28 December 2026",
+  "description": "Check today's Singapore-date audit recordings only. Reuse existing exact-audio word timestamps and measure missing ones. No audio synthesis, no pronunciation changes.",
+  "trigger": {"config":{"trigger_type":"scheduled","schedule_mode":"one_time","one_time_date":"2026-12-28T15:59:00Z","timezone":"Asia/Singapore"}},
+  "definition": {
+    "document": {"dsl":"1.0.0","name":"audit_timing_backtrack_20261228","version":"1.0","namespace":"base44"},
+    "do": [{"measure_audit_clips":{"call":"invoke_backend_function","with":{"function_name":"alignAudioBatch","args":{"auditDay":"2026-12-28"}},"then":"end","x-base44":{"title":"Measure missing audit word timestamps"}}}]
+  }
+}
