@@ -225,3 +225,31 @@ test('single-word correction uses the same signed verse regenerate and push work
  assert.equal(timings.length,1);
  assert.equal(JSON.parse(published[0].audit_ipa)['enos#1'],'direct:E-nos');
 });
+
+test('split synthesis returns signed audio before measuring; apply blocked until exact audio is measured',async()=>{
+ const {call,spoken,published,timings}=mock();
+ const request={ref:'GEN:1:2',text:'Bow and lead.',corrections:[{word:'bow',occurrence:1,original:true}]};
+ const initial=await call({...request,action:'synthesize'});
+ assert.equal(initial.status,200);
+ assert.ok(initial.data.audio);assert.ok(initial.data.pendingToken);assert.equal(initial.data.token,undefined);
+ assert.equal(spoken.length,1);assert.equal(published.length,0);
+ const pending={...request,audio:initial.data.audio,token:initial.data.pendingToken,parent:initial.data.parent};
+ assert.equal((await call({...pending,action:'apply'})).status,400);
+ const measured=await call({...pending,action:'measure'});
+ assert.equal(measured.status,200);assert.ok(measured.data.token);
+ assert.equal(measured.data.audio,initial.data.audio);assert.equal(spoken.length,1);
+ const applied=await call({...request,action:'apply',audio:measured.data.audio,token:measured.data.token,parent:measured.data.parent,timing:measured.data.timing});
+ assert.equal(applied.status,200);assert.equal(spoken.length,1);assert.equal(timings.length,1);
+});
+
+test('split workflow keeps the paid audio for any timestamp failure',async()=>{
+ const {call,spoken,published}=mock({failTiming:true});
+ const request={ref:'GEN:1:2',text:'Bow and lead.',regenerate:true};
+ const initial=await call({...request,action:'synthesize'});
+ assert.equal(initial.status,200);
+ const measured=await call({...request,action:'measure',audio:initial.data.audio,token:initial.data.pendingToken,parent:initial.data.parent});
+ assert.equal(measured.status,200);assert.ok(measured.data.pendingToken);
+ assert.equal(measured.data.token,undefined);assert.equal(measured.data.audio,initial.data.audio);
+ assert.match(measured.data.timingError,/Alignment failed/);
+ assert.equal(spoken.length,1);assert.equal(published.length,0);
+});

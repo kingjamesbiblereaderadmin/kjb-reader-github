@@ -418,11 +418,11 @@ export default function BibleNamePronunciationTester() {
           {[[ 'direct','Respell'],['ipa','IPA']].map(([value,label])=><button key={value} type="button" aria-pressed={mode===value} onClick={()=>setMode(value)} className={'px-2.5 py-2 text-xs '+(mode===value?'bg-primary text-primary-foreground font-medium':'bg-background')}>{label}</button>)}
         </div>
         {mode!=='original'?<input aria-label={(mode==='ipa'?'IPA':'Respell')+' for '+name+' in '+displayRef(verse)} placeholder={mode==='ipa'?'Enter IPA':mode==='convert'?'Respell → IPA':'Enter respelling'} value={inputValue} onChange={e=>setValue(e.target.value)} className="min-w-[8rem] flex-1 rounded-md border border-border bg-background px-2 py-2 text-sm"/>:<span className="flex-1 text-xs text-muted-foreground">Use printed spelling</span>}
-        {canTry&&<button type="button" className={button+' bg-primary text-primary-foreground'} disabled={!ready||!!applying||!!regenActive} title="Try this reading together with all corrections entered for the same verse" onClick={()=>{
+        <button type="button" className={button+' bg-primary text-primary-foreground'} disabled={!canTry||!ready||!!applying||!!regenActive} title={canTry?"Try this reading together with all corrections entered for the same verse":"Enter a reading first"} onClick={()=>{
           setMode(mode);
           const preferred={word:row.word,occurrence:verse.occurrence,...(mode==='original'?{original:true}:mode==='ipa'?{ipa:inputValue.trim()}:mode==='convert'?{respell:inputValue.trim()}:{directRespell:inputValue})};
           regenerateUnit(verse,pendingCorrections(verse,preferred));
-        }}>{tryLabel}</button>}
+        }}>{tryLabel}</button>
         <button type="button" className={button} title="Pass this occurrence only"  aria-label={'Pass '+name+' occurrence '+verse.occurrence} disabled={!ready||!!applying} onClick={()=>mark(row,verse,'pass')}>Pass</button>
         {entered&&<button type="button" title="Discard this draft, keep saved pronunciation" className="text-xs text-muted-foreground underline px-1" onClick={()=>clearEntered([draftKey])}>Undo edit</button>}
       </div>
