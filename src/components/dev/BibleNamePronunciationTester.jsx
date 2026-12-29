@@ -110,6 +110,16 @@ export default function BibleNamePronunciationTester() {
   const [drafts, setDrafts] = useState({});
   const [respells, setRespells] = useState({});
   const [readingModes,setReadingModes]=useState({});
+  const draftModesByRef=useMemo(()=>{
+    const grouped=new Map();
+    for(const [key,mode] of Object.entries(readingModes)){
+      const ref=key.split('|')[1]?.split('#')[0];
+      if(!ref)continue;
+      if(!grouped.has(ref))grouped.set(ref,{});
+      grouped.get(ref)[key]=mode;
+    }
+    return grouped;
+  },[readingModes]);
   const [copiedReading,setCopiedReading]=useState(null);
   const [clipSelection,setClipSelection]=useState(null);
   const [focusRequest,setFocusRequest]=useState(null);
@@ -347,7 +357,7 @@ export default function BibleNamePronunciationTester() {
 
   useEffect(()=>{if(active?.ref&&!playingGroup)player.stop();},[active?.ref,playingGroup?.key,player.stop]);
   const playerReviewCandidates=useMemo(()=>unitReviewCandidates(wordIndex,playerReviewUnit),[wordIndex,playerReviewUnit?.ref,playerReviewUnit?.text]);
-  const pendingEdits=(unit,preferred=null)=>combinedUnitEdits(unit,drafts,respells,readingModes,preferred);
+  const pendingEdits=(unit,preferred=null)=>combinedUnitEdits(unit,drafts,respells,draftModesByRef.get(unit.ref)||{},preferred);
   const pendingCorrections=(unit,preferred=null)=>pendingEdits(unit,preferred).corrections;
   const timingDirty=(unit,trial=regenerated[unit.ref])=>!!trial?.url&&timingDrafts[unit.ref]===trial.url;
   const setTimingDirty=(ref,url,dirty)=>setTimingDrafts(old=>{const next={...old};if(dirty)next[ref]=url;else if(next[ref]===url)delete next[ref];return next;});
@@ -537,7 +547,7 @@ export default function BibleNamePronunciationTester() {
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className={pushButton} title="Save all pronunciation edits, the exact combined audio and checked timestamps together" disabled={!ready||!trial?.token||busy||!matchesTrial||dirty} onClick={()=>pushRegenerated(unit,rowKey)}><Upload className="h-3.5 w-3.5"/>{applying==='regenerate|'+unit.ref?'Pushing…':'Push combined recording to reader'}</button>
       </div>
-      <ReaderPushNotice feedback={feedback} onDismiss={()=>{setRegenFeedback(old=>{const next={...old};delete next[unit.ref];return next;});dismissPush("combined|"+unit.ref);}}/>
+      <ReaderPushNotice feedback={trial&&!matchesTrial&&feedback?.phase==='success'?null:feedback} onDismiss={()=>{setRegenFeedback(old=>{const next={...old};delete next[unit.ref];return next;});dismissPush("combined|"+unit.ref);}}/>
     </div>;
   };
 
@@ -1005,7 +1015,7 @@ export default function BibleNamePronunciationTester() {
         <p className="text-xs text-muted-foreground">{heard.size}/{readUnits.length} listened to completion · {flagged.size} flagged for review. Includes all words, headings, chapter announcements and colophons in the selected scope; word filters do not apply.</p>
         <progress className="audit-ipa-progress" max={Math.max(1,readUnits.length)} value={heard.size} aria-label="Listening progress"/>
         <button type="button" className={approveButton} disabled={!ready||!!applying||!!regenActive||!heard.size||!!player.state.trial||player.state.phase==='loading'} onClick={()=>{
-          const protectedRefs=new Set([...flagged,...Object.keys(readingModes).map(key=>key.split('|')[1]?.split('#')[0]).filter(Boolean),...Object.keys(timingDrafts).filter(ref=>timingDrafts[ref]===regenerated[ref]?.url)]);
+          const protectedRefs=new Set([...flagged,...draftModesByRef.keys(),...Object.keys(timingDrafts).filter(ref=>timingDrafts[ref]===regenerated[ref]?.url)]);
           const plan=planListenedApproval(wordIndex,readUnits,heard,protectedRefs,marks);
           if(!plan){setStatus('Inventory mismatch; no approval saved.');return;}
           const {events,remaining,recordings}=plan;
