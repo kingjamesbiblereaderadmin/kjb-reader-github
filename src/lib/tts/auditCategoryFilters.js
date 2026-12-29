@@ -23,3 +23,35 @@ export function createAuditCategoryMatcher(categories) {
   return (word,include='all',exclude=[],list=new Set())=>
     matches(word,include,list)&&!exclude.some(category=>matches(word,category,list));
 }
+
+// An excluded word blocks its entire spoken unit. Build the mask from the
+// complete canonical inventory, not the search text/category/review filters:
+// a hidden or already-approved name must still exclude its verse.
+export function auditExcludedUnitRefs(words,excluded,matchCategory){
+  const refs=new Set();
+  if(!excluded.length)return refs;
+  for(const row of words){
+    if(matchCategory(row,'all',excluded))continue;
+    for(const v of row.refs)refs.add(v.ref);
+  }
+  return refs;
+}
+
+// Null denotes an unrestricted scope; an empty Set denotes no matches.
+export function auditScopeWithoutExcludedUnits(units,scope,excludedRefs){
+  if(!excludedRefs.size)return scope;
+  const refs=new Set();
+  for(const ref of scope??units.map(unit=>unit.ref))if(!excludedRefs.has(ref))refs.add(ref);
+  return refs;
+}
+
+// History can project its display counts into the same allowed scope without
+// modifying the inventory rows, occurrence identities or persisted marks.
+export function auditRowsWithoutExcludedUnits(words,excludedRefs){
+  if(!excludedRefs.size)return words;
+  return words.flatMap(row=>{
+    const refs=row.refs.filter(v=>!excludedRefs.has(v.ref));
+    if(!refs.length)return [];
+    return [{...row,refs,count:refs.length,verseCount:new Set(refs.map(v=>v.ref)).size}];
+  });
+}

@@ -20,7 +20,7 @@ import { rememberAuditRecording } from '@/lib/tts/offlineAudio';
 import {invalidateSavedAuditRecording} from '@/lib/tts/savedAuditRecording';
 import { buildWordClock } from '@/lib/tts/wordClock';
 import categories from '@/lib/tts/auditCategories.json';
-import { auditCategoryOptions as categoryOptions, createAuditCategoryMatcher, normalCategoryKey, validExcludedCategories } from '@/lib/tts/auditCategoryFilters';
+import { auditCategoryOptions as categoryOptions, createAuditCategoryMatcher, normalCategoryKey, validExcludedCategories, auditExcludedUnitRefs, auditScopeWithoutExcludedUnits } from '@/lib/tts/auditCategoryFilters';
 import AuditCategoryExclusions from '@/components/dev/AuditCategoryExclusions';
 import RecordedVersePlayer from '@/components/dev/RecordedVersePlayer';
 import ReaderPushNotice from '@/components/dev/ReaderPushNotice';
@@ -147,19 +147,22 @@ export default function BibleNamePronunciationTester() {
   const customList=useMemo(()=>new Set(custom.split(/[\s,;]+/).filter(Boolean).map(normalCategoryKey)),[custom]);
   const categoryWords=useMemo(()=>words.filter(w=>matchesCategory(w,category,excludedCategories,customList)),[words,category,excludedCategories,customList]);
   const units=useMemo(()=>collectAuditUnits(words,BIBLE_BOOKS),[words]);
+  const excludedUnitRefs=useMemo(()=>auditExcludedUnitRefs(words,excludedCategories,matchesCategory),[words,excludedCategories]);
   const referenceRefs=useMemo(()=>{
     if(!reference.trim()&&!sectionText.trim()&&section==='all')return null;
     const refs=new Set();
     for(const v of units)if(matchesAuditSection(v.ref,sectionText.trim()&&section==='all'?'notes':section)&&matchesAuditReference(v,reference,BIBLE_BOOKS)&&sectionTextMatches(v,sectionText))refs.add(v.ref);
     return refs;
   },[units,reference,section,sectionText]);
+  const permittedRefs=useMemo(()=>auditScopeWithoutExcludedUnits(units,referenceRefs,excludedUnitRefs),[units,referenceRefs,excludedUnitRefs]);
+  const hasUnitSearch=referenceRefs!==null||searchTerms.length>0;
   const sharedRefs = useMemo(()=>{
-    const sameUnit=auditWordSearchRefs(categoryWords,searchTerms,matchWord,referenceRefs);
+    const sameUnit=auditWordSearchRefs(categoryWords,searchTerms,matchWord,permittedRefs);
     if(searchTerms.length<2||multiMode!=='phrase')return sameUnit;
     return new Set(units.filter(u=>sameUnit.has(u.ref)&&matchesAuditPhrase(u,find.replace(/[,;]+/g," "))).map(u=>u.ref));
-  },[categoryWords,searchTerms,matchWord,referenceRefs,multiMode,find,units]);
+  },[categoryWords,searchTerms,matchWord,permittedRefs,multiMode,find,units]);
   const singleWordBrowse=searchTerms.length===1&&referenceRefs===null&&pickedRef===''&&(sort==='auto'||sort==='az');
-  const readingOrder=searchTerms.length>1||sort==='reading'||sort==='longest'||(sort==='auto'&&sharedRefs!==null&&!singleWordBrowse);
+  const readingOrder=searchTerms.length>1||sort==='reading'||sort==='longest'||(sort==='auto'&&hasUnitSearch&&!singleWordBrowse);
   const effectiveSort=sort==='auto'?'az':sort;
   const matchesReview=useMemo(()=>createAuditReviewMatcher(marks,counts,show,readingOrder),[marks,counts,show,readingOrder]);
   const searchRows=useMemo(()=>{
@@ -272,7 +275,7 @@ export default function BibleNamePronunciationTester() {
     }
   }
   const presentKeys=new Set(baseCards.map(c=>c.row.word+'|'+occurrenceKey(c.row.refs[c.index])));
-  const groupByRef=!selectedUnit&&(!!sharedRefs||readingOrder);
+  const groupByRef=!selectedUnit&&(hasUnitSearch||readingOrder);
   const scopeKey=(unit,key)=>groupByRef?'unit|'+unit.ref:key+'|'+unit.ref;
   const temporaryCards=(scope)=>{
     const out=[];
@@ -610,7 +613,7 @@ export default function BibleNamePronunciationTester() {
     advanceAfterReview(unit,anchor?.row,anchor?.row.refs[anchor.index],true,true,nextMarks);
   };
   const selectHistoryCategory = React.useCallback((row,scope)=>matchesCategory(row,scope,excludedCategories,customList),[excludedCategories,customList]);
-  const changeExclusions = value=>changeView(()=>{setExcludedCategories(value);setWordCursor({word:'',index:0});setPage(0);});
+  const changeExclusions = value=>changeView(()=>{setExcludedCategories(value);setPickedRef('');setWordCursor({word:'',index:0});setPage(0);});
   const openSavedVerse=(word,ref,occurrence)=>changeView(()=>{
     const row=words.find(w=>w.word===word);
     const index=row?.refs.findIndex(v=>v.ref===ref&&v.occurrence===occurrence);
@@ -683,7 +686,7 @@ export default function BibleNamePronunciationTester() {
           <p>{row.count.toLocaleString()} {row.count===1?'occurrence':'occurrences'} in {row.verseCount.toLocaleString()} {row.verseCount===1?'recording':'recordings'}{verseStatus(row,marks[row.word],verse.ref)?' · '+verseStatus(row,marks[row.word],verse.ref):''}</p>
           <div className="flex flex-wrap items-center gap-1.5 text-foreground">
             {(rowKey!==anchorKey)&&<button type="button" className={passButton} disabled={!ready} onClick={()=>approveVerse(row,verse)}>Pass this word in verse</button>}
-            {!extra&&<button type="button" className={passButton} disabled={!ready} onClick={()=>approveAll(row)}>Pass all verses</button>}
+            {!extra&&<button type="button" className={passButton} disabled={!ready} title="Pass this word throughout the Bible, including occurrences outside the current filters" onClick={()=>approveAll(row)}>Pass all verses (Bible-wide)</button>}
             {result&&result!=='unmarked'&&<button type="button" className={button} disabled={!ready} onClick={()=>mark(row,verse,'unmarked')}>Clear occurrence mark</button>}
             <button type="button" className={mode==='original'?primaryButton:button} aria-pressed={mode==='original'} onClick={()=>setMode('original')}>Original spelling</button>
             <button type="button" className={mode==='convert'?primaryButton:button} aria-pressed={mode==='convert'} onClick={()=>setMode('convert')}>Convert respell to IPA</button>
@@ -752,7 +755,7 @@ export default function BibleNamePronunciationTester() {
     const ipaJob=ipaJobsByGroup.get(key);
     const queueUnits=anchor&&!anchor.extra&&!selectedUnit?matchingVerses(anchor.row):[];
     const unitNav=scopeUnits.length?unitNeighbours(unit):{index:-1};
-    const unitNavigation=!wordByWord&&!singleWordBrowse&&unitNav.index>=0&&scopeUnits.length>1;
+    const unitNavigation=!wordByWord&&!singleWordBrowse&&(hasUnitSearch||readingOrder||!!selectedUnit)&&unitNav.index>=0&&scopeUnits.length>1;
     const matchedUnitPosition=matchedUnitPositions.get(unit.ref);
     const anchorPosition=anchor?wordPositionInFilter(anchor.row,anchor.index):null;
     // The navigation cursor is also used to select ordinary matching units.
@@ -831,7 +834,7 @@ export default function BibleNamePronunciationTester() {
       </header>
       <WordAuditProgress words={words} marks={marks} ready={ready}/>
       <div className="audit-sync"><span role="status">{syncStatus}</span><button type="button" className={button} onClick={retry}><RefreshCw className="w-3.5 h-3.5"/>Retry sync</button></div>
-      {auditTab==='history' ? <WordAuditHistory words={words} marks={marks} ready={ready} categoryOptions={categoryOptions.filter(([key])=>key!=='custom'||custom.trim())} selectCategory={selectHistoryCategory} excludedCategories={excludedCategories} onExclusionsChange={changeExclusions} onOpen={openSavedVerse}/> : <>
+      {auditTab==='history' ? <WordAuditHistory words={words} marks={marks} ready={ready} categoryOptions={categoryOptions.filter(([key])=>key!=='custom'||custom.trim())} selectCategory={selectHistoryCategory} excludedCategories={excludedCategories} excludedUnitRefs={excludedUnitRefs} onExclusionsChange={changeExclusions} onOpen={openSavedVerse}/> : <>
       <div className="audit-filter-card">
         <div className="audit-filter-header"><h3><Search className="h-4 w-4"/> Find words or verses</h3><div className="flex flex-wrap gap-2">        <button onClick={()=>changeView(()=>{setAfter('');setStartDraft('');setWordCursor({word:'',index:0});setFind('');setReference('');setSection('all');setSectionText('');setMatchWord(true);setMultiMode('auto');setCategory('all');setExcludedCategories([]);setShow('unmarked');setSort('auto');setPickedRef('');setPage(0);})} className={button}>Clear filters</button>
 <button onClick={copyFixes} className={button}><Copy className="h-3.5 w-3.5"/>Copy Fix list</button></div></div>

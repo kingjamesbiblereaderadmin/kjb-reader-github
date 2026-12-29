@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createAuditCategoryMatcher,validExcludedCategories,normalCategoryKey} from './auditCategoryFilters.js';
+import {createAuditCategoryMatcher,validExcludedCategories,normalCategoryKey,auditExcludedUnitRefs,auditScopeWithoutExcludedUnits,auditRowsWithoutExcludedUnits} from './auditCategoryFilters.js';
 const match=createAuditCategoryMatcher({names:['christ','jehovah-nissi','seth'],candidates:['angel'],contextual:['bow','lead']});
 const word=(word,count=10)=>({word,count});
 test('ordinary includes one-letter and contextual words, not name inventories',()=>{
@@ -35,4 +35,29 @@ test('combined archaic category uses the Bible inventory, not a naive suffix mat
   for(const term of ['denieth','doeth','sittest','diddest','hadst','hath','thou','musick','bdellium'])assert.equal(matches(word(term),'archaic'),true,term);
   for(const term of ['best','rest','priest','teeth','seth','nazareth','greatest','twentieth'])assert.equal(matches(word(term),'archaic'),false,term);
   assert.equal(matches(word('denieth'),'all',['archaic']),false);
+});
+
+test('excluded categories remove entire verses and spoken sections, even for unrelated ordinary search words',()=>{
+ const title={ref:'GEN:0:book-full'},a={ref:'GEN:1:1'},b={ref:'GEN:1:2'},c={ref:'GEN:1:chapter'};
+ const words=[
+  {word:'seth',count:2,refs:[title,a]},
+  {word:'angel',count:1,refs:[c]},
+  {word:'bow',count:3,refs:[a,b,c]},
+  {word:'table',count:2,refs:[a,b]}
+ ];
+ const excluded=auditExcludedUnitRefs(words,['names','candidates'],match);
+ assert.deepEqual([...excluded].sort(),[title.ref,a.ref,c.ref].sort());
+ const scope=auditScopeWithoutExcludedUnits([title,a,b,c],null,excluded);
+ assert.deepEqual([...scope],[b.ref]);
+ assert.deepEqual([...auditScopeWithoutExcludedUnits([title,a,b,c],new Set([a.ref]),excluded)],[]);
+ assert.equal(auditScopeWithoutExcludedUnits([title,a,b,c],null,new Set()),null);
+ const projected=auditRowsWithoutExcludedUnits(words,excluded);
+ assert.deepEqual(projected.map(row=>[row.word,row.count,row.refs.map(v=>v.ref)]),[['bow',1,[b.ref]],['table',1,[b.ref]]]);
+ assert.equal(words[2].refs.length,3);
+ assert.equal(words[2].count,3);
+});
+test('empty or fully blocked reference scopes never fall back to all verses',()=>{
+ const units=[{ref:'A'},{ref:'B'}];
+ assert.deepEqual([...auditScopeWithoutExcludedUnits(units,null,new Set(['A','B']))],[]);
+ assert.deepEqual([...auditScopeWithoutExcludedUnits(units,new Set(),new Set(['A']))],[]);
 });

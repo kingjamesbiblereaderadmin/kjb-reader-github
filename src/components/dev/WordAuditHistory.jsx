@@ -1,5 +1,6 @@
 import React,{useMemo,useState} from 'react';
 import {auditProgress,savedReviewRows,unmatchedReviewRows,sortReviewOccurrences} from '@/lib/tts/wordAuditHistory';
+import {auditRowsWithoutExcludedUnits} from '@/lib/tts/auditCategoryFilters';
 import AuditCategoryExclusions from '@/components/dev/AuditCategoryExclusions';
 import {occurrenceLabel,occurrenceKey,printedText} from '@/lib/tts/wordAudit';
 import {validReviewTime} from '@/lib/tts/auditReviewTime';
@@ -67,7 +68,7 @@ function SavedWord({row,onOpen}){
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div className="min-w-0">
         <h4 className="font-semibold text-sm">{row.word}</h4>
-        <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span>{fmt(passed)} passed · {fmt(fixes)} fix saved · {fmt(row.count)} in all</span>{remaining===0&&<span className="audit-decision audit-decision-pass">{passed===row.count?'All passed':'All reviewed'}</span>}</p>
+        <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span>{fmt(passed)} passed · {fmt(fixes)} fix saved · {fmt(row.count)} in scope</span>{remaining===0&&<span className="audit-decision audit-decision-pass">{passed===row.count?'All passed':'All reviewed'}</span>}</p>
         <div className="audit-history-times">
           {hasFix&&<ReviewTime label="Latest fix" decision={row.fixTimes.latest?.decision}/>}
           {hasPass&&<ReviewTime label="Latest pass" decision={row.passTimes.latest?.decision}/>}
@@ -82,18 +83,18 @@ function SavedWord({row,onOpen}){
   </div>;
 }
 
-export default function WordAuditHistory({words,marks,ready,categoryOptions,selectCategory,excludedCategories,onExclusionsChange,onOpen}){
+export default function WordAuditHistory({words,marks,ready,categoryOptions,selectCategory,excludedCategories,excludedUnitRefs,onExclusionsChange,onOpen}){
   const [scope,setScope]=useState('all'),[query,setQuery]=useState(''),[filter,setFilter]=useState('all'),[page,setPage]=useState(0);
   const [sort,setSort]=useState('recent'),[method,setMethod]=useState('all'),[dateStatus,setDateStatus]=useState('all'),[from,setFrom]=useState(''),[to,setTo]=useState(''),[layout,setLayout]=useState('words');
   const change=(setter,value)=>{setter(value);setPage(0);};
-  const scoped=useMemo(()=>words.filter(w=>selectCategory(w,scope)),[words,scope,selectCategory]);
+  const scoped=useMemo(()=>auditRowsWithoutExcludedUnits(words.filter(w=>selectCategory(w,scope)),excludedUnitRefs),[words,scope,selectCategory,excludedUnitRefs]);
   const rows=useMemo(()=>savedReviewRows(scoped,marks,query,filter,{sort,method,dateStatus,from,to}),[scoped,marks,query,filter,sort,method,dateStatus,from,to]);
   const unmatched=useMemo(()=>unmatchedReviewRows(words,marks),[words,marks]);
   const occurrences=useMemo(()=>layout==='occurrences'?sortReviewOccurrences(rows.flatMap(row=>row.refs.map(v=>({...v,word:row.word}))),sort):null,[layout,rows,sort]);
   const results=occurrences??rows;
   const max=Math.max(1,Math.ceil(results.length/WORD_PAGE)),current=Math.min(page,max-1);
   const matched=rows.reduce((sum,r)=>sum+r.refs.length,0);
-  const filterKey=[scope,filter,query,sort,method,dateStatus,from,to].join('|');
+  const filterKey=[scope,filter,query,sort,method,dateStatus,from,to,...excludedCategories].join('|');
   return <div className="space-y-4">
     <div className="audit-filter-card audit-history-filters">
       <label className="audit-field audit-history-search">Search saved reviews<input className="audit-input" type="search" placeholder="Word, verse reference or IPA" value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}}/></label>
