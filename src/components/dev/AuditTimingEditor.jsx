@@ -2,27 +2,29 @@ import React,{useRef,useState} from 'react';
 import {seedTimingDraft,numericTimingDraft,endsFromOnsets} from '@/lib/tts/auditManualTiming';
 
 const button='audit-button';
-export default function AuditTimingEditor({unit,trial,busy,onPause,onReference,onSave}){
+export default function AuditTimingEditor({unit,trial,busy,dirty,onDirty,onPause,onReplay,onReference,onSave}){
   const audio=useRef(null),[open,setOpen]=useState(false),[duration,setDuration]=useState(NaN),[position,setPosition]=useState(0);
   const [rows,setRows]=useState(()=>seedTimingDraft(unit.text,trial.referenceSuggestions?.length?trial.referenceSuggestions:trial.timing?.words)),[target,setTarget]=useState(0),[confirmed,setConfirmed]=useState(false);
-  const change=(i,field,value)=>{setRows(old=>old.map((row,index)=>index===i?{...row,[field]:value}:row));setConfirmed(false);};
+  const change=(i,field,value)=>{setRows(old=>old.map((row,index)=>index===i?{...row,[field]:value}:row));setConfirmed(false);onDirty(true);};
   const capture=(i,field='start')=>{if(!audio.current||!Number.isFinite(duration)||!rows[i])return;change(i,field,audio.current.currentTime.toFixed(3));setTarget(field==='start'?Math.min(i+1,rows.length-1):i);};
-  const useSuggestions=()=>{setRows(seedTimingDraft(unit.text,trial.referenceSuggestions?.length?trial.referenceSuggestions:trial.timing?.words));setTarget(0);setConfirmed(false);};
+  const useSuggestions=()=>{setRows(seedTimingDraft(unit.text,trial.referenceSuggestions?.length?trial.referenceSuggestions:trial.timing?.words));setTarget(0);setConfirmed(false);onDirty(true);};
   const parsed=numericTimingDraft(rows,duration);
   return <div className="rounded-lg border border-border p-3 space-y-2">
     <div className="flex flex-wrap items-center gap-2">
-      <button type="button" className={button+' audit-action-try'} disabled={busy} onClick={()=>{audio.current?.pause();onPause();onReference();}}>Align to printed text (Azure)</button>
+      <button type="button" className={button+' audit-action-try'} disabled={busy||dirty} onClick={()=>{audio.current?.pause();onPause();onReference();}}>Align to printed text (Azure)</button>
+      <button type="button" className={button+' audit-action-play'} disabled={busy} onClick={()=>{audio.current?.pause();onReplay();}}>Replay trial{trial.token?' with checked timings':''}</button>
       <button type="button" className={button} disabled={busy} onClick={()=>{onPause();setOpen(v=>!v);}} aria-expanded={open}>{open?'Close manual editor':'Adjust timestamps manually'}</button>
     </div>
     <p className="text-xs text-muted-foreground">Same MP3. Azure reference alignment sends one assessment request (up to 30 seconds). Manual editing makes no Azure request.</p>
+    {dirty&&<div className="flex flex-wrap items-center gap-2 text-xs"><span>Unsaved manual timing edits.</span><button type="button" className={button} disabled={busy} onClick={()=>{useSuggestions();onDirty(false);}}>Discard manual edits</button></div>}
     {open&&<>
       <audio ref={audio} controls preload="metadata" src={trial.url} className="w-full" onPlay={onPause} onLoadedMetadata={e=>{if(Number.isFinite(e.currentTarget.duration))setDuration(e.currentTarget.duration);e.currentTarget.playbackRate=0.75;}} onTimeUpdate={e=>setPosition(e.currentTarget.currentTime)}/>
       <div className="flex flex-wrap gap-2 items-center">
         <label className="text-xs">Speed <select className="audit-input" defaultValue="0.75" onChange={e=>{if(audio.current)audio.current.playbackRate=Number(e.target.value);}}><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option></select></label>
         <button type="button" className={button+' audit-action-play'} disabled={!Number.isFinite(duration)||busy} onClick={()=>capture(target)}>Mark onset: {rows[target]?.text}</button>
-        <button type="button" className={button} disabled={busy} onClick={()=>{setRows(old=>endsFromOnsets(old,duration));setConfirmed(false);}}>Fill empty ends from next onset</button>
+        <button type="button" className={button} disabled={busy} onClick={()=>{setRows(old=>endsFromOnsets(old,duration));setConfirmed(false);onDirty(true);}}>Fill empty ends from next onset</button>
         <button type="button" className={button} onClick={useSuggestions} disabled={busy}>Load timing suggestions</button>
-        <button type="button" className={button} disabled={busy} onClick={()=>{setRows(seedTimingDraft(unit.text));setTarget(0);setConfirmed(false);}}>Clear timestamps</button>
+        <button type="button" className={button} disabled={busy} onClick={()=>{setRows(seedTimingDraft(unit.text));setTarget(0);setConfirmed(false);onDirty(true);}}>Clear timestamps</button>
         <span className="text-xs tabular-nums">{position.toFixed(3)}s / {Number.isFinite(duration)?duration.toFixed(3)+'s':'loading'}</span>
       </div>
       <p className="text-xs text-muted-foreground">Play slowly and click each word at its onset, or mark the next word. Edit starts and ends directly. Filled ends include any intervening silence; adjust them by ear for accurate word clips.</p>
