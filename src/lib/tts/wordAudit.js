@@ -4,7 +4,12 @@ import { verseAudioRef } from './recordedVerseLookup.js';
 export const occurrenceKey=(row)=>row.ref+'#'+(row.occurrence||1);
 export const displayRef = row => row.label || row.book + ' ' + row.chapter + ':' + row.verse;
 export const occurrenceLabel=row=>displayRef(row)+(row.occurrenceCount>1?' · occurrence '+row.occurrence+'/'+row.occurrenceCount:'');
-export const printedText=text=>text.replace(/[[\]]/g,'').replace(/([A-Za-z])[¶\uFFFD\u000F](?=[A-Za-z]|[^A-Za-z]|$)/g,"$1'").replace(/(^|[\s(])[¶\uFFFD\u000F](?=[a-z])/g,'$1Æ').replace(/[¶\uFFFD\u000F]/g,' ').replace(/[\u2019\u2018\u02bc]/g,"'");
+const normalizeAuditText=(text,paragraphMark)=>text.replace(/[[\]]/g,'').replace(/([A-Za-z])[¶\uFFFD\u000F](?=[A-Za-z]|[^A-Za-z]|$)/g,"$1'").replace(/(^|[\s(])[¶\uFFFD\u000F](?=[a-z])/g,'$1Æ').replace(/[¶\uFFFD\u000F]/g,paragraphMark).replace(/[\u2019\u2018\u02bc]/g,"'");
+export const printedText=text=>normalizeAuditText(text,' ');
+// Presentation-only: paragraph marks occupy the same offsets as the spaces in
+// printedText. They are never included in the review index or timing tokens.
+export const auditDisplayText=text=>normalizeAuditText(text,'¶');
+export const auditNotePilcrow=(unit,text=auditDisplayText(unit.text))=>/:(sub|col)$/.test(unit.ref)&&!text.trimStart().startsWith('¶');
 export const printedWordRoot=word=>word.toLowerCase().replace(/[\u2019\u2018\u02bc]/g,"'").replace(/æ/g,'ae');
 export function wordTokens(text) {
   const plain=printedText(text);
