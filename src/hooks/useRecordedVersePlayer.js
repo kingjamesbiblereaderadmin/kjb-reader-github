@@ -9,7 +9,7 @@ import {lookupExactRecordedTiming} from '@/lib/tts/recordedTimingLookup';
 import {promotePublishedTrial} from '@/lib/tts/auditPublishedTrial';
 
 // source: 'app' (live clip table) or 'github' (audio-data export in the repo).
-export default function useRecordedVersePlayer(source = 'app', {reviewGate=false,inlinePlayer=false}={}) {
+export default function useRecordedVersePlayer(source = 'app', {reviewGate=false,inlinePlayer=false,onRecordingEnded}={}) {
   const sourceRef = useRef(source);
   sourceRef.current = source;
   const audioRef = useRef(null);
@@ -122,10 +122,10 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
     return playRecording(row,options);
   };
 
-  const playAll = (rows, index = 0) => {
+  const playAll = (rows, index = 0, gate = reviewGate) => {
     if (!rows[index]) return;
-    sequence.current = { rows: [...rows], index, reviewGate, awaitingReview:false };
-    setQueue({ index, total: rows.length, active: true, reviewGate, awaitingReview:false });
+    sequence.current = { rows: [...rows], index, reviewGate:gate, awaitingReview:false };
+    setQueue({ index, total: rows.length, active: true, reviewGate:gate, awaitingReview:false });
     return playRecording(rows[index]);
   };
 
@@ -198,7 +198,10 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
   };
 
   const ended = () => {
-    if (audioRef.current?.ended) advance('ended');
+    if (audioRef.current?.ended) {
+      if(!state.trial&&state.phase==='ready'&&state.row?.ref)onRecordingEnded?.(state.row);
+      advance('ended');
+    }
   };
 
   const changeRate = next => {

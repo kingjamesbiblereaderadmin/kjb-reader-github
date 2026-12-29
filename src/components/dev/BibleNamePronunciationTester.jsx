@@ -59,6 +59,13 @@ export default function BibleNamePronunciationTester() {
   const [words, setWords] = useState([]);
   const {marks,ready,record,recordBatch,syncStatus,retry}=useWordAuditReview(words);
   const [auditTab,setAuditTab]=useState(()=>readView().auditTab==='history'?'history':'review');
+  const sectionMode=auditTab==='readthrough';
+  const [readBook,setReadBook]=useState('GEN');
+  const [readChapter,setReadChapter]=useState('1');
+  const [readGate,setReadGate]=useState(false);
+  const [readCursor,setReadCursor]=useState('');
+  const [heard,setHeard]=useState(()=>new Set());
+  const [flagged,setFlagged]=useState(()=>new Set());
   const [after, setAfter] = useState(()=>readView().legacyPosition&&readView().after==='abundantly'?'':(readView().after??''));
   const [startDraft,setStartDraft]=useState(after);
   const [wordLayout,setWordLayout]=useState(()=>readView().wordLayout==='word'?'word':'list');
@@ -105,7 +112,7 @@ export default function BibleNamePronunciationTester() {
   const focusSequence=useRef(0);
   const requestFocus=target=>setFocusRequest({...target,id:++focusSequence.current});
   const [status, setStatus] = useState('Loading the PCE text…');
-  const player = useRecordedVersePlayer('app',{reviewGate:true,inlinePlayer:true});
+  const player = useRecordedVersePlayer('app',{reviewGate:true,inlinePlayer:true,onRecordingEnded:unit=>{if(sectionMode)setHeard(old=>old.has(unit.ref)?old:new Set([...old,unit.ref]));}});
 
   useEffect(() => {
     let live = true;
@@ -155,6 +162,10 @@ export default function BibleNamePronunciationTester() {
   const customList=useMemo(()=>new Set(custom.split(/[\s,;]+/).filter(Boolean).map(normalCategoryKey)),[custom]);
   const categoryWords=useMemo(()=>words.filter(w=>matchesCategory(w,category,excludedCategories,customList)),[words,category,excludedCategories,customList]);
   const units=useMemo(()=>collectAuditUnits(words,BIBLE_BOOKS),[words]);
+  const readUnits=useMemo(()=>sectionMode?units.filter(u=>u.ref.startsWith(readBook+':')&&(readChapter==='all'||u.chapter===Number(readChapter))):[],[sectionMode,units,readBook,readChapter]);
+  const readCurrent=readUnits.find(u=>u.ref===(active?.ref||readCursor))||readUnits.find(u=>u.ref===readCursor)||readUnits[0];
+  const readIndex=readUnits.findIndex(u=>u.ref===readCurrent?.ref);
+  useEffect(()=>{if(sectionMode&&active?.ref)setReadCursor(active.ref);},[sectionMode,active?.ref]);
   const excludedUnitRefs=useMemo(()=>auditExcludedUnitRefs(words,excludedCategories,matchesCategory),[words,excludedCategories]);
   const referenceRefs=useMemo(()=>{
     if(!reference.trim()&&!sectionText.trim()&&section==='all')return null;
@@ -201,7 +212,7 @@ export default function BibleNamePronunciationTester() {
   const heldPublications=useMemo(()=>Object.values(pushFeedback).filter(f=>f.scope===feedbackScope&&(f.phase==='pending'||f.phase==='success')),[pushFeedback,feedbackScope]);
   const heldSelectedUnit=heldPublications.find(f=>f.wasSelectedUnit)?.unit;
   const revisitedUnit=revisit?.ref?scopeUnits.find(u=>u.ref===revisit.ref):null;
-  const selectedUnit=revisitedUnit||heldSelectedUnit||(filteredRefs&&!singleWordBrowse&&!(wordLayout==='word'&&!readingOrder&&!pickedRef)?selectedAuditUnit(matchedUnits,pickedRef):null);
+  const selectedUnit=sectionMode?readCurrent:revisitedUnit||heldSelectedUnit||(filteredRefs&&!singleWordBrowse&&!(wordLayout==='word'&&!readingOrder&&!pickedRef)?selectedAuditUnit(matchedUnits,pickedRef):null);
   const includeReviewedUnit=!!(revisitedUnit&&revisit.includeReviewed);
   const unitNavigationByRef=useMemo(()=>{
     const pending=new Set(matchedUnits.map(u=>u.ref)),navigation=new Map();
@@ -267,7 +278,7 @@ export default function BibleNamePronunciationTester() {
     const remembered=Math.min(refIndex[row.word]??(eligible[0]??0),row.refs.length-1);
     return eligible.includes(remembered)?remembered:eligible.find(i=>i>=remembered)??eligible[0]??remembered;
   };
-  const baseCards=visible.map(item=>({...item,index:resolveIndex(item.row,item.index)}));
+  const baseCards=(sectionMode?[]:visible).map(item=>({...item,index:resolveIndex(item.row,item.index)}));
   // The review-gated queue is occurrence-specific. Keep its active card
   // visible even when passing the previous verse changes the result filter.
   if(!selectedUnit&&player.queue?.active&&active?.auditWord){
@@ -317,11 +328,11 @@ export default function BibleNamePronunciationTester() {
   const ipaEntries=reviewGroups.map(group=>({...auditIpaJob(group.unit,audioRevisions[group.unit.ref],playbackTakeFor(group)),groupKey:group.key}));
   const ipaJobsByGroup=new Map(ipaEntries.map(job=>[job.groupKey,job]));
   const ipaJobs=orderAuditIpaJobs(ipaEntries,active?.ref?playingGroup?.key:ipaFocus||reviewGroups[0]?.key);
-  const ipaQueue=useAutomaticVerseIpa({jobs:ipaJobs,enabled:ready&&autoAudioIpa&&auditTab==='review',busy:detecting,setBusy:setDetecting});
+  const ipaQueue=useAutomaticVerseIpa({jobs:ipaJobs,enabled:ready&&autoAudioIpa&&(auditTab==='review'||sectionMode),busy:detecting,setBusy:setDetecting});
   // Fetch the active saved take's verified override metadata even if
   // automatic acoustic analysis is disabled or its model is still loading.
   useEffect(()=>{
-    if(!ready||auditTab!=='review'||player.state.trial||!player.state.recording?.url||!active?.ref)return;
+    if(!ready||(!sectionMode&&auditTab!=='review')||player.state.trial||!player.state.recording?.url||!active?.ref)return;
     const controller=new AbortController(),recording=player.state.recording,unit=active;
     loadSavedOverrideEvidence(unit,recording,controller.signal).then(evidence=>{
       if(!controller.signal.aborted)setActiveOverrideEvidence({ref:unit.ref,url:recording.url,evidence});
@@ -340,6 +351,7 @@ export default function BibleNamePronunciationTester() {
   const removeTemporary=(scope,key)=>setTemporary(old=>({...old,[scope]:(old[scope]||[]).filter(x=>x.key!==key)}));
   const addReviewWord=(group,card)=>{
     if(!group||card.row.refs[card.index]?.ref!==group.unit.ref||existingReviewKeys(group.unit.ref).has(card.key))return;
+    if(sectionMode){player.audioRef.current?.pause();setFlagged(old=>new Set([...old,group.unit.ref]));}
     addTemporary(group.key,card);
   };
 
@@ -446,6 +458,7 @@ export default function BibleNamePronunciationTester() {
       // records the precise normalized readings only after the audio is saved.
       const decisions=trial.corrections.map(c=>({word:c.word,action:'occurrence',payload:{verse:{ref,book:unit.book,chapter:unit.chapter,verse:unit.verse,occurrence:c.occurrence},result:'fix',ipa:c.reading}}));
       const marked=!decisions.length||recordBatch(decisions);
+      if(sectionMode&&marked){setFlagged(old=>{const next=new Set(old);next.delete(ref);return next;});setHeard(old=>{const next=new Set(old);next.delete(ref);return next;});}
       clearEntered(trial.corrections.map(c=>c.word+'|'+ref+'#'+c.occurrence));
       regenCache.current.delete(ref);setRegenerated(old=>{const next={...old};delete next[ref];return next;});
       update('success',trial.corrections.length?'Pushed to reader. '+trial.corrections.length+' corrections and measured timestamps saved together.'+(marked?'':' Audit marks could not be queued; retry sync.'):'Pushed to reader. Regenerated Dragon HD recording and measured word timestamps saved; prior overrides retained.');
@@ -545,7 +558,19 @@ export default function BibleNamePronunciationTester() {
     if(active?.ref===target.ref)player.retargetReviewOccurrence(target);
     requestFocus({ref:target.ref,word:row.word,occurrence:target.occurrence,kind:'header'});
   };
+  const sectionPlay=(index=readIndex)=>{
+    if(!readUnits[index])return;
+    closeTemporaryReview();setReadCursor(readUnits[index].ref);
+    player.playAll(readUnits,index,readGate);
+  };
+  const sectionSelect=(index,autoplay=false)=>{
+    if(!readUnits[index])return;
+    player.stop();closeTemporaryReview();setReadCursor(readUnits[index].ref);
+    if(autoplay)sectionPlay(index);
+  };
+  const resetSection=callback=>{player.stop();closeTemporaryReview();setReadCursor('');setHeard(new Set());setFlagged(new Set());callback();};
   const advanceAfterReview=(unit,row,verse,wholeVerse,force=false,nextMarks=marks)=>{
+    if(sectionMode)return;
     const published=heldPublications.find(f=>f.phase==='success'&&f.unit?.ref===unit.ref);
     if(!shouldAdvanceAuditReview({wholeVerse,explicit:force,published:!!published}))return;
     // Choose against the decisions just saved, not the stale pre-click list.
@@ -616,7 +641,16 @@ export default function BibleNamePronunciationTester() {
   };
   const approveWholeUnit=(unit,plan,anchor)=>{
     if(!canApproveAuditUnit({ready,applying,regenerating:regenActive,unit,plan,playback:player.state}))return;
+    if(sectionMode&&(player.state.row?.ref!==unit.ref||player.state.phase!=='ready'||!player.state.recording||pendingCorrections(unit).length))return;
     if(!recordBatch(plan.events))return;
+    if(sectionMode){
+      setFlagged(old=>{const next=new Set(old);next.delete(unit.ref);return next;});
+      setStatus('Approved all '+plan.total+' word occurrences in '+displayRef(unit)+'; prior fixes retained.');
+      if(readGate&&player.queue?.active){player.finishReview();return;}
+      if(readIndex+1<readUnits.length)sectionSelect(readIndex+1,true);
+      else player.stop();
+      return;
+    }
     setStatus('Approved '+plan.total+' word '+(plan.total===1?'occurrence':'occurrences')+' in '+displayRef(unit)+'; existing fixes retained.');
     const nextMarks=plan.events.reduce((state,event)=>applyReviewEvent(state,{word:event.word,action:event.action,...event.payload}),marks);
     advanceAfterReview(unit,anchor?.row,anchor?.row.refs[anchor.index],true,true,nextMarks);
@@ -786,7 +820,7 @@ export default function BibleNamePronunciationTester() {
     const {unit,cards,key}=group,anchor=selectAuditNavigationAnchor(cards,reviewTarget);
     const existingKeys=existingReviewKeys(unit.ref);
     const isPlaying=playingGroup?.key===key&&active?.ref===unit.ref;
-    const gate=isPlaying&&player.queue?.awaitingReview;
+    const gate=isPlaying&&player.queue?.awaitingReview&&!sectionMode;
     const queueWord=gate?active.auditWord:null;
     const unitProgress=unitReviewProgress(unit,marks);
     const localWord=anchor?unitProgress.byWord.get(anchor.row.word):null;
@@ -803,7 +837,7 @@ export default function BibleNamePronunciationTester() {
       :localWord.total===1?'Not reviewed here':(localWord.total-localWord.remaining)+'/'+localWord.total+' reviewed here');
     const localStatusClass=localWord&&!localWord.remaining?(localWord.fixes?'audit-count-fix':'audit-count-pass'):'audit-count-left';
     const currentApproval=approvalPlans.get(unit.ref);
-    const approvalDisabled=!canApproveAuditUnit({ready,applying,regenerating:regenActive,unit,plan:currentApproval,playback:player.state});
+    const approvalDisabled=sectionMode&&(player.state.row?.ref!==unit.ref||player.state.phase!=='ready'||!player.state.recording||pendingCorrections(unit).length>0)||!canApproveAuditUnit({ready,applying,regenerating:regenActive,unit,plan:currentApproval,playback:player.state});
     const tally=anchor?(counts.get(anchor.row.word)||{passed:0,fixes:0,remaining:anchor.row.count}):null;
     const ipaJob=ipaJobsByGroup.get(key);
     const queueUnits=anchor&&!anchor.extra&&!selectedUnit?matchingVerses(anchor.row):[];
@@ -848,7 +882,7 @@ export default function BibleNamePronunciationTester() {
       {savedTrial?.url&&<button type="button" className={playButton} disabled={!!regenActive} title="Replay the existing trial from the beginning without generating audio or timestamps again" onClick={()=>replayTrial(unit,savedTrial)}><Play className="h-3.5 w-3.5"/>Replay trial</button>}
       {canPlayAllAuditVerses(queueUnits)&&<button type="button" className={playButton+' audit-action-play-all'} title={queueLabel+'; pause for review after each'} aria-label={queueLabel} onClick={()=>{requestFocus({ref:queueUnits[0]?.ref,word:anchor?.row.word,kind:'play'});player.playAll(queueUnits);}}><Play className="h-3.5 w-3.5"/>Play all {queueUnits.length}</button>}
       {anchor&&!gate&&<button type="button" title={'Pass only '+anchor.row.word+' in this verse; other words unchanged'} className={passButton} disabled={!ready||!!applying} onClick={()=>approveVerse(anchor.row,anchor.row.refs[anchor.index])}><Check className="w-4 h-4"/>Pass {unit.verse>0?'verse':'section'}{cards.length>1?' ('+anchor.row.word+')':''}</button>}
-      {currentApproval&&<button type="button" onClick={()=>approveWholeUnit(unit,currentApproval,anchor)} disabled={approvalDisabled||!currentApproval.remaining} className={approveButton} title={currentApproval.total===1?'Approve word and advance':'Approve all words in this section and advance'} aria-label={currentApproval.remaining?(currentApproval.total===1?'Approve word':'Approve all words'):(currentApproval.total===1?'Word reviewed':'All words reviewed')}><Check className="w-4 h-4"/>{currentApproval.remaining?(currentApproval.total===1?'Approve word':'Approve all'):(currentApproval.total===1?'Word reviewed':'All reviewed')}</button>}
+      {currentApproval&&<button type="button" onClick={()=>approveWholeUnit(unit,currentApproval,anchor)} disabled={approvalDisabled||(!sectionMode&&!currentApproval.remaining)} className={approveButton} title={currentApproval.total===1?'Approve word and advance':'Approve all words in this section and advance'} aria-label={currentApproval.remaining?(currentApproval.total===1?'Approve word':'Approve all words'):(currentApproval.total===1?'Word reviewed':'All words reviewed')}><Check className="w-4 h-4"/>{sectionMode?'Approve & next':currentApproval.remaining?(currentApproval.total===1?'Approve word':'Approve all'):(currentApproval.total===1?'Word reviewed':'All reviewed')}</button>}
           {gate&&<>
             <button type="button" disabled={!ready||!!applying||!!player.queue.unavailable} className={passButton} onClick={()=>continueQueue(true)}>Pass this verse &amp; {player.queue.index+1===player.queue.total?'finish':'continue'}</button>
             <button type="button" disabled={!!applying} className={button} onClick={()=>continueQueue(false)}>Continue without approval</button>
@@ -883,13 +917,44 @@ export default function BibleNamePronunciationTester() {
           <p className="mt-1 text-sm text-muted-foreground">Review saved audio, test pronunciation changes and approve recordings for the reader.</p>
         </div>
         <div className="audit-tabs" aria-label="Word audit views">
-          {[['review','Review',Headphones],['history','History & progress',History]].map(([value,label,Icon])=><button type="button" key={value} aria-pressed={auditTab===value} onClick={()=>changeView(()=>setAuditTab(value))} className={'audit-tab '+(auditTab===value?'audit-tab-selected':'')}><Icon className="h-4 w-4"/>{label}</button>)}
+          {[['review','Review',Headphones],['readthrough','Chapter / book',Play],['history','History & progress',History]].map(([value,label,Icon])=><button type="button" key={value} aria-pressed={auditTab===value} onClick={()=>changeView(()=>setAuditTab(value))} className={'audit-tab '+(auditTab===value?'audit-tab-selected':'')}><Icon className="h-4 w-4"/>{label}</button>)}
         </div>
       </header>
       <WordAuditProgress words={words} marks={marks} ready={ready}/>
       <div className="audit-sync"><span role="status">{syncStatus}</span><button type="button" className={button} onClick={retry}><RefreshCw className="w-3.5 h-3.5"/>Retry sync</button></div>
-      {auditTab==='review'&&<WordAudioClipPanel selection={clipSelection} onClose={()=>setClipSelection(null)}/>}
-      {auditTab==='history' ? <WordAuditHistory words={words} marks={marks} ready={ready} categoryOptions={categoryOptions.filter(([key])=>key!=='custom'||custom.trim())} selectCategory={selectHistoryCategory} excludedCategories={excludedCategories} excludedUnitRefs={excludedUnitRefs} onExclusionsChange={changeExclusions} onOpen={openSavedVerse}/> : <>
+      {(auditTab==='review'||sectionMode)&&<WordAudioClipPanel selection={clipSelection} onClose={()=>setClipSelection(null)}/>}
+      {auditTab==='history' ? <WordAuditHistory words={words} marks={marks} ready={ready} categoryOptions={categoryOptions.filter(([key])=>key!=='custom'||custom.trim())} selectCategory={selectHistoryCategory} excludedCategories={excludedCategories} excludedUnitRefs={excludedUnitRefs} onExclusionsChange={changeExclusions} onOpen={openSavedVerse}/> : sectionMode?<>
+      <div className="audit-filter-card space-y-3">
+        <h3 className="font-semibold">Review in reading order</h3>
+        <div className="audit-search-grid">
+          <label className="audit-field">Book<select className="audit-input" value={readBook} disabled={!!applying||!!regenActive} onChange={e=>resetSection(()=>{setReadBook(e.target.value);setReadChapter('1');})}>{BIBLE_BOOKS.map(b=><option key={b.abbr} value={b.abbr}>{b.shortName}</option>)}</select></label>
+          <label className="audit-field">Chapter<select className="audit-input" value={readChapter} disabled={!!applying||!!regenActive} onChange={e=>resetSection(()=>setReadChapter(e.target.value))}><option value="all">Entire book</option>{Array.from({length:BIBLE_BOOKS.find(b=>b.abbr===readBook)?.chapters||0},(_,i)=><option key={i+1} value={i+1}>Chapter {i+1}</option>)}</select></label>
+        </div>
+        <label className="audit-check"><input type="checkbox" checked={readGate} disabled={!!applying||!!regenActive} onChange={e=>{player.stop();setReadGate(e.target.checked);}}/> Wait for my approval after each recording</label>
+        <label className="audit-check"><input type="checkbox" checked={autoAudioIpa} onChange={e=>setAutoAudioIpa(e.target.checked)}/> Auto-analyse current recording</label>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" className={playButton} disabled={!readUnits.length||!!applying||!!regenActive} onClick={()=>sectionPlay(0)}>Play from beginning</button>
+          <button type="button" className={playButton} disabled={!readCurrent||!!applying||!!regenActive} onClick={()=>sectionPlay()}>Play from current</button>
+          <button type="button" className={button} disabled={readIndex<=0||!!applying||!!regenActive} onClick={()=>sectionSelect(readIndex-1,true)}>Previous</button>
+          <button type="button" className={button} disabled={readIndex<0||readIndex>=readUnits.length-1||!!applying||!!regenActive} onClick={()=>sectionSelect(readIndex+1,true)}>Next (without approval)</button>
+        </div>
+        <label className="audit-field">Current recording ({readIndex+1}/{readUnits.length})<select className="audit-input" value={readCurrent?.ref||''} disabled={!!applying||!!regenActive} onChange={e=>sectionSelect(readUnits.findIndex(u=>u.ref===e.target.value))}>{readUnits.map(u=><option key={u.ref} value={u.ref}>{displayRef(u)}{heard.has(u.ref)?' · listened':''}{flagged.has(u.ref)?' · needs review':''}</option>)}</select></label>
+        <p className="text-xs text-muted-foreground">{heard.size}/{readUnits.length} listened to completion · {flagged.size} flagged for review. Includes all words, headings, chapter announcements and colophons in the selected scope; word filters do not apply.</p>
+        <progress className="audit-ipa-progress" max={Math.max(1,readUnits.length)} value={heard.size} aria-label="Listening progress"/>
+        <button type="button" className={approveButton} disabled={!ready||!!applying||!!regenActive||!heard.size||!!player.state.trial||player.state.phase==='loading'} onClick={()=>{
+          const eligible=readUnits.filter(u=>heard.has(u.ref)&&!flagged.has(u.ref));
+          const plans=eligible.map(u=>planUnitApproval(wordIndex,u,marks));
+          if(plans.some(p=>!p)){setStatus('Inventory mismatch; no approval saved.');return;}
+          const events=plans.flatMap(p=>p.events),remaining=plans.reduce((n,p)=>n+p.remaining,0);
+          if(!events.length){setStatus('No new eligible occurrences to approve.');return;}
+          if(!window.confirm('Approve '+remaining.toLocaleString()+' unreviewed word occurrences in '+eligible.length+' listened recordings? Unheard and flagged recordings are excluded; existing fixes are retained.'))return;
+          if(recordBatch(events))setStatus('Approved '+remaining.toLocaleString()+' occurrences in '+eligible.length+' recordings; existing fixes retained.');
+        }}><Check className="h-4 w-4"/>Approve all listened recordings</button>
+      </div>
+      {status&&<p role="status" className="audit-notice">{status}</p>}
+      {readCurrent&&reviewGroups.map(group=>renderReviewGroup(group,true))}
+      {player.queue?.awaitingReview&&player.queue.unavailable&&<p role="alert">Recording unavailable. Use Next without approval, or retry playing the current recording.</p>}
+      </> : <>
       <div className="audit-filter-card">
         <div className="audit-filter-header"><h3><Search className="h-4 w-4"/> Find words or verses</h3><div className="flex flex-wrap gap-2">        <button onClick={()=>changeView(()=>{setAfter('');setStartDraft('');setWordCursor({word:'',index:0});setFind('');setReference('');setSection('all');setSectionText('');setMatchWord(true);setMultiMode('auto');setCategory('all');setExcludedCategories([]);setShow('unmarked');setSort('auto');setPickedRef('');setPage(0);})} className={button}>Clear filters</button>
 <button onClick={copyFixes} className={button}><Copy className="h-3.5 w-3.5"/>Copy Fix list</button></div></div>

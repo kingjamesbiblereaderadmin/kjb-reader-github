@@ -152,7 +152,7 @@ export function planUnitApproval(words,unit,marks={}){
   if(!unit)return null;
   const counts=new Map();
   for(const token of wordTokens(unit.text))counts.set(token.word,(counts.get(token.word)||0)+1);
-  const byWord=new Map(words.map(w=>[w.word,w]));
+  const byWord=words instanceof Map?words:new Map(words.map(w=>[w.word,w]));
   const events=[];
   let total=0,remaining=0;
   for(const [word,count] of counts){
