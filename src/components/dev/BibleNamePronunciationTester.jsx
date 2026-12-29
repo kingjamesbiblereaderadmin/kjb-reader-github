@@ -49,6 +49,10 @@ const approveButton=button+' audit-action-approve';
 const pushButton=button+' audit-action-push';
 const matchesCategory = createAuditCategoryMatcher(categories);
 
+// Match the combined-trial backend's syntax before offering an IPA to copy.
+const cleanCopyIpa=value=>String(value||'').trim().replace(/^\/([^/]+)\/$/,'$1').replace(/^\[([^\]]+)\]$/,'$1').trim().normalize('NFC');
+const validCopyIpa=value=>/^[a-z\u00e6\u00f0\u00f8\u0250-\u02af\u02b0-\u02ff\u0300-\u036f\u03b2\u03b8\u03c7. ]{1,120}$/u.test(cleanCopyIpa(value));
+
 export default function BibleNamePronunciationTester() {
   const [words, setWords] = useState([]);
   const {marks,ready,record,recordBatch,syncStatus,retry}=useWordAuditReview(words);
@@ -93,6 +97,7 @@ export default function BibleNamePronunciationTester() {
   const [drafts, setDrafts] = useState({});
   const [respells, setRespells] = useState({});
   const [readingModes,setReadingModes]=useState({});
+  const [copiedReading,setCopiedReading]=useState(null);
   const [focusRequest,setFocusRequest]=useState(null);
   const focusSequence=useRef(0);
   const requestFocus=target=>setFocusRequest({...target,id:++focusSequence.current});
@@ -623,7 +628,17 @@ export default function BibleNamePronunciationTester() {
     setRefIndex(prev=>({...prev,[word]:index}));setAuditTab('review');
   });
 
-  const renderWordEditor=({row,index,key:rowKey,extra,temporaryScope,temporaryKey},anchorKey,recordingEvidence,recordingPhase)=>{
+  // Copy a reading, not a review decision or an audio fragment. Every target
+  // remains a separate listening trial with its existing verse overrides.
+  const pasteReading=(row,targets,reading)=>{
+    if(!reading||reading.word!==row.word||!targets.length)return;
+    const keys=targets.map(v=>row.word+'|'+occurrenceKey(v));
+    setReadingModes(old=>({...old,...Object.fromEntries(keys.map(k=>[k,reading.mode]))}));
+    if(reading.mode==='ipa')setDrafts(old=>({...old,...Object.fromEntries(keys.map(k=>[k,reading.value]))}));
+    if(reading.mode==='direct'||reading.mode==='convert')setRespells(old=>({...old,...Object.fromEntries(keys.map(k=>[k,reading.value]))}));
+    setStatus('Copied '+row.word+' to '+targets.length+' occurrence'+(targets.length===1?'':'s')+' as drafts. Try and approve each verse before publishing.');
+  };
+  const renderWordEditor=({row,index,key:rowKey,extra,temporaryScope,temporaryKey},anchorKey,recordingEvidence,recordingPhase,acoustic,trialActive)=>{
     const verse=row.refs[index],draftKey=row.word+'|'+occurrenceKey(verse);
     const result=verseMark(marks[row.word],verse.ref,verse.occurrence)?.result;
     const savedReading=verseMark(marks[row.word],verse.ref,verse.occurrence)?.ipa||'';
@@ -632,7 +647,8 @@ export default function BibleNamePronunciationTester() {
     const mode=readingModes[draftKey]??(ipa?'ipa':'direct');
     const inputValue=mode==='ipa'?ipa:respellValue;
     const entered=!!readingModes[draftKey];
-    const canTry=mode==='original'||!!inputValue.trim();
+    const invalidIpa=mode==='ipa'&&!!inputValue.trim()&&!validCopyIpa(inputValue);
+    const canTry=mode==='original'||!!inputValue.trim()&&!invalidIpa;
     const preferred={word:row.word,occurrence:verse.occurrence,...(mode==='original'?{original:true}:mode==='ipa'?{ipa:inputValue.trim()}:mode==='convert'?{respell:inputValue.trim()}:{directRespell:inputValue})};
     const trialCorrections=canTry?pendingCorrections(verse,preferred):[];
     const replayable=canTry&&matchingReplayableTrial(regenerated[verse.ref],JSON.stringify(combinedRequest(trialCorrections)));
@@ -650,6 +666,13 @@ export default function BibleNamePronunciationTester() {
     const tally=counts.get(row.word)||{passed:0,fixes:0,remaining:row.count};
     const name=printedText(verse.text).slice(verse.start,verse.end);
     const recorded=recordedWordReading(row.word,verse.occurrence,recordingEvidence);
+    const estimated=!trialActive?acoustic?.rows?.find(r=>r.offset===verse.start&&r.endOffset===verse.end)?.ipa:null;
+    const candidate=entered&&canTry?{mode,value:inputValue,source:'Entered draft'}:
+      recorded.kind==='IPA'&&validCopyIpa(recorded.value)?{mode:'ipa',value:cleanCopyIpa(recorded.value),source:'Saved override'}:
+      recorded.kind==='Respell'?{mode:'direct',value:recorded.value,source:'Saved override'}:
+      validCopyIpa(estimated)?{mode:'ipa',value:cleanCopyIpa(estimated),source:'Estimated IPA — verify by listening'}:null;
+    const copied=copiedReading?.word===row.word?copiedReading:null;
+    const unreviewedTargets=copied?row.refs.filter(v=>occurrenceKey(v)!==copied.sourceKey&&!['pass','fix'].includes(verseMark(marks[row.word],v.ref,v.occurrence)?.result)&&!readingModes[row.word+'|'+occurrenceKey(v)]):[];
     return <div key={rowKey} data-review-occurrence={row.word+'#'+verse.occurrence} className={'audit-word-editor'+(rowKey===anchorKey?' audit-word-editor-current':'')} aria-label={row.word+' pronunciation review'} onFocusCapture={()=>{if(!extra&&(selectedUnit||readingOrder))setReviewTarget(old=>old?.ref===verse.ref&&old.word===row.word&&old.index===index?old:{ref:verse.ref,word:row.word,index});}} onPointerDownCapture={()=>{if(!extra&&(selectedUnit||readingOrder))setReviewTarget(old=>old?.ref===verse.ref&&old.word===row.word&&old.index===index?old:{ref:verse.ref,word:row.word,index});}}>
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <div className="flex flex-wrap items-baseline gap-1.5 min-w-0">
@@ -681,6 +704,21 @@ export default function BibleNamePronunciationTester() {
         <button type="button" className={passButton} title="Approve the saved pronunciation of this occurrence without regenerating audio"  aria-label={'Pass '+name+' occurrence '+verse.occurrence} disabled={!ready||!!applying} onClick={()=>mark(row,verse,'pass','',false,rowKey===anchorKey)}><Check className="w-3.5 h-3.5"/>Pass saved</button>
         {entered&&<button type="button" title="Discard this draft, keep saved pronunciation" className="text-xs text-muted-foreground underline px-1" onClick={()=>clearEntered([draftKey])}>Undo edit</button>}
       </div>
+      {invalidIpa&&<p className="text-xs text-destructive" role="alert">This IPA contains unsupported symbols. Edit it before trying or copying it.</p>}
+      {row.count>1&&<div className="flex flex-wrap items-center gap-1.5 text-xs">
+        <button type="button" className={button} disabled={!candidate||invalidIpa||!!applying||!!regenActive} title={candidate?candidate.source:'Enter a valid IPA or respelling first'} onClick={()=>{
+          setCopiedReading({...candidate,word:row.word,sourceKey:occurrenceKey(verse),reference:displayRef(verse)});
+          setStatus('Copied '+row.word+' from '+displayRef(verse)+'. Navigate to another occurrence and paste the pronunciation.');
+        }}><Copy className="w-3.5 h-3.5"/>Copy pronunciation</button>
+        {copied&&<>
+          <span className="text-muted-foreground">{copied.reference} · {copied.source}: {copied.mode==='original'?'original spelling':copied.value}</span>
+          <button type="button" className={button} disabled={copied.sourceKey===occurrenceKey(verse)||!!applying||!!regenActive} onClick={()=>pasteReading(row,[verse],copied)}>Paste to this occurrence</button>
+          <button type="button" className={button} disabled={!unreviewedTargets.length||!!applying||!!regenActive} onClick={()=>{
+            if(window.confirm('Copy this reading to '+unreviewedTargets.length+' unreviewed occurrences of '+row.word+' as drafts? Existing approvals and drafts will be retained.'))pasteReading(row,unreviewedTargets,copied);
+          }}>Paste to all unreviewed ({unreviewedTargets.length})</button>
+          <button type="button" className="text-muted-foreground underline" onClick={()=>setCopiedReading(null)}>Clear copy</button>
+        </>}
+      </div>}
       <details className="audit-word-options">
         <summary>More word options</summary>
         <div className="mt-2 space-y-2">
@@ -818,7 +856,7 @@ export default function BibleNamePronunciationTester() {
       trialActive={isPlaying&&player.state.trial===true}
       trialCorrections={isPlaying&&player.state.trial&&regenerated[unit.ref]?.url===player.state.trialUrl?regenerated[unit.ref]?.corrections:undefined}
       autoInspect={autoAudioIpa} onFocus={()=>setIpaFocus(key)} onRetryIpa={()=>ipaQueue.retry(ipaJob?.key)}
-      regeneration={regenerateControls(unit,anchor?.key)} renderEditor={(card,evidence,phase)=>renderWordEditor(card,anchor?.key,evidence,phase)}/>;
+      regeneration={regenerateControls(unit,anchor?.key)} renderEditor={(card,evidence,phase,acoustic,trialActive)=>renderWordEditor(card,anchor?.key,evidence,phase,acoustic,trialActive)}/>;
   };
 
   return (
