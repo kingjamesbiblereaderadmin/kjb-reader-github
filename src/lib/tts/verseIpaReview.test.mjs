@@ -135,3 +135,10 @@ test('multi-word search retains units with at least one eligible searched occurr
  const result=readingAuditPage(rows,collectAuditUnits(words,books),{refs:auditReviewRefs(rows,scope,matches),marks,show:'unmarked'});
  assert.deepEqual(result.visible.map(c=>c.row.word),['timothy']);
 });
+
+test('longest sort uses the entire printed text, retains canonical tie order and does not mutate units',async()=>{
+ const {longestAuditUnits}=await import('./verseIpaReview.js');
+ const units=[{ref:'A',text:'one two'},{ref:'B',text:'one two three four'},{ref:'C',text:'one two'},{ref:'D',text:'longword'}];
+ assert.deepEqual(longestAuditUnits(units).map(u=>u.ref),['B','A','C','D']);
+ assert.deepEqual(units.map(u=>u.ref),['A','B','C','D']);
+});

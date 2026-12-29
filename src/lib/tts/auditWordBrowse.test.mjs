@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {resolveAuditWordPosition,auditWordNeighbours} from './auditWordBrowse.js';
+import {resolveAuditWordPosition,auditWordNeighbours,auditScopedNeighbours,auditOccurrenceNeighbours} from './auditWordBrowse.js';
 const rows=(...words)=>words.map(word=>({word}));
 test('a start cursor includes the requested word and advances to the next eligible word if it is reviewed',()=>{
  assert.equal(resolveAuditWordPosition(rows('city','civil','clay'),{word:'city',index:0}),0);
@@ -18,4 +18,23 @@ test('count ordered browsing keeps exact word identity or resumes at its previou
  const list=rows('the','and','city','of');
  assert.equal(resolveAuditWordPosition(list,{word:'city',index:0},false),2);
  assert.equal(resolveAuditWordPosition(rows('the','and','of'),{word:'city',index:2},false),2);
+});
+
+test('previous word includes completed words while next still skips reviewed entries',()=>{
+ const scope=rows('city','civil','clay','clean'),pending=rows('clay','clean');
+ const at=auditScopedNeighbours(scope,pending,'clay',w=>w.word);
+ assert.equal(at.previous.word,'civil');assert.equal(at.next.word,'clean');
+ const back=auditScopedNeighbours(scope,pending,'civil',w=>w.word);
+ assert.equal(back.previous.word,'city');assert.equal(back.next.word,'clay');
+ const end=auditScopedNeighbours(scope,[],undefined,w=>w.word);
+ assert.equal(end.previous.word,'clean');assert.equal(end.next,undefined);
+});
+test('previous occurrence includes a reviewed repeat; previous verse jumps to the preceding reference',()=>{
+ const refs=['A','A','B','C','C'].map(ref=>({ref}));
+ assert.deepEqual(auditOccurrenceNeighbours(refs,[0,1,2,3,4],[4],4),{
+   previousOccurrence:3,nextOccurrence:undefined,previousVerse:2,nextVerse:undefined
+ });
+ assert.deepEqual(auditOccurrenceNeighbours(refs,[0,1,2,3,4],[4],2),{
+   previousOccurrence:1,nextOccurrence:4,previousVerse:1,nextVerse:4
+ });
 });
