@@ -4,8 +4,9 @@ const fmt=n=>n.toLocaleString();
 const percent=(done,total)=>total?(done===total?'100%':Math.min(99.99,100*done/total).toFixed(2)+'%'):'—';
 
 function Bar({label,done,total}){
-  return <div className="space-y-1">
-    <div className="flex flex-wrap items-center justify-between gap-2 text-xs"><span className="font-medium">{label}</span><span className="tabular-nums">{fmt(done)} / {fmt(total)} · {percent(done,total)}</span></div>
+  return <div className="audit-completion-metric">
+    <span className="audit-completion-label font-medium">{label}</span>
+    <span className="audit-completion-count tabular-nums">{fmt(done)} / {fmt(total)} · {percent(done,total)}</span>
     <progress className="audit-ipa-progress" max={Math.max(1,total)} value={done} aria-label={label}/>
   </div>;
 }
@@ -21,7 +22,7 @@ export default function AuditBookProgress({progress,ready,book,chapter}){
   </>;
   return <div className="audit-progress-card">
     <h3 className="text-sm font-semibold">Bible completion</h3>
-    <div className="audit-progress-grid">
+    <div className="audit-progress-grid audit-completion-grid">
       <Bar label="Books completed" {...overall.books}/>
       <Bar label="Chapters completed" {...overall.chapters}/>
       <Bar label="Verses completed" {...overall.verses}/>
@@ -30,7 +31,7 @@ export default function AuditBookProgress({progress,ready,book,chapter}){
     <p className="text-xs text-muted-foreground">Completion uses every saved word occurrence, including book names, chapter announcements, headings, title pages, colophons and closing lines. Filters never change these totals.</p>
     {selected&&<div className="space-y-2 border-t border-border pt-3">
       <h4 className="text-sm font-semibold">{book.shortName} progress</h4>
-      <div className="audit-progress-grid">
+      <div className="audit-progress-grid audit-completion-grid">
         <Bar label={book.shortName+' chapters completed'} {...selected.chapters}/>
         <Bar label={book.shortName+' verses completed'} {...selected.verses}/>
         {scopeBars(selected,book.shortName)}
@@ -38,7 +39,8 @@ export default function AuditBookProgress({progress,ready,book,chapter}){
     </div>}
     {selectedChapter&&<div className="space-y-2 border-t border-border pt-3">
       <h4 className="text-sm font-semibold">{chapter==='0'?book.shortName+' opening':book.shortName+' '+chapter} progress</h4>
-      <div className="audit-progress-grid">{scopeBars(selectedChapter,'Selected chapter')}</div>
+      <div className="audit-progress-grid audit-completion-grid">{scopeBars(selectedChapter,'Selected chapter')}</div>
     </div>}
   </div>;
 }
+

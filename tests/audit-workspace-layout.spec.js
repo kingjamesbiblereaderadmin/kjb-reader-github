@@ -67,3 +67,29 @@ test('desktop canvas remains fixed when available CSS viewport width changes on 
     expect((await right.boundingBox()).x).toBeGreaterThan((await left.boundingBox()).x);
   }
 });
+
+
+for(const width of [1024,1440,1920]){
+  test(`Bible completion labels, counts and bars align at ${width}px`,async({page})=>{
+    await fixture(page,width,800);
+    await page.locator('.audit-sidebar').evaluate(sidebar=>{
+      const metrics=[
+        ['Books completed','0 / 66 · 0.00%',0,66],
+        ['Chapters completed','1 / 1,189 · 0.08%',1,1189],
+        ['Verses completed','435 / 31,102 · 1.40%',435,31102],
+        ['All recordings completed (including notes)','464 / 32,513 · 1.43%',464,32513]
+      ];
+      sidebar.insertAdjacentHTML('afterbegin','<div class="audit-progress-card"><div class="audit-progress-grid audit-completion-grid">'+metrics.map(([label,count,done,total])=>'<div class="audit-completion-metric"><span class="audit-completion-label">'+label+'</span><span class="audit-completion-count">'+count+'</span><progress class="audit-ipa-progress" max="'+total+'" value="'+done+'"></progress></div>').join('')+'</div></div>');
+    });
+    const cells=page.locator('.audit-completion-metric');
+    for(const first of [0,2]){
+      for(const selector of ['.audit-completion-label','.audit-completion-count','progress']){
+        const a=await cells.nth(first).locator(selector).boundingBox(),b=await cells.nth(first+1).locator(selector).boundingBox();
+        expect(Math.abs(a.y-b.y)).toBeLessThan(1);
+      }
+      const a=await cells.nth(first).locator('progress').boundingBox(),b=await cells.nth(first+1).locator('progress').boundingBox();
+      expect(Math.abs(a.width-b.width)).toBeLessThan(1);
+    }
+    expect(await cells.evaluateAll(nodes=>nodes.every(node=>node.scrollWidth<=node.clientWidth))).toBe(true);
+  });
+}

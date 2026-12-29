@@ -480,3 +480,18 @@
 .audit-exclusion-word>span:last-child{margin-left:auto;}
 .audit-exclusion-note{grid-column:1/-1;}
 .audit-section-navigation{display:flex;flex-wrap:wrap;gap:.45rem;}
+
+
+/* Each completion metric uses separate label, value and progress tracks.
+   Stretch the label track in rows with wrapped headings; subgrid also
+   aligns wrapped numeric counts in browsers that support it. */
+.audit-completion-metric{
+  display:grid;grid-template-rows:1fr auto auto;align-items:start;
+  gap:.35rem;min-width:0;font-size:.75rem;line-height:1.4;
+}
+.audit-completion-label,.audit-completion-count{min-width:0;overflow-wrap:anywhere;}
+.audit-completion-count{font-variant-numeric:tabular-nums;}
+.audit-completion-metric .audit-ipa-progress{display:block;min-width:0;margin:0;}
+@supports(grid-template-rows:subgrid){
+  .audit-completion-grid>.audit-completion-metric{grid-row:span 3;grid-template-rows:subgrid;row-gap:.35rem;}
+}
