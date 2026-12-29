@@ -88,7 +88,8 @@ export default function useWordAuditReview(words){
         // If offline, leave the existing scoped copy and queued actions intact.
         if(owner.current){
           const cached=read('kjb-word-audit-account:'+owner.current,null);
-          const saved=cached??migrateMarks(read(LEGACY,{}),words);
+          if(!cached){setReady(false);notify('Account review history is unavailable and there is no complete local copy. Select Retry sync.');return;}
+          const saved=cached;
           const pending=read(pendingKey(owner.current),[]);
           setMarks(pending.reduce((m,e)=>applyReviewEvent(m,e),saved));setReady(true);
           notify('Using local account copy · sync unavailable. Select Retry sync.');

@@ -2,18 +2,9 @@ import {base44} from '@/api/base44Client';
 import {getSavedAuditRecording} from './savedAuditRecording';
 import {lookupExactRecordedTiming} from './recordedTimingLookup';
 import {downloadAuditAudio} from './auditAudioDownload';
-import {buildWordClock,wordClockTokens} from './wordClock';
-import {printedText} from './wordAudit';
+import {measuredWordRange} from './auditMeasuredWordRange';
+export {measuredWordRange} from './auditMeasuredWordRange';
 
-export function measuredWordRange(unit,timing,duration){
-  const text=printedText(unit.text),tokens=wordClockTokens(text),clock=buildWordClock(text,timing);
-  const index=tokens.findIndex(t=>t.index===unit.start&&t.index+t[0].length===unit.end);
-  if(!clock||index<0||clock.groups?.[index]||!Number.isFinite(clock.starts?.[index]))throw new Error('This word has no separate measured timestamp. Measure its recording first.');
-  const min=index?clock[index-1]:0,max=index+1<clock.length?clock.starts[index+1]:duration;
-  const start=Math.max(0,min,clock.starts[index]),end=Math.min(duration,max,clock[index]);
-  if(!Number.isFinite(start)||!Number.isFinite(end)||end-start<0.025)throw new Error('The measured word overlaps its neighbours too much to clip safely.');
-  return {start,end,min:Math.max(0,min),max:Math.min(duration,max),index,tokens,clock};
-}
 export async function loadWordAudio(unit,signal){
   const recording=await getSavedAuditRecording(unit.ref);
   if(!recording?.url)throw new Error('No saved recording for this occurrence.');
@@ -62,3 +53,4 @@ export function wordClipWav(samples,rate){
   for(let i=0;i<samples.length;i++){const sample=Math.max(-1,Math.min(1,samples[i]));view.setInt16(44+i*2,sample<0?sample*32768:sample*32767,true);}
   return new Blob([buffer],{type:'audio/wav'});
 }
+
