@@ -1026,8 +1026,7 @@ export default function BibleNamePronunciationTester() {
       regeneration={regenerateControls(unit,anchor?.key,group)} renderEditor={(card,evidence,phase,acoustic,trialActive)=>renderWordEditor(card,anchor?.key,evidence,phase,acoustic,trialActive)}/>;
   };
 
-  return (
-    <section className="audit-workspace">
+  const overview=<>
       <header className="audit-heading">
         <div>
           <h2 className="text-2xl font-semibold tracking-tight text-foreground">Word audit</h2>
@@ -1040,8 +1039,15 @@ export default function BibleNamePronunciationTester() {
       <WordAuditProgress words={words} marks={marks} ready={ready}/>
       <AuditBookProgress progress={bookProgress} ready={ready} book={sectionMode?readBookInfo:null} chapter={readChapter}/>
       <div className="audit-sync"><span role="status">{syncStatus}</span><button type="button" className={button} onClick={retry}><RefreshCw className="w-3.5 h-3.5"/>Retry sync</button></div>
-      {(auditTab==='review'||sectionMode)&&<WordAudioClipPanel selection={clipSelection} onClose={()=>setClipSelection(null)}/>}
-      {auditTab==='history' ? <WordAuditHistory words={words} marks={marks} ready={ready} categoryOptions={categoryOptions.filter(([key])=>key!=='custom'||custom.trim())} selectCategory={selectHistoryCategory} excludedCategories={excludedCategories} excludedUnitRefs={excludedUnitRefs} onExclusionsChange={changeExclusions} onOpen={openSavedVerse}/> : sectionMode?<>
+  </>;
+  return (
+    <section className="audit-workspace">
+      {auditTab==='history'?<>{overview}
+        <WordAuditHistory words={words} marks={marks} ready={ready} categoryOptions={categoryOptions.filter(([key])=>key!=='custom'||custom.trim())} selectCategory={selectHistoryCategory} excludedCategories={excludedCategories} excludedUnitRefs={excludedUnitRefs} onExclusionsChange={changeExclusions} onOpen={openSavedVerse}/>
+      </>:<div className="audit-split">
+        <aside className="audit-sidebar" aria-label="Audit progress and filters">
+          {overview}
+          {sectionMode?<>
       <div className="audit-filter-card space-y-3">
         <h3 className="font-semibold">Review in reading order</h3>
         <AuditBookFilters books={BIBLE_BOOKS} book={readBook} chapter={readChapter} filters={readFilters} category={category} custom={custom} categoryOptions={categoryOptions} excludedCategories={excludedCategories} busy={!!applying||!!regenActive}
@@ -1075,13 +1081,7 @@ export default function BibleNamePronunciationTester() {
           }
         }}><Check className="h-4 w-4"/>Approve all listened recordings</button>
       </div>
-      {status&&<p role="status" className="audit-notice">{status}</p>}
-      {readCurrent&&reviewGroups.map(group=>renderReviewGroup(group,true))}
-      {readCurrent&&<details className="audit-filter-card"><summary className="cursor-pointer font-medium">Chapter text · {readCurrent.book} {readCurrent.chapter||'opening'}</summary>
-        <div className="space-y-2 mt-3">{readUnits.filter(u=>auditChapterKey(u)===auditChapterKey(readCurrent)).map(u=><button type="button" key={u.ref} className={'block w-full text-left rounded-lg border p-2 '+(u.ref===readCurrent.ref?'border-primary bg-primary/5':'border-border')} disabled={!!applying||!!regenActive} onClick={()=>sectionSelect(readUnits.indexOf(u))}><span className="text-xs font-medium text-muted-foreground">{displayRef(u)} {heard.has(u.ref)?' · listened':''}</span><p className="audit-verse-text">{auditNotePilcrow(u)?'¶ ':''}{auditDisplayText(u.text)}</p></button>)}</div>
-      </details>}
-      {player.state.phase==='error'&&!player.state.trial&&<p role="alert">Recording unavailable. Use Next without approval, or retry playing the current recording.</p>}
-      </> : <>
+          </>:<>
       <div className="audit-filter-card">
         <div className="audit-filter-header"><h3><Search className="h-4 w-4"/> Find words or verses</h3><div className="flex flex-wrap gap-2">        <button onClick={()=>changeView(()=>{setAfter('');setStartDraft('');setWordCursor({word:'',index:0});setFind('');setReference('');setSection('all');setSectionText('');setMatchWord(true);setMultiMode('auto');setCategory('all');setExcludedCategories([]);setShow('unmarked');setSort('auto');setPickedRef('');setPage(0);})} className={button}>Clear filters</button>
 <button onClick={copyFixes} className={button}><Copy className="h-3.5 w-3.5"/>Copy Fix list</button></div></div>
@@ -1177,7 +1177,6 @@ export default function BibleNamePronunciationTester() {
         <p className="text-xs text-muted-foreground">Local audio analysis · first use downloads approximately 355 MB. No new audio is generated.</p>
         {ipaQueue.blocker&&autoAudioIpa&&<div className="flex flex-wrap items-center gap-2 text-xs text-destructive"><span>{ipaQueue.blocker}</span><button type="button" className={button} onClick={()=>ipaQueue.retry()}>Retry audio IPA queue</button></div>}
       </div>
-      {status && <p role="status" className="audit-notice">{status}</p>}
       {filteredRefs&&matchedUnits.length>0&&<div className="audit-results-toolbar">
         <label className="audit-field flex-1">Matching verse or spoken section ({matchedUnits.length.toLocaleString()})
           <select value={singleWordBrowse?'browse':selectedUnit?.ref??'all'} onChange={e=>{player.stop();setRevisit(null);setReviewTarget(null);setPickedRef(e.target.value==='browse'?'':e.target.value);setWordCursor({word:'',index:0});if(e.target.value==='browse')setSort('auto');setPage(0);setRefIndex({});closeTemporaryReview();}} className="audit-input">
@@ -1185,6 +1184,19 @@ export default function BibleNamePronunciationTester() {
           </select>
         </label>
       </div>}
+          </>}
+        </aside>
+        <section className="audit-review-pane" aria-label="Word review area">
+          <WordAudioClipPanel selection={clipSelection} onClose={()=>setClipSelection(null)}/>
+          {sectionMode?<>
+      {status&&<p role="status" className="audit-notice">{status}</p>}
+      {readCurrent&&reviewGroups.map(group=>renderReviewGroup(group,true))}
+      {readCurrent&&<details className="audit-filter-card"><summary className="cursor-pointer font-medium">Chapter text · {readCurrent.book} {readCurrent.chapter||'opening'}</summary>
+        <div className="space-y-2 mt-3">{readUnits.filter(u=>auditChapterKey(u)===auditChapterKey(readCurrent)).map(u=><button type="button" key={u.ref} className={'block w-full text-left rounded-lg border p-2 '+(u.ref===readCurrent.ref?'border-primary bg-primary/5':'border-border')} disabled={!!applying||!!regenActive} onClick={()=>sectionSelect(readUnits.indexOf(u))}><span className="text-xs font-medium text-muted-foreground">{displayRef(u)} {heard.has(u.ref)?' · listened':''}</span><p className="audit-verse-text">{auditNotePilcrow(u)?'¶ ':''}{auditDisplayText(u.text)}</p></button>)}</div>
+      </details>}
+      {player.state.phase==='error'&&!player.state.trial&&<p role="alert">Recording unavailable. Use Next without approval, or retry playing the current recording.</p>}
+          </>:<>
+      {status && <p role="status" className="audit-notice">{status}</p>}
       <div className="audit-results-heading"><div><h3 className="text-base font-semibold">Review results</h3><p className="text-xs text-muted-foreground" aria-label="Complete filtered results">All filtered results: {filteredTotals.words.toLocaleString()} distinct {filteredTotals.words===1?'word':'words'} · {filteredTotals.occurrences.toLocaleString()} matching {filteredTotals.occurrences===1?'occurrence':'occurrences'} · {filteredTotals.recordings.toLocaleString()} {filteredTotals.recordings===1?'verse or section':'verses or sections'}</p>{selectedUnit&&<p className="text-xs text-muted-foreground">{includeReviewedUnit?'Revisiting:':'Selected '+(selectedUnit.verse>0?'verse':'section')+':'} {total.toLocaleString()} {readingOrder?(total===1?'occurrence':'occurrences'):(total===1?'distinct word':'distinct words')} shown in this unit</p>}</div><div className="audit-legend"><span><b>[ IPA ]</b> estimated from audio</span><span className="text-amber-700 dark:text-amber-300"><b>?</b> listen to confirm</span><span><b>/ IPA /</b> reference / saved</span><span><b>—</b> unavailable</span><span className="audit-override-tag audit-override-recorded">Custom saved</span></div></div>
       {selectedUnit&&reviewGroups.map(group=>renderReviewGroup(group,true))}
       {readingOrder&&<p className="text-xs text-muted-foreground">{sort==='longest'?'Longest first · printed word count, ties in Bible order.':'Reading order · every matching printed occurrence, including repeated words.'} Review filters apply to individual occurrences.</p>}
@@ -1200,7 +1212,9 @@ export default function BibleNamePronunciationTester() {
         <span>Page {current + 1} of {pageCount} · {total.toLocaleString()} {readingOrder?(total===1?'occurrence':'occurrences'):(total===1?'distinct word':'distinct words')}{selectedUnit?' in selected unit':''}</span>
         <button onClick={() => changeView(() => setPage(current + 1))} disabled={current >= pageCount - 1} className={button}>Next</button>
       </div>}
-      </>}
+          </>}
+        </section>
+      </div>}
     </section>
   );
 }

@@ -50,7 +50,7 @@ export default function DevToolsPage() {
   };
 
   return (
-    <div className={"w-full mx-auto px-4 sm:px-8 py-8 pb-24 "+(tab==='word-audit'?'max-w-6xl':'max-w-4xl')}>
+    <div className={"w-full mx-auto px-4 sm:px-8 py-8 pb-24 "+(tab==='word-audit'?'max-w-[1800px]':'max-w-4xl')}>
       <div className="flex items-center justify-between mb-1 gap-4">
         <div className="flex items-center gap-2">
           <Wrench className="w-5 h-5 text-primary" />
