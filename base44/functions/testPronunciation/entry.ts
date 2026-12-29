@@ -4,6 +4,7 @@ import { buildSsml } from '../../shared/speechSsml.ts';
 import { speechText, IPA_NAMES } from '../../shared/speechText.ts';
 import { respellToIpa } from '../../shared/respellToIpa.ts';
 import { measureRecordedWords } from '../../shared/recordedWordTiming.ts';
+import { checkedAuditIntervals, checkedAssessmentWav, assessAuditReference } from '../../shared/auditReferenceTiming.ts';
 
 // Admin-only word audit: voices one PCE verse with Ryan Dragon HD exactly as
 // the shared engine would, optionally trying a different IPA on one word.
@@ -52,7 +53,7 @@ export default async function(req: Request) {
     const client = createClientFromRequest(req);
     const user = await client.auth.me().catch(()=>null);
     if (user?.role !== 'admin') return Response.json({error:'Forbidden'},{status:403});
-    let {ref, text, word = '', ipa = '', respell = '', directRespell = '', original = false, regenerate = false, corrections, action = 'try', audio, timing, token, parent = '', occurrence: requestedOccurrence} = await req.json().catch(()=>({}));
+    let {ref, text, word = '', ipa = '', respell = '', directRespell = '', original = false, regenerate = false, corrections, action = 'try', audio, timing, token, wav, manualWords, manualDuration, confirmed = false, parent = '', occurrence: requestedOccurrence} = await req.json().catch(()=>({}));
     const combined=corrections!==undefined;
     if (combined&&(!Array.isArray(corrections)||corrections.length<1||corrections.length>40))return Response.json({error:'Choose between 1 and 40 individual word corrections.'},{status:400});
     if (typeof ref !== 'string' || !AUDIT_REF.test(ref) || typeof text !== 'string' || !text.trim() || text.length > 1000
@@ -156,8 +157,38 @@ export default async function(req: Request) {
       if(measured.audio_hash!==digest||!Number.isFinite(measured.duration)||measured.duration<=0)throw new Error('Alignment did not match the trial audio. Try again.');
       const trialToken=await proof(key,[user.id,ref,text,word,occurrence,ipa,previousHash,digest,measured]);
       console.info('Audit timestamps completed',ref,Date.now()-started);
-      return Response.json({...responseFields,timing:measured,token:trialToken});
+      const alignmentToken=await proof(key,['pending-timing',user.id,ref,text,word,occurrence,ipa,previousHash,digest]);
+      return Response.json({...responseFields,timing:measured,token:trialToken,alignmentToken});
     };
+    if(action==='align-reference'||action==='align-manual'){
+      if(typeof audio!=='string'||!audio.length||audio.length>2000000||typeof token!=='string'||! /^[a-f0-9]{64}$/.test(token))return Response.json({error:'No valid retained audio trial.'},{status:400});
+      if(parent!==previousHash)return Response.json({error:'The verse changed. Try again to preserve its latest fixes.'},{status:409});
+      let bytes;
+      try{bytes=Uint8Array.from(atob(audio),c=>c.charCodeAt(0));}catch{return Response.json({error:'Invalid trial recording'},{status:400});}
+      const digest=await sha(bytes);
+      const alignmentToken=await proof(key,['pending-timing',user.id,ref,text,word,occurrence,ipa,parent,digest]);
+      const priorSigned=timing&&timing.audio_hash===digest?await proof(key,[user.id,ref,text,word,occurrence,ipa,parent,digest,timing]):null;
+      if(token!==alignmentToken&&token!==priorSigned)return Response.json({error:'The audio or pronunciation does not match this trial.'},{status:400});
+      let words,duration,source;
+      if(action==='align-manual'){
+        if(confirmed!==true)return Response.json({error:'Confirm that the manually entered boundaries were checked against this audio.'},{status:400});
+        duration=manualDuration;
+        words=checkedAuditIntervals(text,duration,manualWords);
+        if(!words)return Response.json({error:'Every printed word needs a valid, strictly ordered start and end within the recording.'},{status:400});
+        source='manual_review';
+      }else{
+        const decoded=checkedAssessmentWav(wav);
+        if(!decoded)return Response.json({error:'Reference alignment requires a decoded 16 kHz mono WAV of no more than 30 seconds. Use manual alignment for longer recordings.'},{status:400});
+        duration=decoded.duration;
+        let assessed;
+        try{assessed=await assessAuditReference(text,decoded,key);}catch(error){return Response.json({error:String(error.message||error).slice(0,180)+'; the MP3 is retained. Use manual alignment or retry.'},{status:502});}
+        if(!assessed.words)return Response.json({...trialFields(audio),alignmentToken,referenceSuggestions:assessed.suggestions,referenceDuration:duration,timingError:'Reference alignment could not establish every word boundary. Check the suggestions using manual alignment.'});
+        words=assessed.words;source='azure_reference';
+      }
+      const aligned={ref,chapter_key:ref.split(':').slice(0,2).join(':'),voice:VOICE,audio_hash:digest,audio_url:'',duration,words,alignment_source:source};
+      const signed=await proof(key,[user.id,ref,text,word,occurrence,ipa,parent,digest,aligned]);
+      return Response.json({...trialFields(audio),alignmentToken,timing:aligned,token:signed});
+    }
     if(action==='measure'){
       if(typeof audio!=='string'||!audio.length||audio.length>2000000||typeof token!=='string'||! /^[a-f0-9]{64}$/.test(token))return Response.json({error:'No valid pending timing trial.'},{status:400});
       if(parent!==previousHash)return Response.json({error:'The verse has changed. Try the pronunciation again to preserve its latest fixes.'},{status:409});

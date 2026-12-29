@@ -48,6 +48,13 @@
           "end"
         ]
       }
+    },
+    "alignment_source": {
+      "type": "string",
+      "enum": [
+        "azure_reference",
+        "manual_review"
+      ]
     }
   },
   "required": [
