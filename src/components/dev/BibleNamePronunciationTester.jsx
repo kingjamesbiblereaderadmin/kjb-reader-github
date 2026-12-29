@@ -225,19 +225,22 @@ export default function BibleNamePronunciationTester() {
   const feedbackScope=JSON.stringify([auditTab,reference,section,sectionText,find,pickedRef,page,show,category,excludedCategories,custom,after,sort,wordLayout,wordCursor.word,wordCursor.index,matchWord,multiMode,temporaryEpoch]);
   const heldPublications=useMemo(()=>Object.values(pushFeedback).filter(f=>f.scope===feedbackScope&&(f.phase==='pending'||f.phase==='success')),[pushFeedback,feedbackScope]);
   const heldSelectedUnit=heldPublications.find(f=>f.wasSelectedUnit)?.unit;
-  const revisitedUnit=revisit?.ref?scopeUnits.find(u=>u.ref===revisit.ref):null;
+  const revisitedUnit=show!=='unmarked'&&revisit?.ref?scopeUnits.find(u=>u.ref===revisit.ref):null;
   const selectedUnit=sectionMode?readCurrent:revisitedUnit||heldSelectedUnit||(filteredRefs&&!singleWordBrowse&&!(wordLayout==='word'&&!readingOrder&&!pickedRef)?selectedAuditUnit(matchedUnits,pickedRef):null);
   const includeReviewedUnit=!!(revisitedUnit&&revisit.includeReviewed);
   const unitNavigationByRef=useMemo(()=>{
     const pending=new Set(matchedUnits.map(u=>u.ref)),navigation=new Map();
     let next;
+    const previousPending=new Map();
+    let previous;
+    for(const unit of scopeUnits){previousPending.set(unit.ref,previous);if(pending.has(unit.ref))previous=unit;}
     for(let i=scopeUnits.length-1;i>=0;i--){
       const unit=scopeUnits[i];
-      navigation.set(unit.ref,{index:i,previous:scopeUnits[i-1],next});
+      navigation.set(unit.ref,{index:i,previous:show==='unmarked'?previousPending.get(unit.ref):scopeUnits[i-1],next});
       if(pending.has(unit.ref))next=unit;
     }
     return navigation;
-  },[scopeUnits,matchedUnits]);
+  },[scopeUnits,matchedUnits,show]);
   const unitNeighbours=unit=>unitNavigationByRef.get(unit?.ref)||{index:-1};
   const approvalPlans=useMemo(()=>{
     const targets=[selectedUnit,active,...heldPublications.filter(f=>f.phase==='success').map(f=>f.unit)].filter(Boolean);
@@ -268,7 +271,7 @@ export default function BibleNamePronunciationTester() {
   const current=orderedPage?.page??Math.min(page,pageCount-1);
   const wordByWord=wordLayout==='word'&&!readingOrder&&!selectedUnit;
   const wordPosition=wordByWord?resolveAuditWordPosition(rows,wordCursor,effectiveSort==='az'):0;
-  const revisitedWord=revisit?.word?browseRows.find(w=>w.word===revisit.word):null;
+  const revisitedWord=show!=='unmarked'&&revisit?.word?browseRows.find(w=>w.word===revisit.word):null;
   const currentWord=wordByWord?(revisitedWord||rows[wordPosition]):null;
   const visible=orderedPage?.visible??(wordByWord?(currentWord?[{row:currentWord,key:currentWord.word,index:null}]:[]):rows.slice(current*PAGE_SIZE,(current+1)*PAGE_SIZE).map(row=>({row,key:row.word,index:null})));
   if(!wordByWord&&!orderedPage&&revisitedWord&&!visible.some(c=>c.row.word===revisitedWord.word))visible.unshift({row:revisitedWord,key:revisitedWord.word,index:null});
@@ -287,7 +290,7 @@ export default function BibleNamePronunciationTester() {
   };
   const resolveIndex=(row,forced)=>{
     if(forced!==null&&forced!==undefined)return forced;
-    if(revisit?.word===row.word&&row.refs[revisit.index])return revisit.index;
+    if(show!=='unmarked'&&revisit?.word===row.word&&row.refs[revisit.index])return revisit.index;
     const eligible=eligibleIndices(row);
     const remembered=Math.min(refIndex[row.word]??(eligible[0]??0),row.refs.length-1);
     return eligible.includes(remembered)?remembered:eligible.find(i=>i>=remembered)??eligible[0]??remembered;
@@ -374,7 +377,7 @@ export default function BibleNamePronunciationTester() {
 
   const matchingVerses=row=>matchingAuditVerses(row.refs,coordinatedRefs,v=>matchesReview(row,v));
   const navigateVerse = (row, index, backward=false,playOnNavigate=true,afterReview=false) => {
-    if (!row.refs[index]) return;
+    if (!row.refs[index]||(show==='unmarked'&&!filteredWordIndices(row).includes(index))) return;
     requestFocus({ref:row.refs[index].ref,word:row.word,kind:'header'});
     if(changedVerse(row.refs[resolveIndex(row,null)]?.ref,row.refs[index].ref))closeTemporaryReview();
     setPushFeedback(old=>Object.fromEntries(Object.entries(old).filter(([,f])=>f.card?.row.word!==row.word)));
@@ -576,8 +579,8 @@ export default function BibleNamePronunciationTester() {
   const moveWord=(row,backward=false,nextIndex,postCursorIndex)=>{
     if(!row)return;
     const index=rows.findIndex(w=>w.word===row.word);
-    const scope=scopedIndices(row);
     const pending=eligibleIndices(row);
+    const scope=show==='unmarked'?pending:scopedIndices(row);
     const target=nextIndex??auditWordTarget(row.refs,scope,pending,null,backward,refIndex[row.word]);
     const priorWords=new Set(browseRows.slice(0,browseRows.indexOf(row)).map(w=>w.word));
     const cursorIndex=postCursorIndex??(index>=0?index:rows.filter(w=>priorWords.has(w.word)).length);
@@ -591,20 +594,20 @@ export default function BibleNamePronunciationTester() {
     });
   };
   const renderWordNavigation=(row,unit,sharedMode=false,currentIndex)=>{
-    const {index,previous,next}=auditScopedNeighbours(browseRows,matchingBrowseRows,row?.word,w=>w.word);
+    const {index,previous,next}=auditScopedNeighbours(show==='unmarked'?matchingBrowseRows:browseRows,matchingBrowseRows,row?.word,w=>w.word);
     const matchPosition=matchingWordPositions.get(row?.word);
     const navigate=(target,backward)=>{
       if(!target)return;
       if(row&&currentIndex!=null)setRefIndex(old=>({...old,[row.word]:currentIndex}));
       if(sharedMode){
-        const targetIndex=auditWordTarget(target.refs,scopedIndices(target),filteredWordIndices(target),unit?.ref,backward,refIndex[target.word]);
+        const targetIndex=auditWordTarget(target.refs,show==='unmarked'?filteredWordIndices(target):scopedIndices(target),filteredWordIndices(target),unit?.ref,backward,refIndex[target.word]);
         if(targetIndex!=null)navigateSharedOccurrence(target,targetIndex,unit,backward);
       }else moveWord(target,backward);
     };
     return <AuditNavigator label="Word" position={auditCounterText(matchPosition,matchingBrowseRows.length)} previous={previous} next={next} disabled={!!applying||!!regenActive} onPrevious={()=>navigate(previous,true)} onNext={()=>navigate(next,false)} detail={matchPosition?'Distinct word position in filtered results':index>=0?'Outside filter; original word '+(index+1).toLocaleString()+'/'+browseRows.length.toLocaleString():'No current matching word'}/>;
   };
   const moveSharedUnit=(unit,backward=false,playOnNavigate=true)=>{
-    if(!unit)return;
+    if(!unit||(show==='unmarked'&&!matchedUnits.some(u=>u.ref===unit.ref)))return;
     setReviewTarget(null);
     requestFocus({ref:unit.ref,kind:'header'});
     const wasPlaying=playOnNavigate&&!backward&&player.state.phase==='ready'&&!player.audioRef.current?.paused&&!player.state.trial;
@@ -613,7 +616,7 @@ export default function BibleNamePronunciationTester() {
     if(wasPlaying)player.play(unit);else player.stop();
   };
   const navigateSharedOccurrence=(row,index,currentUnit,backward=false)=>{
-    const target=row.refs[index];if(!target)return;
+    const target=row.refs[index];if(!target||(show==='unmarked'&&!filteredWordIndices(row).includes(index)))return;
     const included=filteredWordIndices(row).includes(index);
     if(target.ref!==currentUnit?.ref){
       moveSharedUnit(target,backward);
@@ -860,7 +863,7 @@ export default function BibleNamePronunciationTester() {
   const renderPlayerNavigation=(anchor,unit,sharedMode,unitNav,matchedUnitPosition)=>{
     if(!anchor||anchor.extra)return null;
     const {row,index}=anchor;
-    const eligible=filteredWordIndices(row),scope=scopedIndices(row);
+    const eligible=filteredWordIndices(row),scope=show==='unmarked'?eligible:scopedIndices(row);
     const position=wordPositionInFilter(row,index);
     const neighbours=auditOccurrenceNeighbours(row.refs,scope,eligible,index);
     const queueLocked=player.queue?.active&&active?.auditWord===row.word;
@@ -1110,7 +1113,7 @@ export default function BibleNamePronunciationTester() {
           </div>
         </details>
       </div>
-      {find.trim() && <p role="status" className="text-xs text-muted-foreground">{matchWord ? 'Exact word' : 'Partial word'} search for “{find.trim()}”: {filteredTotals.occurrences.toLocaleString()} matching {filteredTotals.occurrences===1?'occurrence':'occurrences'} across {filteredTotals.recordings.toLocaleString()} {filteredTotals.recordings===1?'verse or section':'verses or sections'} within the selected filters.{show==='unmarked'&&' Passed or fixed occurrences are hidden from normal results; use Previous to revisit them.'}{searchTerms.length>1&&' Every searched word must have an eligible occurrence in the same verse or section.'}{!filteredTotals.occurrences&&' No matching results under these filters. Try Show → All words, Category → All words, or clear the reference/section and exclusions.'}</p>}
+      {find.trim() && <p role="status" className="text-xs text-muted-foreground">{matchWord ? 'Exact word' : 'Partial word'} search for “{find.trim()}”: {filteredTotals.occurrences.toLocaleString()} matching {filteredTotals.occurrences===1?'occurrence':'occurrences'} across {filteredTotals.recordings.toLocaleString()} {filteredTotals.recordings===1?'verse or section':'verses or sections'} within the selected filters.{show==='unmarked'&&' Passed or fixed occurrences are excluded from navigation; use All words to revisit them.'}{searchTerms.length>1&&' Every searched word must have an eligible occurrence in the same verse or section.'}{!filteredTotals.occurrences&&' No matching results under these filters. Try Show → All words, Category → All words, or clear the reference/section and exclusions.'}</p>}
       {termCounts.length>0&&<div className="audit-search-term-counts" aria-label="Matching occurrences for all searched words together">
         {termCounts.map(({term,count})=><span key={term} className={'audit-count-chip '+(count?'audit-count-occurrence':'audit-count-none')}><b>{term}</b> · {count?count.toLocaleString()+' '+(count===1?'occurrence':'occurrences'):'None'}</span>)}
       </div>}
@@ -1141,7 +1144,7 @@ export default function BibleNamePronunciationTester() {
 
       <div className="space-y-3">
         {!selectedUnit&&reviewGroups.map(group=>renderReviewGroup(group))}
-        {!selectedUnit&&!renderCards.length && words.length > 0 && <><p className="p-6 text-center text-sm text-muted-foreground">{wordByWord&&rows.length?'Reached the end of matching words.':'No matching words under the current filters.'}</p>{wordByWord?renderWordNavigation(null):singleWordBrowse&&browseRows.length===1?<button className={button+' audit-action-nav'} onClick={()=>{const row=browseRows[0],index=scopedIndices(row).at(-1);if(index!=null)navigateVerse(row,index,true);}}><ChevronLeft className="h-4 w-4"/>Previous occurrence</button>:scopeUnits.length>0?<button className={button+' audit-action-nav'} onClick={()=>moveSharedUnit(scopeUnits.at(-1),true)}><ChevronLeft className="h-4 w-4"/>Previous verse</button>:null}</>}
+        {!selectedUnit&&!renderCards.length && words.length > 0 && <><p className="p-6 text-center text-sm text-muted-foreground">{wordByWord&&rows.length?'Reached the end of matching words.':'No matching words under the current filters.'}</p>{wordByWord?renderWordNavigation(null):singleWordBrowse&&browseRows.length===1?<button className={button+' audit-action-nav'} onClick={()=>{const row=browseRows[0],index=(show==='unmarked'?filteredWordIndices(row):scopedIndices(row)).at(-1);if(index!=null)navigateVerse(row,index,true);}}><ChevronLeft className="h-4 w-4"/>Previous occurrence</button>:scopeUnits.length>0?<button className={button+' audit-action-nav'} onClick={()=>moveSharedUnit((show==='unmarked'?matchedUnits:scopeUnits).at(-1),true)}><ChevronLeft className="h-4 w-4"/>Previous verse</button>:null}</>}
       </div>
 
       {!wordByWord&&<div className="audit-pagination">
