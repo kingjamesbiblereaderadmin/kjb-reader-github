@@ -19,3 +19,9 @@ export function nextPublishedReviewIndex(refs,current,eligible,wholeVerse=false)
   const ref=refs[current]?.ref;
   return eligible.find(index=>index>current&&(!wholeVerse||refs[index]?.ref!==ref));
 }
+
+// Whole-verse approval is itself an explicit review decision. It does not
+// depend on a preceding pronunciation push or a replayed trial.
+export function shouldAdvanceAuditReview({wholeVerse=false,explicit=false,published=false}={}){
+  return wholeVerse||explicit||published;
+}

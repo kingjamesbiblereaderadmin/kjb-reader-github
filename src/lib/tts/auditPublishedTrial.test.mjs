@@ -23,3 +23,19 @@ test('after pass, advance to the next occurrence; after approve all, skip the re
  assert.equal(nextPublishedReviewIndex(refs,0,[1,3],true),3);
  assert.equal(nextPublishedReviewIndex(refs,3,[0,1]),undefined);
 });
+
+test('ordinary verse and whole-unit approval advances even with no preceding push',async()=>{
+ const {shouldAdvanceAuditReview}=await import('./auditPublishedTrial.js');
+ assert.equal(shouldAdvanceAuditReview({wholeVerse:true,published:false}),true);
+ assert.equal(shouldAdvanceAuditReview({explicit:true,published:false}),true);
+ assert.equal(shouldAdvanceAuditReview({published:true}),true);
+ assert.equal(shouldAdvanceAuditReview({wholeVerse:false,explicit:false,published:false}),false);
+});
+test('after an ordinary whole-verse approval the next unresolved occurrence is in a different verse',async()=>{
+ const {applyReviewEvent}=await import('./wordAuditEvents.js');
+ const {createAuditReviewMatcher}=await import('./verseIpaReview.js');
+ const row={word:'joshua',count:4,refs:[{ref:'JOS:1:1',occurrence:1},{ref:'JOS:1:1',occurrence:2},{ref:'JOS:1:2',occurrence:1},{ref:'JOS:1:3',occurrence:1}]};
+ const marks=applyReviewEvent({joshua:{occurrences:{'JOS:1:2#1':{result:'fix',ipa:'dʒɒʃuə'}}}},{word:'joshua',action:'versePass',verse:row.refs[0]});
+ const eligible=createAuditReviewMatcher(marks,new Map(),'unmarked',false);
+ assert.equal(nextPublishedReviewIndex(row.refs,0,row.refs.map((_,i)=>i).filter(i=>eligible(row,row.refs[i])),true),3);
+});

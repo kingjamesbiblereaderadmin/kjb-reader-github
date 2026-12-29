@@ -13,7 +13,7 @@ import useAutomaticVerseIpa from '@/hooks/useAutomaticVerseIpa';
 import {auditIpaJob,orderAuditIpaJobs} from '@/lib/tts/auditIpaQueue';
 import {loadSavedOverrideEvidence} from '@/lib/tts/phonemeDetect';
 import {recordedWordReading} from '@/lib/tts/auditOverrideIndicator';
-import {canApproveAuditUnit,nextPublishedReviewIndex} from '@/lib/tts/auditPublishedTrial';
+import {canApproveAuditUnit,nextPublishedReviewIndex,shouldAdvanceAuditReview} from '@/lib/tts/auditPublishedTrial';
 import {applyReviewEvent} from '@/lib/tts/wordAuditEvents';
 import useWordAuditReview from '@/hooks/useWordAuditReview';
 import { rememberAuditRecording } from '@/lib/tts/offlineAudio';
@@ -456,14 +456,14 @@ export default function BibleNamePronunciationTester() {
       setWordCursor({word:row?.word||'',index:current*PAGE_SIZE});
     }else if(wordByWord)setPage(Math.floor(Math.min(wordPosition,Math.max(0,rows.length-1))/PAGE_SIZE));
   });
-  const moveWord=(row,backward=false,nextIndex)=>{
+  const moveWord=(row,backward=false,nextIndex,postCursorIndex)=>{
     if(!row)return;
     const index=rows.findIndex(w=>w.word===row.word);
     const scope=scopedIndices(row);
     const pending=eligibleIndices(row);
     const target=nextIndex??(backward?(scope.includes(refIndex[row.word])?refIndex[row.word]:scope.at(-1)):pending[0]);
     const priorWords=new Set(browseRows.slice(0,browseRows.indexOf(row)).map(w=>w.word));
-    const cursorIndex=index>=0?index:rows.filter(w=>priorWords.has(w.word)).length;
+    const cursorIndex=postCursorIndex??(index>=0?index:rows.filter(w=>priorWords.has(w.word)).length);
     changeView(()=>{
       requestFocus({word:row.word,ref:target!=null?row.refs[target]?.ref:undefined,kind:'header'});
       setWordCursor({word:row.word,index:cursorIndex});setPage(Math.floor(cursorIndex/PAGE_SIZE));
@@ -492,7 +492,7 @@ export default function BibleNamePronunciationTester() {
   };
   const advanceAfterReview=(unit,row,verse,wholeVerse,force=false,nextMarks=marks)=>{
     const published=heldPublications.find(f=>f.phase==='success'&&f.unit?.ref===unit.ref);
-    if(!published&&!force)return;
+    if(!shouldAdvanceAuditReview({wholeVerse,explicit:force,published:!!published}))return;
     // Choose against the decisions just saved, not the stale pre-click list.
     // The live state update may remove the current row or the entire verse.
     const postMatch=createAuditReviewMatcher(nextMarks,new Map(),show,readingOrder);
@@ -537,11 +537,13 @@ export default function BibleNamePronunciationTester() {
     if(selectedUnit||readingOrder){
       const target=nextUnit();
       if(target){moveSharedUnit(target,false,false);return;}
-    }else if(wordByWord&&anchor){
-      const atWord=browseRows.indexOf(anchor);
+    }else if(anchor){
+      const atWord=browseRows.findIndex(w=>w.word===anchor.word);
+      const candidateIndex=candidate=>scopedIndices(candidate).find(i=>postMatch(candidate,candidate.refs[i]));
+      let position=browseRows.slice(0,atWord+1).reduce((n,candidate)=>n+(candidateIndex(candidate)!=null?1:0),0);
       for(const candidate of browseRows.slice(atWord+1)){
-        const index=scopedIndices(candidate).find(i=>postMatch(candidate,candidate.refs[i]));
-        if(index!=null){moveWord(candidate,false,index);return;}
+        const index=candidateIndex(candidate);
+        if(index!=null){moveWord(candidate,false,index,position);return;}
       }
     }
     player.stop();setRevisit(null);
