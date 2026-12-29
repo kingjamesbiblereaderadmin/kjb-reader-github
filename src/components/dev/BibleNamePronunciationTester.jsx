@@ -719,6 +719,7 @@ export default function BibleNamePronunciationTester() {
           setCopiedReading({...candidate,word:row.word,sourceKey:occurrenceKey(verse),reference:displayRef(verse)});
           setStatus('Copied '+row.word+' from '+displayRef(verse)+'. Navigate to another occurrence and paste the pronunciation.');
         }}><Copy className="w-3.5 h-3.5"/>Copy pronunciation</button>
+        {!candidate&&!copied&&<span className="text-muted-foreground">No reusable IPA yet. Enter a reading or copy the word audio instead.</span>}
         {copied&&<>
           <span className="text-muted-foreground">{copied.reference} · {copied.source}: {copied.mode==='original'?'original spelling':copied.value}</span>
           <button type="button" className={button} disabled={copied.sourceKey===occurrenceKey(verse)||!!applying||!!regenActive} onClick={()=>pasteReading(row,[verse],copied)}>Paste to this occurrence</button>
