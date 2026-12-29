@@ -166,6 +166,24 @@ export function planUnitApproval(words,unit,marks={}){
   return {total,remaining,events};
 }
 
+// Batch approval is scoped to recordings that actually ended and are not
+// awaiting a correction. Index the matching occurrences once for long books.
+export function planListenedApproval(words,units,heard,flagged,marks={}){
+  const eligible=units.filter(u=>heard.has(u.ref)&&!flagged.has(u.ref));
+  const refs=new Set(eligible.map(u=>u.ref)),byUnit=new Map(eligible.map(u=>[u.ref,new Map()]));
+  for(const row of words instanceof Map?words.values():words){
+    for(const v of row.refs){
+      if(!refs.has(v.ref))continue;
+      const index=byUnit.get(v.ref);
+      if(!index.has(row.word))index.set(row.word,{word:row.word,refs:[]});
+      index.get(row.word).refs.push(v);
+    }
+  }
+  const plans=eligible.map(unit=>planUnitApproval(byUnit.get(unit.ref),unit,marks));
+  if(plans.some(p=>!p))return null;
+  return {recordings:eligible.length,remaining:plans.reduce((n,p)=>n+p.remaining,0),events:plans.flatMap(p=>p.events)};
+}
+
 // Temporary review cards resolve from the full canonical inventory rather
 // than search/category filters. The key contains the exact printed occurrence.
 export function unitReviewCandidates(words,unit){

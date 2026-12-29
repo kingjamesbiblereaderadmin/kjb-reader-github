@@ -5,7 +5,7 @@ import { BIBLE_BOOKS } from '@/lib/bibleData';
 import { fetchChapterSync, resolveSubscript, resolveColophon, resolveEndMarker } from '@/lib/bibleApi';
 import { loadOverrides } from '@/lib/bibleTextOverrides';
 import { AUDIT_SECTIONS, matchesAuditReference, collectAuditUnits, readingAuditPage, matchesAuditSection, sectionTextMatches, orderedAuditMatches, matchesAuditPhrase, auditWordSearchTerms, matchesAuditWord, auditWordSearchRefs, selectedAuditUnit, createAuditReviewMatcher, auditReviewRefs, longestAuditUnits, auditSearchTermCounts, auditFilteredTotals } from '@/lib/tts/verseIpaReview';
-import { buildWordList, displayRef, occurrenceLabel, occurrenceKey, printedText, auditDisplayText, auditNotePilcrow, printedWordRoot, verseMark, verseStatus, reviewCounts, fixLines, planUnitApproval, unitReviewCandidates, unitReviewProgress } from '@/lib/tts/wordAudit';
+import { buildWordList, displayRef, occurrenceLabel, occurrenceKey, printedText, auditDisplayText, auditNotePilcrow, printedWordRoot, verseMark, verseStatus, reviewCounts, fixLines, planUnitApproval, planListenedApproval, unitReviewCandidates, unitReviewProgress } from '@/lib/tts/wordAudit';
 import { auditNoteUnits } from '@/lib/tts/auditNoteUnits';
 import useRecordedVersePlayer from '@/hooks/useRecordedVersePlayer';
 import {matchingAuditVerses,canPlayAllAuditVerses} from '@/lib/tts/auditPlaybackQueue';
@@ -63,6 +63,7 @@ export default function BibleNamePronunciationTester() {
   const [readBook,setReadBook]=useState('GEN');
   const [readChapter,setReadChapter]=useState('1');
   const [readGate,setReadGate]=useState(false);
+  const [readAutoNext,setReadAutoNext]=useState(true);
   const [readCursor,setReadCursor]=useState('');
   const [heard,setHeard]=useState(()=>new Set());
   const [flagged,setFlagged]=useState(()=>new Set());
@@ -648,8 +649,8 @@ export default function BibleNamePronunciationTester() {
     if(sectionMode){
       setFlagged(old=>{const next=new Set(old);next.delete(unit.ref);return next;});
       setStatus('Approved all '+plan.total+' word occurrences in '+displayRef(unit)+'; prior fixes retained.');
-      if(readGate&&player.queue?.active){player.finishReview();return;}
-      if(readIndex+1<readUnits.length)sectionSelect(readIndex+1,true);
+      if(readAutoNext&&readGate&&player.queue?.active){player.finishReview();return;}
+      if(readIndex+1<readUnits.length)sectionSelect(readIndex+1,readAutoNext);
       else player.stop();
       return;
     }
@@ -933,6 +934,7 @@ export default function BibleNamePronunciationTester() {
           <label className="audit-field">Chapter<select className="audit-input" value={readChapter} disabled={!!applying||!!regenActive} onChange={e=>resetSection(()=>setReadChapter(e.target.value))}><option value="all">Entire book</option>{Array.from({length:BIBLE_BOOKS.find(b=>b.abbr===readBook)?.chapters||0},(_,i)=><option key={i+1} value={i+1}>Chapter {i+1}</option>)}</select></label>
         </div>
         <label className="audit-check"><input type="checkbox" checked={readGate} disabled={!!applying||!!regenActive} onChange={e=>{player.stop();setReadGate(e.target.checked);}}/> Wait for my approval after each recording</label>
+        <label className="audit-check"><input type="checkbox" checked={readAutoNext} onChange={e=>setReadAutoNext(e.target.checked)}/> Automatically play the next recording when I approve</label>
         <label className="audit-check"><input type="checkbox" checked={autoAudioIpa} onChange={e=>setAutoAudioIpa(e.target.checked)}/> Auto-analyse current recording</label>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" className={playButton} disabled={!readUnits.length||!!applying||!!regenActive} onClick={()=>sectionPlay(0)}>Play from beginning</button>
@@ -944,13 +946,12 @@ export default function BibleNamePronunciationTester() {
         <p className="text-xs text-muted-foreground">{heard.size}/{readUnits.length} listened to completion · {flagged.size} flagged for review. Includes all words, headings, chapter announcements and colophons in the selected scope; word filters do not apply.</p>
         <progress className="audit-ipa-progress" max={Math.max(1,readUnits.length)} value={heard.size} aria-label="Listening progress"/>
         <button type="button" className={approveButton} disabled={!ready||!!applying||!!regenActive||!heard.size||!!player.state.trial||player.state.phase==='loading'} onClick={()=>{
-          const eligible=readUnits.filter(u=>heard.has(u.ref)&&!flagged.has(u.ref));
-          const plans=eligible.map(u=>planUnitApproval(wordIndex,u,marks));
-          if(plans.some(p=>!p)){setStatus('Inventory mismatch; no approval saved.');return;}
-          const events=plans.flatMap(p=>p.events),remaining=plans.reduce((n,p)=>n+p.remaining,0);
+          const plan=planListenedApproval(wordIndex,readUnits,heard,flagged,marks);
+          if(!plan){setStatus('Inventory mismatch; no approval saved.');return;}
+          const {events,remaining,recordings}=plan;
           if(!events.length){setStatus('No new eligible occurrences to approve.');return;}
-          if(!window.confirm('Approve '+remaining.toLocaleString()+' unreviewed word occurrences in '+eligible.length+' listened recordings? Unheard and flagged recordings are excluded; existing fixes are retained.'))return;
-          if(recordBatch(events))setStatus('Approved '+remaining.toLocaleString()+' occurrences in '+eligible.length+' recordings; existing fixes retained.');
+          if(!window.confirm('Approve '+remaining.toLocaleString()+' unreviewed word occurrences in '+recordings+' listened recordings? Unheard and flagged recordings are excluded; existing fixes are retained.'))return;
+          if(recordBatch(events))setStatus('Approved '+remaining.toLocaleString()+' occurrences in '+recordings+' recordings; existing fixes retained.');
         }}><Check className="h-4 w-4"/>Approve all listened recordings</button>
       </div>
       {status&&<p role="status" className="audit-notice">{status}</p>}

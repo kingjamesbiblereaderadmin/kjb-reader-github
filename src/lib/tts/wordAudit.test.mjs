@@ -111,3 +111,17 @@ test('audit pilcrows preserve timing positions, possessives and ligatures; note 
  assert.equal(auditNotePilcrow({ref:'ROM:16:col',text:'¶ Written to the Romans.'}),false);
  assert.equal(auditNotePilcrow({ref:'GEN:1:1',text:'In the beginning.'}),false);
 });
+
+test('bulk listening approval excludes unheard, flagged and out-of-scope recordings and preserves fixes',async()=>{
+ const {planListenedApproval}=await import('./wordAudit.js');
+ const refs=[row.refs[0],row.refs[2],row.refs[4]];
+ const marks={bow:markOccurrence(undefined,refs[0],'fix','baʊ')};
+ const plan=planListenedApproval([row],refs,new Set([refs[0].ref,refs[1].ref,row.refs[14].ref]),new Set([refs[1].ref]),marks);
+ assert.equal(plan.recordings,1);assert.equal(plan.remaining,1);
+ assert.equal(plan.events.length,1);
+ assert.equal(plan.events[0].payload.verse.ref,refs[0].ref);
+ const result=passVerse(marks.bow,refs[0]);
+ assert.equal(verseMark(result,refs[0].ref,1).result,'fix');
+ assert.equal(verseMark(result,refs[0].ref,2).result,'pass');
+ assert.equal(verseMark(result,refs[1].ref,1),undefined);
+});
