@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {auditStage,prepareAuditTrial,matchingReplayableTrial,replayOrGenerateAuditTrial} from './auditTrialRequest.js';
+import {auditStage,prepareAuditTrial,matchingReplayableTrial,replayOrGenerateAuditTrial,retainedTrialVariant,rememberTrialVariant,forgetTrialVariants,latestTrialForReading} from './auditTrialRequest.js';
 
 test('split trial preserves audio before timestamps and never calls synthesis again on retry',async()=>{
  const calls=[],saved=[],stages=[];
@@ -47,4 +47,46 @@ test('repeated Try original, IPA or respell plays the same cached take without g
  const timingFailed={...cached,token:undefined,pendingToken:'pending'};
  assert.equal(replayOrGenerateAuditTrial({cached:timingFailed,requestKey:'original',replay,generate}),timingFailed);
  assert.equal(generated,1);
+});
+
+
+test('respell → original → respell keeps both exact takes and never regenerates on replay',()=>{
+ const ref='GEN:1:1',variants=new Map();
+ const trial=(correction,url)=>{const request={corrections:[correction]};return {request,requestKey:JSON.stringify(request),url,token:'signed-'+url,timing:{words:[1]}};};
+ const respell=trial({word:'beloved',occurrence:1,directRespell:'belove-ed'},'blob:respell');
+ const original=trial({word:'beloved',occurrence:1,original:true},'blob:original');
+ rememberTrialVariant(variants,ref,respell);
+ rememberTrialVariant(variants,ref,original);
+ let generated=0;
+ for(const candidate of [respell,original,respell,original,respell]){
+   const cached=retainedTrialVariant(variants,ref,candidate.requestKey);
+   assert.equal(replayOrGenerateAuditTrial({cached,requestKey:candidate.requestKey,replay:x=>x,generate:()=>{generated++;}}),candidate);
+ }
+ assert.equal(generated,0);
+ assert.equal(latestTrialForReading(variants,ref,'beloved',1,'respell').trial,respell);
+ assert.equal(latestTrialForReading(variants,ref,'beloved',1,'original').trial,original);
+ assert.equal(latestTrialForReading(variants,ref,'beloved',2,'respell'),null);
+ assert.equal(retainedTrialVariant(variants,'GEN:1:2',respell.requestKey),null);
+});
+test('exact trial updates preserve other variants; a successful publish invalidates all older parent takes',()=>{
+ const ref='GEN:1:1',variants=new Map(),a={requestKey:'a',url:'blob:a',token:'pending'},b={requestKey:'b',url:'blob:b'};
+ assert.deepEqual(rememberTrialVariant(variants,ref,a),[]);
+ rememberTrialVariant(variants,ref,b);
+ const aligned={...a,token:'aligned'};
+ assert.deepEqual(rememberTrialVariant(variants,ref,aligned),[]);
+ assert.equal(retainedTrialVariant(variants,ref,'a'),aligned);
+ assert.equal(retainedTrialVariant(variants,ref,'b'),b);
+ const replaced={...aligned,url:'blob:new-a'};
+ assert.deepEqual(rememberTrialVariant(variants,ref,replaced),[aligned]);
+ assert.equal(retainedTrialVariant(variants,ref,'a'),replaced);
+ assert.deepEqual(forgetTrialVariants(variants,ref),[b,replaced]);
+ assert.equal(retainedTrialVariant(variants,ref,'a'),null);
+});
+test('the retained trial cache bounds distinct takes without discarding the most recent pair',()=>{
+ const ref='GEN:1:1',variants=new Map(),trial=n=>({requestKey:String(n),url:'blob:'+n});
+ rememberTrialVariant(variants,ref,trial(1),2);rememberTrialVariant(variants,ref,trial(2),2);
+ assert.deepEqual(rememberTrialVariant(variants,ref,trial(3),2),[trial(1)]);
+ assert.equal(retainedTrialVariant(variants,ref,'1'),null);
+ assert.deepEqual(retainedTrialVariant(variants,ref,'2'),trial(2));
+ assert.deepEqual(retainedTrialVariant(variants,ref,'3'),trial(3));
 });

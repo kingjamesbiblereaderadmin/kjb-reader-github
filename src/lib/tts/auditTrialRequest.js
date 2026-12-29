@@ -41,3 +41,42 @@ export function replayOrGenerateAuditTrial({cached,requestKey,replay,generate}){
   const trial=matchingReplayableTrial(cached,requestKey);
   return trial?replay(trial):generate();
 }
+
+
+// Retain multiple exact experiments for a recording. Switching from a
+// respelling to original spelling must not replace the earlier paid take.
+export function retainedTrialVariant(variants,ref,requestKey){
+  return matchingReplayableTrial(variants.get(ref)?.get(requestKey),requestKey);
+}
+export function rememberTrialVariant(variants,ref,trial,maxVariants=4){
+  if(!trial?.url||!trial.requestKey)return [];
+  const list=variants.get(ref)||new Map(),evicted=[];
+  const prior=list.get(trial.requestKey);
+  if(prior?.url!==trial.url&&prior?.url)evicted.push(prior);
+  list.delete(trial.requestKey);
+  list.set(trial.requestKey,trial);
+  while(list.size>maxVariants){
+    const oldest=list.keys().next().value;
+    evicted.push(list.get(oldest));list.delete(oldest);
+  }
+  variants.set(ref,list);
+  return evicted;
+}
+export function forgetTrialVariants(variants,ref){
+  const list=[...(variants.get(ref)?.values()||[])];
+  variants.delete(ref);
+  return list;
+}
+
+// The occurrence and method are exact: a repeated word in the same verse
+// never replays the respelling saved for a different occurrence.
+export function latestTrialForReading(variants,ref,word,occurrence,method){
+  const trials=[...(variants.get(ref)?.values()||[])].reverse();
+  for(const trial of trials){
+    if(!trial.url)continue;
+    const correction=trial.request?.corrections?.find(c=>c.word===word&&c.occurrence===occurrence&&
+      (method==='respell'?Object.hasOwn(c,'directRespell')||Object.hasOwn(c,'respell'):method==='ipa'?Object.hasOwn(c,'ipa'):method==='original'?c.original===true:false));
+    if(correction)return {trial,correction};
+  }
+  return null;
+}
