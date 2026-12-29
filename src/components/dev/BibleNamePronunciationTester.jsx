@@ -30,6 +30,7 @@ import {retainPushCards} from '@/lib/tts/auditPushFeedback';
 import {resolveAuditWordPosition,auditScopedNeighbours,auditOccurrenceNeighbours,auditFilteredPosition,isAuditOutsideFilter,selectAuditNavigationAnchor,auditWordTarget,auditCounterText,auditReadingScope} from '@/lib/tts/auditWordBrowse';
 import AuditNavigator from '@/components/dev/AuditNavigator';
 import VerseWordReviewGroup from '@/components/dev/VerseWordReviewGroup';
+import WordAudioClipPanel from '@/components/dev/WordAudioClipPanel';
 import { ChevronLeft, ChevronDown, Play, X, Search, SlidersHorizontal, Check, History, AudioLines, Copy, RefreshCw, Upload, Headphones } from 'lucide-react';
 import WordAuditHistory, {WordAuditProgress} from '@/components/dev/WordAuditHistory';
 import './wordAudit.css';
@@ -98,6 +99,7 @@ export default function BibleNamePronunciationTester() {
   const [respells, setRespells] = useState({});
   const [readingModes,setReadingModes]=useState({});
   const [copiedReading,setCopiedReading]=useState(null);
+  const [clipSelection,setClipSelection]=useState(null);
   const [focusRequest,setFocusRequest]=useState(null);
   const focusSequence=useRef(0);
   const requestFocus=target=>setFocusRequest({...target,id:++focusSequence.current});
@@ -670,7 +672,9 @@ export default function BibleNamePronunciationTester() {
     const candidate=entered&&canTry?{mode,value:inputValue,source:'Entered draft'}:
       recorded.kind==='IPA'&&validCopyIpa(recorded.value)?{mode:'ipa',value:cleanCopyIpa(recorded.value),source:'Saved override'}:
       recorded.kind==='Respell'?{mode:'direct',value:recorded.value,source:'Saved override'}:
-      validCopyIpa(estimated)?{mode:'ipa',value:cleanCopyIpa(estimated),source:'Estimated IPA — verify by listening'}:null;
+      validCopyIpa(estimated)?{mode:'ipa',value:cleanCopyIpa(estimated),source:'Estimated IPA — verify by listening'}:
+      savedReading.startsWith('direct:')?{mode:'direct',value:savedReading.slice(7),source:'Saved audit decision — verify against audio'}:
+      validCopyIpa(savedReading)?{mode:'ipa',value:cleanCopyIpa(savedReading),source:'Saved audit decision — verify against audio'}:null;
     const copied=copiedReading?.word===row.word?copiedReading:null;
     const unreviewedTargets=copied?row.refs.filter(v=>occurrenceKey(v)!==copied.sourceKey&&!['pass','fix'].includes(verseMark(marks[row.word],v.ref,v.occurrence)?.result)&&!readingModes[row.word+'|'+occurrenceKey(v)]):[];
     return <div key={rowKey} data-review-occurrence={row.word+'#'+verse.occurrence} className={'audit-word-editor'+(rowKey===anchorKey?' audit-word-editor-current':'')} aria-label={row.word+' pronunciation review'} onFocusCapture={()=>{if(!extra&&(selectedUnit||readingOrder))setReviewTarget(old=>old?.ref===verse.ref&&old.word===row.word&&old.index===index?old:{ref:verse.ref,word:row.word,index});}} onPointerDownCapture={()=>{if(!extra&&(selectedUnit||readingOrder))setReviewTarget(old=>old?.ref===verse.ref&&old.word===row.word&&old.index===index?old:{ref:verse.ref,word:row.word,index});}}>
@@ -706,7 +710,12 @@ export default function BibleNamePronunciationTester() {
       </div>
       {invalidIpa&&<p className="text-xs text-destructive" role="alert">This IPA contains unsupported symbols. Edit it before trying or copying it.</p>}
       {row.count>1&&<div className="flex flex-wrap items-center gap-1.5 text-xs">
-        <button type="button" className={button} disabled={!candidate||invalidIpa||!!applying||!!regenActive} title={candidate?candidate.source:'Enter a valid IPA or respelling first'} onClick={()=>{
+        <button type="button" className={button} disabled={!!applying||!!regenActive} title={candidate?candidate.source:'Enter a valid reading, or copy the actual word audio'} onClick={()=>{
+          if(!candidate||invalidIpa){
+            if(estimated&&!entered){chooseMode(draftKey,'ipa');setDrafts(old=>({...old,[draftKey]:estimated}));}
+            setStatus('No reusable valid IPA or respelling. Edit the IPA field, or use Copy word audio to capture the actual pronunciation.');
+            return;
+          }
           setCopiedReading({...candidate,word:row.word,sourceKey:occurrenceKey(verse),reference:displayRef(verse)});
           setStatus('Copied '+row.word+' from '+displayRef(verse)+'. Navigate to another occurrence and paste the pronunciation.');
         }}><Copy className="w-3.5 h-3.5"/>Copy pronunciation</button>
@@ -719,6 +728,10 @@ export default function BibleNamePronunciationTester() {
           <button type="button" className="text-muted-foreground underline" onClick={()=>setCopiedReading(null)}>Clear copy</button>
         </>}
       </div>}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <button type="button" className={button} disabled={!!applying||!!regenActive} onClick={()=>{player.stop();setClipSelection({source:verse,target:null});}}><AudioLines className="w-3.5 h-3.5"/>Copy word audio</button>
+        {clipSelection?.source?.auditWord===row.word&&occurrenceKey(clipSelection.source)!==occurrenceKey(verse)&&<button type="button" className={button} disabled={!!applying||!!regenActive} onClick={()=>{player.stop();setClipSelection(old=>({...old,target:verse}));}}>Paste word audio here</button>}
+      </div>
       <details className="audit-word-options">
         <summary>More word options</summary>
         <div className="mt-2 space-y-2">
@@ -872,6 +885,7 @@ export default function BibleNamePronunciationTester() {
       </header>
       <WordAuditProgress words={words} marks={marks} ready={ready}/>
       <div className="audit-sync"><span role="status">{syncStatus}</span><button type="button" className={button} onClick={retry}><RefreshCw className="w-3.5 h-3.5"/>Retry sync</button></div>
+      {auditTab==='review'&&<WordAudioClipPanel selection={clipSelection} onClose={()=>setClipSelection(null)}/>}
       {auditTab==='history' ? <WordAuditHistory words={words} marks={marks} ready={ready} categoryOptions={categoryOptions.filter(([key])=>key!=='custom'||custom.trim())} selectCategory={selectHistoryCategory} excludedCategories={excludedCategories} excludedUnitRefs={excludedUnitRefs} onExclusionsChange={changeExclusions} onOpen={openSavedVerse}/> : <>
       <div className="audit-filter-card">
         <div className="audit-filter-header"><h3><Search className="h-4 w-4"/> Find words or verses</h3><div className="flex flex-wrap gap-2">        <button onClick={()=>changeView(()=>{setAfter('');setStartDraft('');setWordCursor({word:'',index:0});setFind('');setReference('');setSection('all');setSectionText('');setMatchWord(true);setMultiMode('auto');setCategory('all');setExcludedCategories([]);setShow('unmarked');setSort('auto');setPickedRef('');setPage(0);})} className={button}>Clear filters</button>
