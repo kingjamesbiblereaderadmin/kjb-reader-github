@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {resolveAuditWordPosition,auditWordNeighbours,auditScopedNeighbours,auditOccurrenceNeighbours} from './auditWordBrowse.js';
+import {resolveAuditWordPosition,auditWordNeighbours,auditScopedNeighbours,auditOccurrenceNeighbours,auditFilteredPosition} from './auditWordBrowse.js';
 const rows=(...words)=>words.map(word=>({word}));
 test('a start cursor includes the requested word and advances to the next eligible word if it is reviewed',()=>{
  assert.equal(resolveAuditWordPosition(rows('city','civil','clay'),{word:'city',index:0}),0);
@@ -37,4 +37,12 @@ test('previous occurrence includes a reviewed repeat; previous verse jumps to th
  assert.deepEqual(auditOccurrenceNeighbours(refs,[0,1,2,3,4],[4],2),{
    previousOccurrence:1,nextOccurrence:4,previousVerse:1,nextVerse:4
  });
+});
+
+test('player counter uses filtered occurrence and verse totals, with separate positions for deliberate revisits',()=>{
+ const refs=['A','A','B','C','C'].map(ref=>({ref}));
+ const scope=[0,1,2,3,4],eligible=[2,4];
+ assert.deepEqual(auditFilteredPosition(refs,4,scope,eligible),{outsideFilter:false,occurrence:2,occurrences:2,verse:2,verses:2});
+ assert.deepEqual(auditFilteredPosition(refs,1,scope,eligible),{outsideFilter:true,occurrence:2,occurrences:5,verse:1,verses:3});
+ assert.deepEqual(auditFilteredPosition(refs,4,scope,[3,4]),{outsideFilter:false,occurrence:2,occurrences:2,verse:1,verses:1});
 });

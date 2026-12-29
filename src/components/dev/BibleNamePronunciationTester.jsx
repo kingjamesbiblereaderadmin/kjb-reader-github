@@ -181,6 +181,7 @@ export default function BibleNamePronunciationTester() {
   const scopeUnits=useMemo(()=>orderedAuditMatches(orderedUnits,rawUnitRefs),[orderedUnits,rawUnitRefs]);
   const navigationRefs=useMemo(()=>filteredRefs??(rawUnitRefs?auditReviewRefs(searchRows,rawUnitRefs,matchesReview):null),[filteredRefs,rawUnitRefs,searchRows,matchesReview]);
   const matchedUnits=useMemo(()=>orderedAuditMatches(orderedUnits,navigationRefs),[orderedUnits,navigationRefs]);
+  const searchRowSet=useMemo(()=>new Set(searchRows.map(row=>row.word)),[searchRows]);
   const filteredTotals=useMemo(()=>auditFilteredTotals(searchRows,navigationRefs,matchesReview),[searchRows,navigationRefs,matchesReview]);
   const matchedUnitPositions=useMemo(()=>new Map(matchedUnits.map((u,i)=>[u.ref,i+1])),[matchedUnits]);
   const feedbackScope=JSON.stringify([auditTab,reference,section,sectionText,find,pickedRef,page,show,category,excludedCategories,custom,after,sort,wordLayout,wordCursor.word,wordCursor.index,matchWord,multiMode,temporaryEpoch]);
@@ -236,7 +237,7 @@ export default function BibleNamePronunciationTester() {
   const eligibleIndexCache=new Map();
   const filteredWordIndexCache=new Map();
   const filteredWordIndices=row=>{
-    if(!filteredWordIndexCache.has(row.word))filteredWordIndexCache.set(row.word,row.refs.map((v,i)=>(!navigationRefs||navigationRefs.has(v.ref))&&matchesReview(row,v)?i:-1).filter(i=>i>=0));
+    if(!filteredWordIndexCache.has(row.word))filteredWordIndexCache.set(row.word,searchRowSet.has(row.word)?row.refs.map((v,i)=>(!navigationRefs||navigationRefs.has(v.ref))&&matchesReview(row,v)?i:-1).filter(i=>i>=0):[]);
     return filteredWordIndexCache.get(row.word);
   };
   const wordPositionInFilter=(row,index)=>auditFilteredPosition(row.refs,index,scopedIndices(row),filteredWordIndices(row));
@@ -702,8 +703,8 @@ export default function BibleNamePronunciationTester() {
     </div>:!readingOrder?cards.map(card=>renderPlayerNavigation(card,cards.filter(c=>!c.extra).length>1)).filter(Boolean):null;
     const summary=anchor&&<div className="audit-summary" aria-label={anchor.row.word+' review progress'}>
       <span className="audit-summary-word">{anchor.row.word}</span>
-      {(selectedUnit||readingOrder||unitNavigation||anchor.extra||eligibleIndices(anchor.row).length<=1)&&<span className="audit-count-chip audit-count-occurrence" title={anchorPosition.outsideFilter?'Outside the current filter; position in original search scope':'Occurrence position for this word within the current filters'}>{anchorPosition.outsideFilter?'Revisit ':'Match '}{anchorPosition.occurrence}/{anchorPosition.occurrences} {anchorPosition.occurrences===1?'occurrence':'occurrences'}</span>}
-      <span className="audit-progress-scope" title="These passed, fixed and remaining counts cover this word throughout the Bible, not only the filtered results">Bible-wide:</span>
+      {(selectedUnit||readingOrder||unitNavigation||anchor.extra||eligibleIndices(anchor.row).length<=1)&&<span className="audit-count-chip audit-count-occurrence" title={anchorPosition.outsideFilter?'Outside the current filter; position in original search scope':'Occurrence position for this word within the current filters'}>{anchor.extra||!anchorPosition.occurrence?'Outside filter':(anchorPosition.outsideFilter?'Revisit ':'Match ')+anchorPosition.occurrence+'/'+anchorPosition.occurrences+' '+(anchorPosition.occurrences===1?'occurrence':'occurrences')}</span>}
+      <span className="audit-progress-scope" title="These passed, fixed and remaining counts cover this word throughout the Bible, not only the filtered results">Bible-wide ({anchor.row.count.toLocaleString()} total):</span>
       <span className="audit-count-chip audit-count-pass">{tally.passed} passed</span>
       <span className="audit-count-chip audit-count-fix">{tally.fixes} fixed</span>
       <span className="audit-count-chip audit-count-left">{tally.remaining} left</span>

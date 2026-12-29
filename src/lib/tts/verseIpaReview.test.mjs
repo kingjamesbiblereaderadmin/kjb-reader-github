@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {alignedVerseIpa,auditSection,collectAuditUnits,matchesAuditReference,readingAuditPage,matchesAuditSection,sectionTextMatches,orderedAuditMatches,matchesAuditPhrase,auditWordSearchTerms,matchesAuditWord,auditWordSearchRefs,selectedAuditUnit} from './verseIpaReview.js';
+import {alignedVerseIpa,auditSection,collectAuditUnits,matchesAuditReference,readingAuditPage,matchesAuditSection,sectionTextMatches,orderedAuditMatches,matchesAuditPhrase,auditWordSearchTerms,matchesAuditWord,auditWordSearchRefs,selectedAuditUnit,auditFilteredTotals} from './verseIpaReview.js';
 import {buildWordList} from './wordAudit.js';
 const books=[{abbr:'PHM',shortName:'Philemon',apiName:'Philemon',name:'The Epistle of Paul to Philemon'}];
 test('verse explorer retains verse, title, chapter, stanza and end-note units independent of word filters',()=>{
@@ -162,4 +162,14 @@ test('longest sort uses the entire printed text, retains canonical tie order and
  const units=[{ref:'A',text:'one two'},{ref:'B',text:'one two three four'},{ref:'C',text:'one two'},{ref:'D',text:'longword'}];
  assert.deepEqual(longestAuditUnits(units).map(u=>u.ref),['B','A','C','D']);
  assert.deepEqual(units.map(u=>u.ref),['A','B','C','D']);
+});
+
+test('filtered result totals count words, repeated occurrences and distinct recordings independently',()=>{
+ const rows=[{word:'paul',refs:[{ref:'title',occurrence:1},{ref:'A',occurrence:1},{ref:'A',occurrence:2},{ref:'B',occurrence:1},{ref:'C',occurrence:1}]},
+ {word:'god',refs:[{ref:'A',occurrence:1},{ref:'B',occurrence:1}]},{word:'done',refs:[{ref:'B',occurrence:1}]}];
+ const eligible=(row,v)=>row.word!=='done'&&!(row.word==='paul'&&v.ref==='A'&&v.occurrence===2);
+ assert.deepEqual(auditFilteredTotals(rows,new Set(['A','B']),eligible),{words:2,occurrences:4,recordings:2});
+ assert.deepEqual(auditFilteredTotals(rows.slice(0,1),null,()=>true),{words:1,occurrences:5,recordings:4});
+ assert.deepEqual(auditFilteredTotals(rows,new Set(),eligible),{words:0,occurrences:0,recordings:0});
+ assert.deepEqual(auditFilteredTotals(rows,new Set(['A','B']),()=>false),{words:0,occurrences:0,recordings:0});
 });
