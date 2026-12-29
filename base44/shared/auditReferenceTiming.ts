@@ -35,7 +35,7 @@ export function checkedAssessmentWav(encoded) {
   return {bytes,duration:(bytes.length-44)/32000};
 }
 export async function assessAuditReference(text,wav,key){
-  const params=new TextEncoder().encode(JSON.stringify({ReferenceText:auditPrintedText(text).trim(),GradingSystem:'HundredMark',Granularity:'Word',Dimension:'Comprehensive',EnableMiscue:true}));
+  const params=new TextEncoder().encode(JSON.stringify({ReferenceText:auditPrintedText(text).trim(),GradingSystem:'HundredMark',Granularity:'Word',Dimension:'Comprehensive',EnableMiscue:'True'}));
   let binary='';for(let i=0;i<params.length;i+=8192)binary+=String.fromCharCode(...params.subarray(i,i+8192));
   const response=await fetch('https://southeastasia.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=en-GB&format=detailed',{
     method:'POST',headers:{'Ocp-Apim-Subscription-Key':key,'Content-Type':'audio/wav; codecs=audio/pcm; samplerate=16000','Accept':'application/json','Pronunciation-Assessment':btoa(binary)},body:wav.bytes,signal:AbortSignal.timeout(30000)
