@@ -1,4 +1,4 @@
-import React,{useEffect,useMemo,useRef,useState} from 'react';
+import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {displayRef,printedText,unitReviewCandidates} from '@/lib/tts/wordAudit';
 import VerseIpaPanel from './VerseIpaPanel';
 import AuditIpaWord from './AuditIpaWord';
@@ -6,11 +6,18 @@ import {previewVerseIpa} from '@/lib/tts/auditIpaPreview';
 import {mergeAuditIpaEstimate} from '@/lib/tts/phonemeDecode';
 import {getSavedAuditRecording,invalidateSavedAuditRecording} from '@/lib/tts/savedAuditRecording';
 import {loadSavedOverrideEvidence} from '@/lib/tts/phonemeDetect';
+import {focusAuditPanel} from '@/lib/tts/auditPanelFocus';
 
 // Clicking printed words opens exact occurrence editors.
 // Evidence inspection uses this same verse and never changes the search.
-export default function VerseWordReviewGroup({unit,cards,shared,headerControls,reviewActions,referenceSelector,activePlayer,onPrepareRecording,regeneration,renderEditor,wordIndex,marks,existingKeys,onAdd,busy,setBusy,revision,epoch,scope,autoInspect,acoustic={},overrideEvidence,trialCorrections,onFocus,onRetryIpa}){
+export default function VerseWordReviewGroup({unit,cards,shared,focusRequest,headerControls,reviewActions,referenceSelector,activePlayer,onPrepareRecording,regeneration,renderEditor,wordIndex,marks,existingKeys,onAdd,busy,setBusy,revision,epoch,scope,autoInspect,acoustic={},overrideEvidence,trialCorrections,onFocus,onRetryIpa}){
   const cardRef=useRef(null);
+  const focusedRequest=useRef(null);
+  useLayoutEffect(()=>{
+    if(!focusRequest||focusedRequest.current===focusRequest.id)return;
+    focusedRequest.current=focusRequest.id;
+    focusAuditPanel(cardRef.current,focusRequest.kind);
+  },[focusRequest?.id]);
   const [savedEvidence,setSavedEvidence]=useState(null);
   const evidenceKey=unit.ref+'|'+(revision||'');
   // This metadata-only lookup is independent of audio recognition and never

@@ -42,7 +42,7 @@ export default function RecordedVersePlayer({ player, selectedRow, reviewSelecti
   const bySpan=useMemo(()=>new Map((options?.candidates||[]).map(c=>{
     const v=c.row.refs[c.index];return [v.start+':'+v.end,c];
   })),[options?.candidates]);
-  const verseDisplay=row && <p ref={verseTextRef} className="font-serif text-base leading-relaxed text-foreground">{parts.result.map((part,i)=>{
+  const verseDisplay=row && <p ref={verseTextRef} className={inline?"audit-verse-text":"font-serif text-base leading-relaxed text-foreground"}>{parts.result.map((part,i)=>{
         const candidate=bySpan.get(part.start+':'+part.end),chosen=candidate&&options?.existingKeys.has(candidate.key);
         const word=<span data-audit-word={i} className={'data-[current-word]:rounded data-[current-word]:bg-yellow-200 data-[current-word]:text-black'+(chosen?' rounded bg-primary/15':'')}>{candidate&&!chosen?<button type="button" className="inline cursor-pointer rounded-sm underline decoration-dotted underline-offset-2 hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary" title={'Add '+candidate.label+' to review'} aria-label={'Add '+candidate.label+' to review'} onClick={()=>options.onAdd(candidate)}>{part.word}</button>:part.word}</span>;
         return <React.Fragment key={i}>{part.before}{inline&&ipaPreview?<AuditIpaWord reading={ipaPreview.get(part.start+':'+part.end)}>{word}</AuditIpaWord>:word}</React.Fragment>;

@@ -6,6 +6,7 @@ import { lookupGithubRecording } from '@/lib/tts/githubRecordings';
 import { base44 } from '@/api/base44Client';
 import {nextReviewQueue} from '@/lib/tts/auditPlaybackQueue';
 import {lookupExactRecordedTiming} from '@/lib/tts/recordedTimingLookup';
+import {promotePublishedTrial} from '@/lib/tts/auditPublishedTrial';
 
 // source: 'app' (live clip table) or 'github' (audio-data export in the repo).
 export default function useRecordedVersePlayer(source = 'app', {reviewGate=false,inlinePlayer=false}={}) {
@@ -151,7 +152,7 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
       // autoplay can be refused even though the recording itself is fine.
       try { await audio.play(); }
       catch (error) {
-        if (generation.current === id) setState({ phase: 'ready', row, trial: true, timing,
+        if (generation.current === id) setState({ phase: 'ready', row, trial: true, trialUrl:url, timing,
           message: error?.name === 'NotAllowedError' ? 'Trial ready. Press play on it.' : 'Could not play the trial. Try the audio controls.' });
       }
     } catch (error) {
@@ -196,5 +197,8 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
     if (audioRef.current?.getAttribute('src')) setState(current => current.phase === 'ready'
       ? { ...current, message: 'The saved audio could not be played. Try looking it up again.' } : current);
   };
-  return { audioRef, state, rate, prepare, play, playAll, playTrial, queue, next:()=>advance('next'), continueAfterReview:()=>advance('reviewed'), replayCurrent:()=>{const current=sequence.current;const row=current?.rows[current.index]||state.row;if(row)return playRecording(row);}, ended, stop, changeRate, mediaError };
+  // The blob already contains the identical uploaded MP3. Retain its playback
+  // position, measured highlighting and review queue instead of replaying it.
+  const acceptPublished=(ref,trialUrl,recording,timing)=>setState(current=>promotePublishedTrial(current,ref,trialUrl,recording,timing));
+  return { audioRef, state, rate, prepare, play, playAll, playTrial, acceptPublished, queue, next:()=>advance('next'), continueAfterReview:()=>advance('reviewed'), replayCurrent:()=>{const current=sequence.current;const row=current?.rows[current.index]||state.row;if(row)return playRecording(row);}, ended, stop, changeRate, mediaError };
 }

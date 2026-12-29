@@ -178,7 +178,7 @@ export default async function(req: Request) {
       const expected = await proof(key,[user.id,ref,text,word,occurrence,ipa,parent,digest,timing]);
       if (token !== expected) return Response.json({error:'Trial does not match this verse and IPA. Try IPA again.'},{status:400});
       const hash = await sha(encoder.encode(ref+'|'+digest+'|'+JSON.stringify(overrides)));
-      if (previousHash === hash) return Response.json({ref,url:previous.url,hash,overrides,metadataAvailable:true});
+      if (previousHash === hash) return Response.json({ref,url:previous.url,recordingRef:previous.ref,hash,overrides,metadataAvailable:true});
       if (parent !== previousHash) return Response.json({error:'Another correction was published for this verse. Try IPA again to include it.'},{status:409});
       // Publish the very bytes the admin tested. No call to Azure here, and
       // previous library takes remain intact as restore points.
@@ -190,7 +190,7 @@ export default async function(req: Request) {
       // Store exact-audio timing before making the recording visible.
       await db.entities.AudioTiming.create({...timing, audio_url:upload.file_url});
       await db.entities.TtsClip.create({hash,voice:VOICE,chars:0,url:upload.file_url,ref:ref+AUDIT_SUFFIX,audit_ipa:JSON.stringify(overrides),timing_version:1});
-      return Response.json({ref,url:upload.file_url,hash,overrides,metadataAvailable:true});
+      return Response.json({ref,url:upload.file_url,recordingRef:ref+AUDIT_SUFFIX,hash,overrides,metadataAvailable:true});
     }
     if (action !== 'try' && action !== 'synthesize') return Response.json({error:'Invalid audit action'},{status:400});
     if (Date.now() - lastRequest < 1000) return Response.json({error:'Wait a second between requests'},{status:429});
