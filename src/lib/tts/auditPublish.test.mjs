@@ -5,7 +5,11 @@ import ts from 'typescript';
 const code = readFileSync(new URL('../../../base44/functions/testPronunciation/entry.ts', import.meta.url),'utf8')
   .replace(/^import .*;\n/gm,'').replace('export default async function(req: Request)','async function handler(req: Request)');
 const js = ts.transpileModule(code,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText;
-function mock({failTiming=false,throttleOnce=false,markup=null,uniqueAudio=false}={}) {
+const referenceCode=readFileSync(new URL('../../../base44/shared/auditReferenceTiming.ts',import.meta.url),'utf8');
+const referenceJs=ts.transpileModule(referenceCode,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;
+const referenceHelpers={};
+new Function('exports',referenceJs)(referenceHelpers);
+function mock({failTiming=false,throttleOnce=false,markup=null,uniqueAudio=false,referenceResponse=null}={}) {
   let measuredCount=0;
   const published = [];
   const uploaded = [];
@@ -13,7 +17,7 @@ function mock({failTiming=false,throttleOnce=false,markup=null,uniqueAudio=false
   const spoken = [];
   const db = {entities:{TtsClip:{filter:async ({ref})=>published.filter(x=>x.ref===ref).slice().reverse(),create:async row=>{published.push(row);return row;}},AudioTiming:{create:async row=>{timings.push(row);return row;}}},
     integrations:{Core:{UploadPublicFile:async ({file})=>{uploaded.push(new Uint8Array(await file.arrayBuffer()));return {file_url:'https://example.test/'+file.name};}}}};
-  const handler = new Function('createClientFromRequest','secrets','buildSsml','speechText','IPA_NAMES','fetch','measureRecordedWords','respellToIpa',js+'\nreturn handler;')(
+  const handler = new Function('createClientFromRequest','secrets','buildSsml','speechText','IPA_NAMES','fetch','measureRecordedWords','respellToIpa','checkedAuditIntervals','checkedAssessmentWav','assessAuditReference',js+'\nreturn handler;')(
     ()=>({auth:{me:async()=>({id:'admin-1',role:'admin'})},asServiceRole:db}),
     {get:()=> 'test-only-secret'},
     markup|| (text=>'<speak><voice>'+text+'</voice></speak>'),
@@ -25,7 +29,9 @@ function mock({failTiming=false,throttleOnce=false,markup=null,uniqueAudio=false
       const audio_hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(b=>b.toString(16).padStart(2,'0')).join('');
       return {ref:row.ref.replace(/:p999999$/,''),chapter_key:row.ref.split(':').slice(0,2).join(':'),voice:row.voice,audio_hash,audio_url:'',duration:1,words:[{text:'Bow',start:0,end:0.3},{text:'and',start:0.3,end:0.5},{text:'lead',start:0.5,end:1}]};
     },
-    value=>value==='E-nos'?'ˈenəs':'baʊ'
+    value=>value==='E-nos'?'ˈenəs':'baʊ',
+    referenceHelpers.checkedAuditIntervals,referenceHelpers.checkedAssessmentWav,
+    async (text,wav)=>referenceHelpers.referenceAssessmentIntervals(text,wav.duration,referenceResponse)
   );
   const call = async body => {
     const response = await handler(new Request('https://example.test',{method:'POST',body:JSON.stringify(body)}));
@@ -252,4 +258,45 @@ test('split workflow keeps the paid audio for any timestamp failure',async()=>{
  assert.equal(measured.data.token,undefined);assert.equal(measured.data.audio,initial.data.audio);
  assert.match(measured.data.timingError,/Alignment failed/);
  assert.equal(spoken.length,1);assert.equal(published.length,0);
+});
+
+const manualIntervals=[{text:'Bow',start:0,end:0.3},{text:'and',start:0.3,end:0.5},{text:'lead',start:0.5,end:1}];
+test('manual alignment needs confirmation, exact trial proof, complete ordered word bounds; publishing never resynthesizes',async()=>{
+ const {call,spoken,published,timings}=mock({failTiming:true});
+ const request={ref:'GEN:1:1',text:'Bow and lead.',regenerate:true};
+ const initial=await call({...request,action:'synthesize'});
+ const payload={...request,action:'align-manual',audio:initial.data.audio,token:initial.data.pendingToken,parent:initial.data.parent,manualWords:manualIntervals,manualDuration:1,confirmed:true};
+ for(const invalid of [{confirmed:false},{manualWords:manualIntervals.slice(0,2)},{manualWords:[...manualIntervals.slice(0,2),{...manualIntervals[2],start:0.1}]},{manualDuration:0.8},{audio:'AAAA'},{ref:'GEN:1:2'}]){
+   assert.equal((await call({...payload,...invalid})).status,400);
+ }
+ const result=await call(payload);
+ assert.equal(result.status,200);assert.ok(result.data.token);assert.equal(result.data.timing.alignment_source,'manual_review');
+ assert.equal(published.length,0);assert.equal(spoken.length,1);
+ const apply={...request,action:'apply',audio:result.data.audio,token:result.data.token,parent:result.data.parent,timing:result.data.timing};
+ assert.equal((await call({...apply,timing:{...apply.timing,alignment_source:'azure_reference'}})).status,400);
+ assert.equal((await call(apply)).status,200);
+ assert.equal(timings[0].alignment_source,'manual_review');assert.equal(spoken.length,1);
+ assert.equal((await call(payload)).status,409);
+});
+function wavOneSecond(){
+ const bytes=new Uint8Array(32044),v=new DataView(bytes.buffer);
+ for(const [n,tag] of [[0,'RIFF'],[8,'WAVE'],[12,'fmt '],[36,'data']])for(let i=0;i<4;i++)bytes[n+i]=tag.charCodeAt(i);
+ v.setUint32(4,bytes.length-8,true);v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);v.setUint32(40,32000,true);
+ return Buffer.from(bytes).toString('base64');
+}
+const assessment={RecognitionStatus:'Success',NBest:[{Words:manualIntervals.map(w=>({Word:w.text,Offset:w.start*1e7,Duration:(w.end-w.start)*1e7,PronunciationAssessment:{ErrorType:'None'}}))}]};
+test('reference assessment refuses omission/insertion, signs complete measured reference and does not synthesize',async()=>{
+ const request={ref:'GEN:1:1',text:'Bow and lead.',regenerate:true};
+ const {call,spoken,published,timings}=mock({referenceResponse:assessment});
+ const initial=await call({...request,action:'synthesize'});
+ const payload={...request,action:'align-reference',audio:initial.data.audio,token:initial.data.pendingToken,parent:initial.data.parent,wav:wavOneSecond()};
+ assert.equal((await call({...payload,wav:'AAAA'})).status,400);
+ const result=await call(payload);
+ assert.equal(result.status,200);assert.ok(result.data.token);assert.equal(result.data.timing.alignment_source,'azure_reference');assert.equal(spoken.length,1);assert.equal(published.length,0);
+ assert.equal((await call({...request,action:'apply',audio:result.data.audio,token:result.data.token,parent:result.data.parent,timing:result.data.timing})).status,200);
+ assert.equal(timings[0].alignment_source,'azure_reference');
+ const omitted=structuredClone(assessment);omitted.NBest[0].Words[1].PronunciationAssessment.ErrorType='Omission';
+ assert.equal(referenceHelpers.referenceAssessmentIntervals(request.text,1,omitted).words,null);
+ const insertion=structuredClone(assessment);insertion.NBest[0].Words[1].PronunciationAssessment.ErrorType='Insertion';
+ assert.equal(referenceHelpers.referenceAssessmentIntervals(request.text,1,insertion).words,null);
 });
