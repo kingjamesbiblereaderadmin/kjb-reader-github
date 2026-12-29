@@ -61,3 +61,23 @@ test('empty or fully blocked reference scopes never fall back to all verses',()=
  assert.deepEqual([...auditScopeWithoutExcludedUnits(units,null,new Set(['A','B']))],[]);
  assert.deepEqual([...auditScopeWithoutExcludedUnits(units,new Set(),new Set(['A']))],[]);
 });
+
+test('multi-word search and review history cannot reintroduce an excluded verse',async()=>{
+ const {auditWordSearchRefs,auditReviewRefs,auditFilteredTotals}=await import('./verseIpaReview.js');
+ const {savedReviewRows,auditProgress}=await import('./wordAuditHistory.js');
+ const a={ref:'GEN:1:1',book:'Genesis',chapter:1,verse:1,occurrence:1,text:'Seth bow table'};
+ const b={ref:'GEN:1:2',book:'Genesis',chapter:1,verse:2,occurrence:1,text:'Bow table'};
+ const words=[{word:'seth',count:1,refs:[a]},{word:'bow',count:2,refs:[a,b]},{word:'table',count:2,refs:[a,b]}];
+ const excluded=auditExcludedUnitRefs(words,['names'],match);
+ const allowed=auditScopeWithoutExcludedUnits([a,b],null,excluded);
+ const categoryWords=words.filter(row=>match(row,'all',['names']));
+ const scope=auditWordSearchRefs(categoryWords,['bow','table'],true,allowed);
+ const reviews=auditReviewRefs(categoryWords,scope,()=>true,['bow','table']);
+ assert.deepEqual([...reviews],[b.ref]);
+ assert.deepEqual(auditFilteredTotals(categoryWords,reviews,()=>true),{words:2,occurrences:2,recordings:1});
+ const marks={seth:{allPassed:true},bow:{allPassed:true},table:{allPassed:true}};
+ const projected=auditRowsWithoutExcludedUnits(categoryWords,excluded);
+ assert.equal(auditProgress(projected,marks).occurrences,2);
+ assert.ok(savedReviewRows(projected,marks).every(row=>row.refs.every(v=>v.ref===b.ref)));
+ assert.equal(auditProgress(words,marks).occurrences,5);
+});
