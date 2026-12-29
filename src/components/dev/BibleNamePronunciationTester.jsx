@@ -27,7 +27,7 @@ import ReaderPushNotice from '@/components/dev/ReaderPushNotice';
 import {combinedReviewCorrections,combinedRequest,changedVerse,groupReviewCards} from '@/lib/tts/auditCombinedReview';
 import {prepareAuditTrial} from '@/lib/tts/auditTrialRequest';
 import {retainPushCards} from '@/lib/tts/auditPushFeedback';
-import {resolveAuditWordPosition,auditScopedNeighbours,auditOccurrenceNeighbours,auditFilteredPosition} from '@/lib/tts/auditWordBrowse';
+import {resolveAuditWordPosition,auditScopedNeighbours,auditOccurrenceNeighbours,auditFilteredPosition,isAuditOutsideFilter} from '@/lib/tts/auditWordBrowse';
 import VerseWordReviewGroup from '@/components/dev/VerseWordReviewGroup';
 import { ChevronLeft, ChevronRight, ChevronDown, Play, X, Search, SlidersHorizontal, Check, History, AudioLines, Copy, RefreshCw, Upload, Headphones } from 'lucide-react';
 import WordAuditHistory, {WordAuditProgress} from '@/components/dev/WordAuditHistory';
@@ -487,9 +487,9 @@ export default function BibleNamePronunciationTester() {
     const {index,previous,next}=auditScopedNeighbours(browseRows,rows,row?.word,w=>w.word);
     const matchPosition=rows.findIndex(w=>w.word===row?.word);
     return <div className="audit-word-navigation" role="group" aria-label="Browse matching words">
-      <button type="button" className={button+' audit-action-nav'} disabled={!previous||!!applying||!!regenActive} onClick={()=>moveWord(previous,true)} title="Previous matching word, including reviewed"><ChevronLeft className="h-4 w-4"/>Previous word</button>
-      <span className="audit-nav-count" aria-live="polite">{matchPosition>=0?'Word '+(matchPosition+1)+'/'+rows.length+' matches':index>=0?'Revisit word '+(index+1)+'/'+browseRows.length:'End of matching words'}</span>
-      <button type="button" className={button+' audit-action-nav'} disabled={!next||!!applying||!!regenActive} onClick={()=>moveWord(next)} title="Next matching word">Next word<ChevronRight className="h-4 w-4"/></button>
+      <button type="button" className={button+' audit-action-nav'} disabled={!previous||!!applying||!!regenActive} onClick={()=>moveWord(previous,true)} title="Previous matching word, including reviewed" aria-label="Previous word"><ChevronLeft className="h-4 w-4"/>Prev</button>
+      <span className="audit-nav-count" aria-live="polite">{matchPosition>=0?'Word '+(matchPosition+1).toLocaleString()+'/'+rows.length.toLocaleString():index>=0?'Word '+(index+1).toLocaleString()+'/'+browseRows.length.toLocaleString():'End of matching words'}</span>
+      <button type="button" className={button+' audit-action-nav'} disabled={!next||!!applying||!!regenActive} onClick={()=>moveWord(next)} title="Next matching word" aria-label="Next word">Next<ChevronRight className="h-4 w-4"/></button>
     </div>;
   };
   const moveSharedUnit=(unit,backward=false,playOnNavigate=true)=>{
@@ -618,7 +618,7 @@ export default function BibleNamePronunciationTester() {
           {result==='pass'||result==='fix'?<span className={"audit-decision "+(result==='pass'?'audit-decision-pass':'audit-decision-fix')}>{result==='pass'?'Passed':'Fix saved'}</span>:null}
           {verse.occurrenceCount>1&&<span className="text-xs text-muted-foreground">#{verse.occurrence}/{verse.occurrenceCount}</span>}
           {extra&&<span className="text-xs text-muted-foreground">Added</span>}
-          {(rowKey!==anchorKey)&&<span className="text-xs text-muted-foreground tabular-nums">Bible-wide: {index+1}/{row.count} {row.count===1?'occurrence':'occurrences'} · {tally.passed} passed · {tally.fixes} fixed · {tally.remaining} left</span>}
+          {(rowKey!==anchorKey)&&<span className="text-xs text-muted-foreground tabular-nums">Bible-wide: {index+1}/{row.count} {row.count===1?'occurrence':'occurrences'} · {tally.passed.toLocaleString()} passed · {tally.fixes.toLocaleString()} fixed · {tally.remaining.toLocaleString()} left</span>}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {extra&&<button type="button" title="Remove added word" aria-label={'Remove '+name+' from review'} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted" onClick={()=>removeTemporary(temporaryScope,temporaryKey)}><X className="h-4 w-4"/></button>}
@@ -696,18 +696,21 @@ export default function BibleNamePronunciationTester() {
     const unitNavigation=!wordByWord&&!singleWordBrowse&&unitNav.index>=0&&scopeUnits.length>1;
     const matchedUnitPosition=matchedUnitPositions.get(unit.ref);
     const anchorPosition=anchor?wordPositionInFilter(anchor.row,anchor.index):null;
+    // The navigation cursor is also used to select ordinary matching units.
+    // Only label a deliberate revisit when the actual target is excluded.
+    const outsideFilter=isAuditOutsideFilter(revisit,unit.ref,anchor?.row.word,anchorPosition,navigationRefs);
     const navigation=unitNavigation?<div className="audit-player-nav-row">
-      <button type="button" className={button+' audit-action-nav'} disabled={!unitNav.previous||!!applying||!!regenActive} onClick={()=>moveSharedUnit(unitNav.previous,true)} title="Previous matching verse or section, including reviewed"><ChevronLeft className="h-4 w-4"/>Previous verse</button>
-      <span className="audit-nav-count">{matchedUnitPosition?"Match "+matchedUnitPosition+"/"+matchedUnits.length:"Revisit "+(unitNav.index+1)+"/"+scopeUnits.length}</span>
-      <button type="button" className={button+' audit-action-nav'} disabled={!unitNav.next||!!applying||!!regenActive} onClick={()=>moveSharedUnit(unitNav.next)} title="Next matching verse or section">Next verse<ChevronRight className="h-4 w-4"/></button>
+      <button type="button" className={button+' audit-action-nav'} disabled={!unitNav.previous||!!applying||!!regenActive} onClick={()=>moveSharedUnit(unitNav.previous,true)} title="Previous matching verse or section, including reviewed" aria-label="Previous verse or section"><ChevronLeft className="h-4 w-4"/>Prev</button>
+      <span className="audit-nav-count" title={matchedUnitPosition?"Position among filtered verses and sections":"Position in original search scope (outside review filter)"}>{(unit.verse>0?"Verse ":"Section ")+(matchedUnitPosition?matchedUnitPosition.toLocaleString()+"/"+matchedUnits.length.toLocaleString():(unitNav.index+1).toLocaleString()+"/"+scopeUnits.length.toLocaleString())}</span>
+      <button type="button" className={button+' audit-action-nav'} disabled={!unitNav.next||!!applying||!!regenActive} onClick={()=>moveSharedUnit(unitNav.next)} title="Next matching verse or section" aria-label="Next verse or section">Next<ChevronRight className="h-4 w-4"/></button>
     </div>:!readingOrder?cards.map(card=>renderPlayerNavigation(card,cards.filter(c=>!c.extra).length>1)).filter(Boolean):null;
     const summary=anchor&&<div className="audit-summary" aria-label={anchor.row.word+' review progress'}>
       <span className="audit-summary-word">{anchor.row.word}</span>
-      {(selectedUnit||readingOrder||unitNavigation||anchor.extra||eligibleIndices(anchor.row).length<=1)&&<span className="audit-count-chip audit-count-occurrence" title={anchorPosition.outsideFilter?'Outside the current filter; position in original search scope':'Occurrence position for this word within the current filters'}>{anchor.extra||!anchorPosition.occurrence?'Outside filter':(anchorPosition.outsideFilter?'Revisit ':'Match ')+anchorPosition.occurrence+'/'+anchorPosition.occurrences+' '+(anchorPosition.occurrences===1?'occurrence':'occurrences')}</span>}
+      {(selectedUnit||readingOrder||unitNavigation||anchor.extra||eligibleIndices(anchor.row).length<=1)&&<span className="audit-count-chip audit-count-occurrence" title={anchorPosition.outsideFilter?'Outside the current filter; position in original search scope':'Occurrence position for this word within the current filters'}>{anchor.extra||!anchorPosition.occurrence?'Outside filter':(anchorPosition.outsideFilter?'Original scope ':'Match ')+anchorPosition.occurrence.toLocaleString()+'/'+anchorPosition.occurrences.toLocaleString()+' '+(anchorPosition.occurrences===1?'occurrence':'occurrences')}</span>}
       <span className="audit-progress-scope" title="These passed, fixed and remaining counts cover this word throughout the Bible, not only the filtered results">Bible-wide ({anchor.row.count.toLocaleString()} total):</span>
-      <span className="audit-count-chip audit-count-pass">{tally.passed} passed</span>
-      <span className="audit-count-chip audit-count-fix">{tally.fixes} fixed</span>
-      <span className="audit-count-chip audit-count-left">{tally.remaining} left</span>
+      <span className="audit-count-chip audit-count-pass">{tally.passed.toLocaleString()} passed</span>
+      <span className="audit-count-chip audit-count-fix">{tally.fixes.toLocaleString()} fixed</span>
+      <span className="audit-count-chip audit-count-left">{tally.remaining.toLocaleString()} left</span>
       {(show==='all'||revisit)&&tally.remaining===0&&<span className={tally.passed===anchor.row.count?'audit-decision audit-decision-pass':'audit-decision audit-decision-fix'}>{tally.passed===anchor.row.count?'All passed':'All reviewed'}</span>}
     </div>;
     const referenceOptions=(singleWordBrowse||wordByWord)&&anchor?matchingVerses(anchor.row):[];
@@ -721,10 +724,10 @@ export default function BibleNamePronunciationTester() {
     </span>:null;
     const queueLabel='Play all '+queueUnits.length+' '+(queueUnits.every(v=>v.verse>0)?'verses':'recordings');
     const headerControls=<>
-       {summary}
-      {revisit&&(revisit.ref===unit.ref||revisit.word===anchor?.row.word)&&<span className="audit-count-chip audit-count-pass" title="Saved decisions retained; normal review filter is unchanged">Revisiting</span>}
       {anchor&&renderWordNavigation(anchor.row)}
       {navigation&&(!Array.isArray(navigation)||navigation.length>0)&&<div className="audit-header-navigation" role="group" aria-label="Verse and occurrence navigation">{navigation}</div>}
+      {summary}
+      {outsideFilter&&<span className="audit-count-chip audit-count-left" title="This item is outside the active review filter. Your saved decisions are retained; next continues through the filtered matches.">Outside filter</span>}
     </>;
     const reviewActions=<div className="audit-header-actions" role="group" aria-label="Playback and review actions">
       <button type="button" onClick={()=>{requestFocus({key,ref:unit.ref,kind:'play'});player.play(unit,{original:!!regenerated[unit.ref]});}} className={playButton} title={'Play only this '+(unit.verse>0?'verse':'section')+' (no automatic continuation)'}><Play className="h-3.5 w-3.5"/>Play {unit.verse>0?'verse':'section'}</button>
@@ -877,7 +880,7 @@ export default function BibleNamePronunciationTester() {
       <div className="audit-results-heading"><div><h3 className="text-base font-semibold">Review results</h3><p className="text-xs text-muted-foreground" aria-label="Complete filtered results">{filteredTotals.words.toLocaleString()} distinct {filteredTotals.words===1?'word':'words'} · {filteredTotals.occurrences.toLocaleString()} matching {filteredTotals.occurrences===1?'occurrence':'occurrences'} · {filteredTotals.recordings.toLocaleString()} {filteredTotals.recordings===1?'verse or section':'verses or sections'}</p>{selectedUnit&&<p className="text-xs text-muted-foreground">{includeReviewedUnit?'Revisiting:':'Selected '+(selectedUnit.verse>0?'verse':'section')+':'} {total.toLocaleString()} {readingOrder?(total===1?'occurrence':'occurrences'):(total===1?'distinct word':'distinct words')} shown in this unit</p>}</div><div className="audit-legend"><span><b>[ IPA ]</b> estimated from audio</span><span className="text-amber-700 dark:text-amber-300"><b>?</b> listen to confirm</span><span><b>/ IPA /</b> reference / saved</span><span><b>—</b> unavailable</span><span className="audit-override-tag audit-override-recorded">Custom saved</span></div></div>
       {selectedUnit&&reviewGroups.map(group=>renderReviewGroup(group,true))}
       {readingOrder&&<p className="text-xs text-muted-foreground">{sort==='longest'?'Longest first · printed word count, ties in Bible order.':'Reading order · every matching printed occurrence, including repeated words.'} Review filters apply to individual occurrences.</p>}
-      {revisitedUnit&&<button type="button" className={button} onClick={()=>changeView(()=>{setPickedRef('all');setPage(0);})}>Back to filtered results</button>}
+      {revisitedUnit&&navigationRefs!==null&&!navigationRefs.has(revisitedUnit.ref)&&<button type="button" className={button} onClick={()=>changeView(()=>{setPickedRef('all');setPage(0);})}>Back to filtered results</button>}
 
       <div className="space-y-3">
         {!selectedUnit&&reviewGroups.map(group=>renderReviewGroup(group))}

@@ -368,3 +368,17 @@
 .audit-count-none{background:#f1f5f9;border:1px solid #cbd5e1;color:#475569;}
 .dark .audit-count-none{background:#1e293b;border-color:#475569;color:#cbd5e1;}
 .audit-progress-scope{font-size:.65rem;font-weight:650;color:hsl(var(--muted-foreground));white-space:nowrap;}
+
+/* Keep the reference and compact navigation together at the start of the
+   command strip. Counts can wrap within their group on narrower screens. */
+.audit-verse-header{column-gap:.45rem;row-gap:.35rem;}
+.audit-verse-header>.audit-reference-title{flex:0 0 auto;}
+.audit-verse-header>.audit-header-navigation,.audit-verse-header>.audit-word-navigation{flex:0 0 auto;gap:.2rem;}
+.audit-verse-header>.audit-summary{flex:1 1 0;min-width:min(100%,22rem);gap:.2rem;}
+.audit-verse-header .audit-player-nav-row{gap:.2rem;}
+.audit-verse-header .audit-header-navigation .audit-action-nav,.audit-verse-header .audit-word-navigation .audit-action-nav{padding:.26rem .38rem;min-height:30px;gap:.15rem;}
+.audit-verse-header .audit-nav-count{font-size:.7rem;white-space:nowrap;}
+@media(max-width:620px){
+  .audit-verse-header>.audit-header-navigation,.audit-verse-header>.audit-word-navigation{max-width:100%;flex:0 1 auto;}
+  .audit-verse-header>.audit-summary{min-width:0;flex:1 1 100%;}
+}

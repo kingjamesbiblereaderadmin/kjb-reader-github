@@ -50,3 +50,11 @@ export function auditFilteredPosition(refs,index,scope,eligible){
   return {outsideFilter,occurrence:positions.indexOf(index)+1,occurrences:positions.length,
     verse:verses.indexOf(current)+1,verses:verses.length};
 }
+
+// A selected unit may use the same cursor as a deliberate revisit. The
+// cursor alone does not mean the current item is excluded by the filter.
+export function isAuditOutsideFilter(cursor,ref,word,position,eligibleRefs){
+  if(!cursor)return false;
+  if(cursor.ref===ref)return (eligibleRefs!=null&&!eligibleRefs.has(ref))||!!position?.outsideFilter;
+  return !!cursor.word&&cursor.word===word&&!!position?.outsideFilter;
+}

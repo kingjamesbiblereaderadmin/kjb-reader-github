@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {resolveAuditWordPosition,auditWordNeighbours,auditScopedNeighbours,auditOccurrenceNeighbours,auditFilteredPosition} from './auditWordBrowse.js';
+import {resolveAuditWordPosition,auditWordNeighbours,auditScopedNeighbours,auditOccurrenceNeighbours,auditFilteredPosition,isAuditOutsideFilter} from './auditWordBrowse.js';
 const rows=(...words)=>words.map(word=>({word}));
 test('a start cursor includes the requested word and advances to the next eligible word if it is reviewed',()=>{
  assert.equal(resolveAuditWordPosition(rows('city','civil','clay'),{word:'city',index:0}),0);
@@ -45,4 +45,15 @@ test('player counter uses filtered occurrence and verse totals, with separate po
  assert.deepEqual(auditFilteredPosition(refs,4,scope,eligible),{outsideFilter:false,occurrence:2,occurrences:2,verse:2,verses:2});
  assert.deepEqual(auditFilteredPosition(refs,1,scope,eligible),{outsideFilter:true,occurrence:2,occurrences:5,verse:1,verses:3});
  assert.deepEqual(auditFilteredPosition(refs,4,scope,[3,4]),{outsideFilter:false,occurrence:2,occurrences:2,verse:1,verses:1});
+});
+
+test('ordinary navigation never labels a matching verse as revisiting',()=>{
+ const matching=new Set(['GEN:1:20']);
+ const inside={outsideFilter:false},outside={outsideFilter:true};
+ assert.equal(isAuditOutsideFilter({ref:'GEN:1:20',includeReviewed:false},'GEN:1:20','and',inside,matching),false);
+ assert.equal(isAuditOutsideFilter({ref:'GEN:1:20',includeReviewed:true},'GEN:1:20','and',inside,matching),false);
+ assert.equal(isAuditOutsideFilter({ref:'GEN:1:19',includeReviewed:true},'GEN:1:19','and',outside,matching),true);
+ assert.equal(isAuditOutsideFilter({word:'and',index:0},'GEN:1:19','and',outside,null),true);
+ assert.equal(isAuditOutsideFilter({word:'and',index:0},'GEN:1:20','and',inside,null),false);
+ assert.equal(isAuditOutsideFilter(null,'GEN:1:19','and',outside,matching),false);
 });
