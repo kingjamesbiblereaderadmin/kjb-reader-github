@@ -737,6 +737,7 @@ export default function BibleNamePronunciationTester() {
       busy={detecting} setBusy={setDetecting} revision={audioRevisions[unit.ref]} epoch={temporaryEpoch} scope={key}
       acoustic={ipaQueue.resultFor(ipaJob)}
       overrideEvidence={pushedOverrideEvidence[unit.ref]&&pushedOverrideEvidence[unit.ref].url===audioRevisions[unit.ref]?pushedOverrideEvidence[unit.ref]?.evidence:isPlaying&&!player.state.trial&&activeOverrideEvidence?.ref===unit.ref&&activeOverrideEvidence?.url===player.state.recording?.url&&(!audioRevisions[unit.ref]||audioRevisions[unit.ref]===activeOverrideEvidence.url)?activeOverrideEvidence.evidence:null}
+      trialActive={isPlaying&&player.state.trial===true}
       trialCorrections={isPlaying&&player.state.trial&&regenerated[unit.ref]?.url===player.state.trialUrl?regenerated[unit.ref]?.corrections:undefined}
       autoInspect={autoAudioIpa} onFocus={()=>setIpaFocus(key)} onRetryIpa={()=>ipaQueue.retry(ipaJob?.key)}
       regeneration={regenerateControls(unit,anchor?.key)} renderEditor={(card,evidence,phase)=>renderWordEditor(card,anchor?.key,evidence,phase)}/>;
