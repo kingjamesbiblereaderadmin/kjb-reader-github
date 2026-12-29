@@ -402,7 +402,7 @@ export default function BibleNamePronunciationTester() {
       if(!data.url||data.ref!==ref)throw new Error(data.error||'Recording was not published.');
       rememberAuditRecording(ref,data.url);invalidateSavedAuditRecording(ref);setAudioRevisions(old=>({...old,[ref]:data.url}));
       player.acceptPublished(ref,trial.url,{url:data.url,ref:data.recordingRef||ref},trial.timing);
-      if(data.metadataAvailable===true)setPushedOverrideEvidence(old=>({...old,[ref]:{url:data.url,evidence:{overrides:data.overrides||{},metadataAvailable:true}}}));
+      if(data.metadataAvailable===true)setPushedOverrideEvidence(old=>({...old,[ref]:{url:data.url,evidence:{overrides:data.overrides||{},metadataAvailable:true,voice:data.voice||null,createdAt:data.createdAt||null,timingVersion:data.timingVersion??null}}}));
       // A plain regeneration changes no review decisions. A combined take
       // records the precise normalized readings only after the audio is saved.
       const decisions=trial.corrections.map(c=>({word:c.word,action:'occurrence',payload:{verse:{ref,book:unit.book,chapter:unit.chapter,verse:unit.verse,occurrence:c.occurrence},result:'fix',ipa:c.reading}}));

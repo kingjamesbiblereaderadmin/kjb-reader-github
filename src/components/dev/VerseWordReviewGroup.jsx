@@ -7,6 +7,7 @@ import {mergeAuditIpaEstimate} from '@/lib/tts/phonemeDecode';
 import {getSavedAuditRecording,invalidateSavedAuditRecording} from '@/lib/tts/savedAuditRecording';
 import {loadSavedOverrideEvidence} from '@/lib/tts/phonemeDetect';
 import {focusAuditPanel} from '@/lib/tts/auditPanelFocus';
+import {auditRecordingIdentity} from '@/lib/tts/auditRecordingIdentity';
 
 // Clicking printed words opens exact occurrence editors.
 // Evidence inspection uses this same verse and never changes the search.
@@ -70,6 +71,7 @@ export default function VerseWordReviewGroup({unit,cards,shared,focusRequest,onF
   const verified=savedEvidence?.key===evidenceKey?savedEvidence:null;
   const evidence=overrideEvidence||verified?.evidence||(!revision?acoustic.overrideEvidence:null);
   const recordingPhase=evidence?'done':verified?.phase||'loading';
+  const identity=auditRecordingIdentity(evidence);
   const referenceIpa=useMemo(()=>previewVerseIpa(unit,marks,evidence,trialCorrections||[]),[unit.ref,unit.text,marks,evidence,trialCorrections]);
   const ipaPreview=useMemo(()=>{
     const readings=new Map(referenceIpa);
@@ -86,6 +88,10 @@ export default function VerseWordReviewGroup({unit,cards,shared,focusRequest,onF
   return <section ref={cardRef} onFocusCapture={onFocus} onPointerDownCapture={onFocus} aria-label={displayRef(unit)+' word review'} className={"audit-verse-card "+(activePlayer?"audit-verse-active":"")}>
     <div className="audit-verse-header"><h3 className="audit-reference-title">{referenceSelector||displayRef(unit)}</h3>{headerControls}</div>
     <div className="audit-verse-reading">
+      <div className="audit-recording-identity" aria-label="Saved reader recording details">
+        <span className="audit-recording-voice" title={identity.voice||'No verified voice metadata'}>{recordingPhase==='loading'?'Checking saved voice…':identity.label}</span>
+        <span>{identity.savedAt?<>Saved <time dateTime={identity.savedAt.toISOString()}>{new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short'}).format(identity.savedAt)}</time></>:recordingPhase!=='loading'?'Saved date unknown':null}</span>
+      </div>
       {activePlayer?React.cloneElement(activePlayer,{ipaPreview,reviewActions}):<>
         <p className="audit-verse-text">{highlighted}{text.slice(offset)}</p>
         {reviewActions}

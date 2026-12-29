@@ -80,7 +80,7 @@ export async function loadSavedOverrideEvidence(unit,recording,signal){
   const response=await ipaDeadline('Saved override lookup',20000,signal,()=>base44.functions.invoke('wordAuditEvidence',{mode:'overrides',ref:unit.ref,text:unit.text,recordingRef:actual.ref,url:actual.url}));
   const evidence=response.data??response;
   if(evidence.error||evidence.url!==actual.url)throw new Error(evidence.error||'Exact recording metadata unavailable.');
-  const result={overrides:evidence.overrides||{},metadataAvailable:evidence.metadataAvailable===true};
+  const result={overrides:evidence.overrides||{},metadataAvailable:evidence.metadataAvailable===true,voice:evidence.voice||null,createdAt:evidence.createdAt||null,timingVersion:evidence.timingVersion??null};
   if(overrideEvidenceCache.size>=150)overrideEvidenceCache.delete(overrideEvidenceCache.keys().next().value);
   overrideEvidenceCache.set(key,result);
   return result;

@@ -53,7 +53,7 @@ export default async function(req) {
         metadataAvailable=true;
       }
     }catch{}
-    if(mode==='overrides')return Response.json({ref:clip.ref,url:clip.url,overrides,metadataAvailable});
+    if(mode==='overrides')return Response.json({ref:clip.ref,url:clip.url,voice:clip.voice||null,createdAt:clip.created_date||null,timingVersion:clip.timing_version??null,overrides,metadataAvailable});
     const timingPages=await Promise.all(candidates.map(candidate=>db.entities.AudioTiming.filter({ref:candidate,audio_url:clip.url,voice:clip.voice},{sort:'-created_date',limit:10})));
     const timings=timingPages.flatMap(items);
     const timing=timings.find(r=>sameRef(r.ref,ref) && Array.isArray(r.words));
