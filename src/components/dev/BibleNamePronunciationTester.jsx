@@ -180,7 +180,17 @@ export default function BibleNamePronunciationTester() {
   const revisitedUnit=revisit?.ref?scopeUnits.find(u=>u.ref===revisit.ref):null;
   const selectedUnit=revisitedUnit||(filteredRefs&&!singleWordBrowse&&!(wordLayout==='word'&&!readingOrder&&!pickedRef)?selectedAuditUnit(matchedUnits,pickedRef):null);
   const includeReviewedUnit=!!(revisitedUnit&&revisit.includeReviewed);
-  const unitNeighbours=unit=>auditScopedNeighbours(scopeUnits,matchedUnits,unit?.ref,u=>u.ref);
+  const unitNavigationByRef=useMemo(()=>{
+    const pending=new Set(matchedUnits.map(u=>u.ref)),navigation=new Map();
+    let next;
+    for(let i=scopeUnits.length-1;i>=0;i--){
+      const unit=scopeUnits[i];
+      navigation.set(unit.ref,{index:i,previous:scopeUnits[i-1],next});
+      if(pending.has(unit.ref))next=unit;
+    }
+    return navigation;
+  },[scopeUnits,matchedUnits]);
+  const unitNeighbours=unit=>unitNavigationByRef.get(unit?.ref)||{index:-1};
   const approvalTarget=selectedUnit||player.state.row;
   const approvalPlan=useMemo(()=>planUnitApproval(words,approvalTarget,marks),[words,approvalTarget,marks]);
   const coordinatedRefs=useMemo(()=>selectedUnit?new Set([selectedUnit.ref]):filteredRefs,[selectedUnit,filteredRefs]);
@@ -642,7 +652,7 @@ export default function BibleNamePronunciationTester() {
       onAdd={card=>addReviewWord(group,card)}
       busy={detecting} setBusy={setDetecting} revision={audioRevisions[unit.ref]} epoch={temporaryEpoch} scope={key}
       acoustic={ipaQueue.resultFor(ipaJob)}
-      overrideEvidence={pushedOverrideEvidence[unit.ref]&&pushedOverrideEvidence[unit.ref].url===audioRevisions[unit.ref]?pushedOverrideEvidence[unit.ref]?.evidence:isPlaying&&!player.state.trial&&activeOverrideEvidence?.ref===unit.ref&&activeOverrideEvidence?.url===player.state.recording?.url?activeOverrideEvidence.evidence:null}
+      overrideEvidence={pushedOverrideEvidence[unit.ref]&&pushedOverrideEvidence[unit.ref].url===audioRevisions[unit.ref]?pushedOverrideEvidence[unit.ref]?.evidence:isPlaying&&!player.state.trial&&activeOverrideEvidence?.ref===unit.ref&&activeOverrideEvidence?.url===player.state.recording?.url&&(!audioRevisions[unit.ref]||audioRevisions[unit.ref]===activeOverrideEvidence.url)?activeOverrideEvidence.evidence:null}
       trialCorrections={isPlaying&&player.state.trial&&regenerated[unit.ref]?.url===player.state.trialUrl?regenerated[unit.ref]?.corrections:undefined}
       autoInspect={autoAudioIpa} onFocus={()=>setIpaFocus(key)} onRetryIpa={()=>ipaQueue.retry(ipaJob?.key)}
       regeneration={regenerateControls(unit,anchor?.key)} renderEditor={(card,evidence,phase)=>renderWordEditor(card,anchor?.key,evidence,phase)}/>;

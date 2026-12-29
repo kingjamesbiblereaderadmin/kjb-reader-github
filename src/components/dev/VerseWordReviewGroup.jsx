@@ -60,7 +60,7 @@ export default function VerseWordReviewGroup({unit,cards,shared,headerControls,r
   const candidates=useMemo(()=>unitReviewCandidates(wordIndex,unit),[wordIndex,unit.ref,unit.text]);
   const byKey=useMemo(()=>new Map(candidates.map(c=>[c.row.word+'#'+c.row.refs[c.index].occurrence,c])),[candidates]);
   const verified=savedEvidence?.key===evidenceKey?savedEvidence:null;
-  const evidence=overrideEvidence||verified?.evidence||acoustic.overrideEvidence;
+  const evidence=overrideEvidence||verified?.evidence||(!revision?acoustic.overrideEvidence:null);
   const recordingPhase=evidence?'done':verified?.phase||'loading';
   const referenceIpa=useMemo(()=>previewVerseIpa(unit,marks,evidence,trialCorrections||[]),[unit.ref,unit.text,marks,evidence,trialCorrections]);
   const ipaPreview=useMemo(()=>{
