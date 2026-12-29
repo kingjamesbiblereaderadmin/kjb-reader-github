@@ -150,8 +150,13 @@ export function matchesAuditWord(row,terms,exact=true){
 // A reference/section constraint must intersect the word search, including
 // a single exact term. A word search finds every matching spoken unit;
 // an empty search retains the ordinary per-word inventory browser.
-export function auditWordSearchRefs(rows,terms,exact=true,scope=null){
+export function auditWordSearchRefs(rows,terms,exact=true,scope=null,mode='all'){
   if(!terms.length)return scope;
+  if(mode==='either'){
+    const refs=new Set();
+    for(const row of rows)if(matchesAuditWord(row,terms,exact))for(const v of row.refs)if(!scope||scope.has(v.ref))refs.add(v.ref);
+    return refs;
+  }
   let refs=scope===null?null:new Set(scope);
   for(const term of terms){
     const found=new Set(rows.filter(row=>matchesAuditWord(row,[term],exact)).flatMap(row=>row.refs.map(v=>v.ref)));
@@ -173,4 +178,18 @@ export function selectedAuditUnit(units,pickedRef){
 export function longestAuditUnits(units){
   return units.map((unit,index)=>({unit,index,length:wordTokens(unit.text).length}))
     .sort((a,b)=>b.length-a.length||a.index-b.index).map(item=>item.unit);
+}
+
+// Report each searched term under the same category, unit and status filters
+// as the review cards. Missing terms are represented as zero, never as
+// unrelated results or already-reviewed filler.
+export function auditSearchTermCounts(rows,terms,exact,scope,matches){
+  return terms.map(term=>{
+    let count=0;
+    for(const row of rows){
+      if(!matchesAuditWord(row,[term],exact))continue;
+      for(const v of row.refs)if((!scope||scope.has(v.ref))&&matches(row,v))count++;
+    }
+    return {term,count};
+  });
 }

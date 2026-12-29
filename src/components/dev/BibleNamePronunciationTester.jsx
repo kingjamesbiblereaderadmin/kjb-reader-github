@@ -4,7 +4,7 @@ import { getBibleData } from '@/lib/bibleCache';
 import { BIBLE_BOOKS } from '@/lib/bibleData';
 import { fetchChapterSync, resolveSubscript, resolveColophon, resolveEndMarker } from '@/lib/bibleApi';
 import { loadOverrides } from '@/lib/bibleTextOverrides';
-import { AUDIT_SECTIONS, matchesAuditReference, collectAuditUnits, readingAuditPage, matchesAuditSection, sectionTextMatches, orderedAuditMatches, matchesAuditPhrase, auditWordSearchTerms, matchesAuditWord, auditWordSearchRefs, selectedAuditUnit, createAuditReviewMatcher, auditReviewRefs, longestAuditUnits } from '@/lib/tts/verseIpaReview';
+import { AUDIT_SECTIONS, matchesAuditReference, collectAuditUnits, readingAuditPage, matchesAuditSection, sectionTextMatches, orderedAuditMatches, matchesAuditPhrase, auditWordSearchTerms, matchesAuditWord, auditWordSearchRefs, selectedAuditUnit, createAuditReviewMatcher, auditReviewRefs, longestAuditUnits, auditSearchTermCounts } from '@/lib/tts/verseIpaReview';
 import { buildWordList, displayRef, occurrenceLabel, occurrenceKey, printedText, printedWordRoot, verseMark, verseStatus, reviewCounts, fixLines, planUnitApproval, unitReviewCandidates } from '@/lib/tts/wordAudit';
 import { auditNoteUnits } from '@/lib/tts/auditNoteUnits';
 import useRecordedVersePlayer from '@/hooks/useRecordedVersePlayer';
@@ -14,6 +14,7 @@ import {auditIpaJob,orderAuditIpaJobs} from '@/lib/tts/auditIpaQueue';
 import {loadSavedOverrideEvidence} from '@/lib/tts/phonemeDetect';
 import {recordedWordReading} from '@/lib/tts/auditOverrideIndicator';
 import {canApproveAuditUnit,nextPublishedReviewIndex} from '@/lib/tts/auditPublishedTrial';
+import {applyReviewEvent} from '@/lib/tts/wordAuditEvents';
 import useWordAuditReview from '@/hooks/useWordAuditReview';
 import { rememberAuditRecording } from '@/lib/tts/offlineAudio';
 import {invalidateSavedAuditRecording} from '@/lib/tts/savedAuditRecording';
@@ -151,8 +152,8 @@ export default function BibleNamePronunciationTester() {
     return refs;
   },[units,reference,section,sectionText]);
   const sharedRefs = useMemo(()=>{
-    const sameUnit=auditWordSearchRefs(categoryWords,searchTerms,matchWord,referenceRefs);
-    if(searchTerms.length<2)return sameUnit;
+    const sameUnit=auditWordSearchRefs(categoryWords,searchTerms,matchWord,referenceRefs,multiMode==='either'?'either':'all');
+    if(searchTerms.length<2||multiMode==='either')return sameUnit;
     if(multiMode==='any'||(multiMode==='auto'&&(/[,;]/.test(find)||!matchWord)))return sameUnit;
     const phrase=new Set(units.filter(u=>sameUnit.has(u.ref)&&matchesAuditPhrase(u,find.replace(/[,;]+/g," "))).map(u=>u.ref));
     return multiMode==='phrase'||phrase.size?phrase:sameUnit;
@@ -171,6 +172,7 @@ export default function BibleNamePronunciationTester() {
     });
   },[categoryWords,after,find,matchWord,searchTerms,sharedRefs,referenceRefs,reference,sectionText,readingOrder,effectiveSort]);
   const filteredRefs=useMemo(()=>auditReviewRefs(searchRows,sharedRefs,matchesReview),[searchRows,sharedRefs,matchesReview]);
+  const termCounts=useMemo(()=>searchTerms.length>1?auditSearchTermCounts(searchRows,searchTerms,matchWord,sharedRefs,matchesReview):[],[searchRows,searchTerms,matchWord,sharedRefs,matchesReview]);
   const orderedUnits=useMemo(()=>sort==='longest'?longestAuditUnits(units):units,[sort,units]);
   const rawUnitRefs=useMemo(()=>{
     if(!readingOrder&&!sharedRefs)return null;
@@ -320,13 +322,13 @@ export default function BibleNamePronunciationTester() {
   };
 
   const matchingVerses=row=>matchingAuditVerses(row.refs,coordinatedRefs,v=>matchesReview(row,v));
-  const navigateVerse = (row, index, backward=false,playOnNavigate=true) => {
+  const navigateVerse = (row, index, backward=false,playOnNavigate=true,afterReview=false) => {
     if (!row.refs[index]) return;
     requestFocus({ref:row.refs[index].ref,word:row.word,kind:'header'});
     if(changedVerse(row.refs[resolveIndex(row,null)]?.ref,row.refs[index].ref))closeTemporaryReview();
     setPushFeedback(old=>Object.fromEntries(Object.entries(old).filter(([,f])=>f.card?.row.word!==row.word)));
     setRefIndex(prev => ({ ...prev, [row.word]: index }));
-    setRevisit(eligibleIndices(row).includes(index)?null:{word:row.word,index});
+    setRevisit(afterReview||eligibleIndices(row).includes(index)?null:{word:row.word,index});
     if(!playOnNavigate||backward&&player.queue?.active){player.stop();return;}
     if (active?.auditWord === row.word && !player.state.trial) {
       if(active.ref===row.refs[index].ref)return;
@@ -335,18 +337,21 @@ export default function BibleNamePronunciationTester() {
     } else if (active?.auditWord === row.word) player.stop();
   };
 
-  const mark = (row, verse, result, ipa = '', silent = false) => {
+  const mark = (row, verse, result, ipa = '', silent = false,advance=false) => {
     const preserveFix=result==='pass'&&verseMark(marks[row.word],verse.ref,verse.occurrence)?.result==='fix';
     if(!preserveFix&&!record(row.word,'occurrence',{verse:{ref:verse.ref,book:verse.book,chapter:verse.chapter,verse:verse.verse,occurrence:verse.occurrence,occurrenceCount:verse.occurrenceCount},result,ipa}))return false;
     if(!silent)setStatus(preserveFix?'Reviewed '+occurrenceLabel(verse)+'; saved fix retained.':result === 'fix' ? 'Marked Fix for ' + occurrenceLabel(verse) : result === 'pass' ? 'Passed only ' + occurrenceLabel(verse) : 'Cleared ' + occurrenceLabel(verse));
-    if(result==='pass'&&!silent)advanceAfterPublishedReview(verse,row,verse,false);
+    if(result==='pass'&&!silent){
+      const nextMarks=preserveFix?marks:applyReviewEvent(marks,{word:row.word,action:'occurrence',verse,result,ipa});
+      advanceAfterReview(verse,row,verse,false,advance,nextMarks);
+    }
     return true;
   };
 
   const approveVerse=(row,verse)=>{
     if(!record(row.word,'versePass',{verse:{ref:verse.ref,book:verse.book,chapter:verse.chapter,verse:verse.verse}}))return;
     setStatus('Passed all occurrences of '+row.word+' in '+displayRef(verse)+'; saved fixes retained.');
-    advanceAfterPublishedReview(verse,row,verse,true);
+    advanceAfterReview(verse,row,verse,true,true,applyReviewEvent(marks,{word:row.word,action:'versePass',verse}));
   };
   const approveAll = row => {
     if(!record(row.word,'all',{}))return;
@@ -453,12 +458,12 @@ export default function BibleNamePronunciationTester() {
       setWordCursor({word:row?.word||'',index:current*PAGE_SIZE});
     }else if(wordByWord)setPage(Math.floor(Math.min(wordPosition,Math.max(0,rows.length-1))/PAGE_SIZE));
   });
-  const moveWord=(row,backward=false)=>{
+  const moveWord=(row,backward=false,nextIndex)=>{
     if(!row)return;
     const index=rows.findIndex(w=>w.word===row.word);
     const scope=scopedIndices(row);
     const pending=eligibleIndices(row);
-    const target=backward?(scope.includes(refIndex[row.word])?refIndex[row.word]:scope.at(-1)):pending[0];
+    const target=nextIndex??(backward?(scope.includes(refIndex[row.word])?refIndex[row.word]:scope.at(-1)):pending[0]);
     const priorWords=new Set(browseRows.slice(0,browseRows.indexOf(row)).map(w=>w.word));
     const cursorIndex=index>=0?index:rows.filter(w=>priorWords.has(w.word)).length;
     changeView(()=>{
@@ -487,30 +492,37 @@ export default function BibleNamePronunciationTester() {
     setRevisit(backward||!filteredRefs?{ref:unit.ref,includeReviewed:backward}:null);
     if(wasPlaying)player.play(unit);else player.stop();
   };
-  const advanceAfterPublishedReview=(unit,row,verse,wholeVerse,force=false)=>{
+  const advanceAfterReview=(unit,row,verse,wholeVerse,force=false,nextMarks=marks)=>{
     const published=heldPublications.find(f=>f.phase==='success'&&f.unit?.ref===unit.ref);
     if(!published&&!force)return;
-    // The published card may have been removed from pending results by its
-    // correction, so use its exact original occurrence to find the next one.
+    // Choose against the decisions just saved, not the stale pre-click list.
+    // The live state update may remove the current row or the entire verse.
+    const postMatch=createAuditReviewMatcher(nextMarks,new Map(),show,readingOrder);
     const anchor=row||published?.card?.row;
     const at=anchor?(verse?anchor.refs.findIndex(v=>v.ref===verse.ref&&v.occurrence===verse.occurrence):published?.card?.index??anchor.refs.findIndex(v=>v.ref===unit.ref)):-1;
-    const eligible=anchor?scopedIndices(anchor).filter(i=>matchesReview(anchor,anchor.refs[i])):[];
+    const eligible=anchor?scopedIndices(anchor).filter(i=>postMatch(anchor,anchor.refs[i])):[];
     const next=anchor&&at>=0?nextPublishedReviewIndex(anchor.refs,at,eligible,wholeVerse):undefined;
+    const nextUnit=()=>{
+      // Only status modes depending on the whole word can remove additional
+      // references after this local approval; re-evaluate their scope.
+      if(show!=='partial'&&show!=='passed')return unitNeighbours(unit).next;
+      const eligibleRefs=auditReviewRefs(searchRows,rawUnitRefs,postMatch);
+      const i=scopeUnits.findIndex(v=>v.ref===unit.ref);
+      return i<0?undefined:scopeUnits.slice(i+1).find(v=>eligibleRefs?.has(v.ref));
+    };
     dismissPush('combined|'+unit.ref);
     if(player.queue?.active&&active?.ref===unit.ref&&(wholeVerse||next==null||anchor?.refs[next]?.ref!==unit.ref)){
-      requestFocus({active:true,kind:'header'});
-      player.finishReview();
-      return;
+      requestFocus({active:true,kind:'header'});player.finishReview();return;
     }
     if((selectedUnit||readingOrder)&&wholeVerse){
-      const target=unitNeighbours(unit).next;
+      const target=nextUnit();
       if(target){moveSharedUnit(target,false,false);return;}
+      // Do not wrap to a previous unit when the current order is exhausted.
+      player.stop();closeTemporaryReview();setRevisit(null);setPickedRef('all');return;
     }
     if(anchor&&next!=null){
       const target=anchor.refs[next];
       if(player.queue?.active&&active?.ref===target.ref){
-        // A repeated word in the same verse uses the exact current audio.
-        // Keep the review queue and move its selected occurrence only.
         player.retargetReviewOccurrence(target);
         setRefIndex(prev=>({...prev,[anchor.word]:next}));
         requestFocus({ref:target.ref,word:anchor.word,occurrence:target.occurrence,kind:'word'});
@@ -518,19 +530,21 @@ export default function BibleNamePronunciationTester() {
       }
       if(selectedUnit||readingOrder){
         if(target.ref===unit.ref){
-          // Stay inside the same printed verse and focus its next repeat.
           setPickedRef(unit.ref);setRefIndex(prev=>({...prev,[anchor.word]:next}));
           requestFocus({ref:target.ref,word:anchor.word,occurrence:target.occurrence,kind:'word'});
         }else moveSharedUnit(target,false,false);
-      }else navigateVerse(anchor,next,false,false);
+      }else navigateVerse(anchor,next,false,false,true);
       return;
     }
     if(selectedUnit||readingOrder){
-      const target=unitNeighbours(unit).next;
+      const target=nextUnit();
       if(target){moveSharedUnit(target,false,false);return;}
     }else if(wordByWord&&anchor){
-      const nextWord=auditScopedNeighbours(browseRows,rows,anchor.word,w=>w.word).next;
-      if(nextWord){moveWord(nextWord);return;}
+      const atWord=browseRows.indexOf(anchor);
+      for(const candidate of browseRows.slice(atWord+1)){
+        const index=scopedIndices(candidate).find(i=>postMatch(candidate,candidate.refs[i]));
+        if(index!=null){moveWord(candidate,false,index);return;}
+      }
     }
     player.stop();setRevisit(null);
   };
@@ -545,11 +559,12 @@ export default function BibleNamePronunciationTester() {
     requestFocus({active:true,kind:'header'});
     player.continueAfterReview();
   };
-  const approveWholeUnit=(unit,plan,advance=false)=>{
+  const approveWholeUnit=(unit,plan,anchor)=>{
     if(!canApproveAuditUnit({ready,applying,regenerating:regenActive,unit,plan,playback:player.state}))return;
     if(!recordBatch(plan.events))return;
     setStatus('Approved '+plan.total+' word '+(plan.total===1?'occurrence':'occurrences')+' in '+displayRef(unit)+'; existing fixes retained.');
-    advanceAfterPublishedReview(unit,null,null,true,advance);
+    const nextMarks=plan.events.reduce((state,event)=>applyReviewEvent(state,{word:event.word,action:event.action,...event.payload}),marks);
+    advanceAfterReview(unit,anchor?.row,anchor?.row.refs[anchor.index],true,true,nextMarks);
   };
   const selectHistoryCategory = React.useCallback((row,scope)=>matchesCategory(row,scope,excludedCategories,customList),[excludedCategories,customList]);
   const changeExclusions = value=>changeView(()=>{setExcludedCategories(value);setWordCursor({word:'',index:0});setPage(0);});
@@ -614,7 +629,7 @@ export default function BibleNamePronunciationTester() {
           const preferred={word:row.word,occurrence:verse.occurrence,...(mode==='original'?{original:true}:mode==='ipa'?{ipa:inputValue.trim()}:mode==='convert'?{respell:inputValue.trim()}:{directRespell:inputValue})};
           regenerateUnit(verse,pendingCorrections(verse,preferred));
         }}>{tryLabel}</button>
-        <button type="button" className={passButton} title="Approve the saved pronunciation of this occurrence without regenerating audio"  aria-label={'Pass '+name+' occurrence '+verse.occurrence} disabled={!ready||!!applying} onClick={()=>mark(row,verse,'pass')}><Check className="w-3.5 h-3.5"/>Pass saved</button>
+        <button type="button" className={passButton} title="Approve the saved pronunciation of this occurrence without regenerating audio"  aria-label={'Pass '+name+' occurrence '+verse.occurrence} disabled={!ready||!!applying} onClick={()=>mark(row,verse,'pass','',false,rowKey===anchorKey)}><Check className="w-3.5 h-3.5"/>Pass saved</button>
         {entered&&<button type="button" title="Discard this draft, keep saved pronunciation" className="text-xs text-muted-foreground underline px-1" onClick={()=>clearEntered([draftKey])}>Undo edit</button>}
       </div>
       <details className="audit-word-options">
@@ -702,8 +717,7 @@ export default function BibleNamePronunciationTester() {
       {canPlayAllAuditVerses(queueUnits)&&<button type="button" className={playButton+' audit-action-play-all'} title={queueLabel+'; pause for review after each'} aria-label={queueLabel} onClick={()=>{requestFocus({ref:queueUnits[0]?.ref,word:anchor?.row.word,kind:'play'});player.playAll(queueUnits);}}><Play className="h-3.5 w-3.5"/>Play all {queueUnits.length}</button>}
       {isPlaying&&player.state.trial&&<button type="button" className={button} title="Replay the existing saved recording for comparison, without discarding the trial" onClick={()=>{requestFocus({key,ref:unit.ref,kind:'play'});player.replayCurrent();}}>Replay original</button>}
       {anchor&&!gate&&<button type="button" title={'Pass only '+anchor.row.word+' in this verse; other words unchanged'} className={passButton} disabled={!ready||!!applying} onClick={()=>approveVerse(anchor.row,anchor.row.refs[anchor.index])}><Check className="w-4 h-4"/>Pass {unit.verse>0?'verse':'section'}{cards.length>1?' ('+anchor.row.word+')':''}</button>}
-      {currentApproval&&<button type="button" onClick={()=>approveWholeUnit(unit,currentApproval)} disabled={approvalDisabled||!currentApproval.remaining} className={approveButton} title={currentApproval.total===1?'Approve word':'Approve all words in this section'} aria-label={currentApproval.remaining?(currentApproval.total===1?'Approve word':'Approve all words'):(currentApproval.total===1?'Word reviewed':'All words reviewed')}><Check className="w-4 h-4"/>{currentApproval.remaining?(currentApproval.total===1?'Approve word':'Approve all'):(currentApproval.total===1?'Word reviewed':'All reviewed')}</button>}
-      {currentApproval&&selectedUnit&&matchedUnits.length>1&&<button type="button" className={approveButton} disabled={approvalDisabled||!unitNav.next} onClick={()=>approveWholeUnit(unit,currentApproval,true)}><Check className="w-4 h-4"/>{currentApproval.total===1?'Approve & next':'Approve all & next'}</button>}
+      {currentApproval&&<button type="button" onClick={()=>approveWholeUnit(unit,currentApproval,anchor)} disabled={approvalDisabled||!currentApproval.remaining} className={approveButton} title={currentApproval.total===1?'Approve word and advance':'Approve all words in this section and advance'} aria-label={currentApproval.remaining?(currentApproval.total===1?'Approve word':'Approve all words'):(currentApproval.total===1?'Word reviewed':'All words reviewed')}><Check className="w-4 h-4"/>{currentApproval.remaining?(currentApproval.total===1?'Approve word':'Approve all'):(currentApproval.total===1?'Word reviewed':'All reviewed')}</button>}
           {gate&&<>
             <button type="button" disabled={!ready||!!applying||!!player.queue.unavailable} className={passButton} onClick={()=>continueQueue(true)}>Pass this verse &amp; {player.queue.index+1===player.queue.total?'finish':'continue'}</button>
             <button type="button" disabled={!!applying} className={button} onClick={()=>continueQueue(false)}>Continue without approval</button>
@@ -772,9 +786,10 @@ export default function BibleNamePronunciationTester() {
         </label>
         {searchTerms.length>1&&<label className="audit-field">Multiple-word matching
           <select value={multiMode} onChange={e=>changeView(()=>{setMultiMode(e.target.value);setWordCursor({word:'',index:0});setPickedRef('');setPage(0);})} className="audit-input">
-            <option value="auto">Automatic (phrase or comma-separated words)</option>
+            <option value="auto">Automatic (comma = all words together)</option>
             <option value="phrase">Exact phrase</option>
-            <option value="any">Words in the same unit (any order)</option>
+            <option value="any">All words in the same verse / section</option>
+            <option value="either">Any searched word (separate matches)</option>
           </select>
         </label>}
         </div>
@@ -823,6 +838,9 @@ export default function BibleNamePronunciationTester() {
         </details>
       </div>
       {find.trim() && <p role="status" className="text-xs text-muted-foreground">{matchWord ? 'Exact word' : 'Partial word'} search for “{find.trim()}”: {total.toLocaleString()} match{total === 1 ? '' : 'es'} within the selected categories, exclusions and review status.{show==='unmarked'&&' Passed or fixed occurrences are hidden from normal results; use Previous to revisit them.'}{!total&&' No matching results under these filters. Try Show → All words, Category → All words, or clear the reference/section and exclusions.'}</p>}
+      {termCounts.length>0&&<div className="audit-search-term-counts" aria-label="Matching occurrences by searched word">
+        {termCounts.map(({term,count})=><span key={term} className={'audit-count-chip '+(count?'audit-count-occurrence':'audit-count-none')}><b>{term}</b> · {count?count.toLocaleString()+' '+(count===1?'occurrence':'occurrences'):'None'}</span>)}
+      </div>}
       {category === 'custom' && <label className="audit-field audit-filter-card">Names or words (one per line, or separated by commas)
         <textarea value={custom} onChange={e=>changeView(()=>{setCustom(e.target.value);setWordCursor({word:'',index:0});setPickedRef('');setPage(0);})} rows={4} className="audit-input" />
       </label>}
