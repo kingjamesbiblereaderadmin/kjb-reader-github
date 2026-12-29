@@ -357,3 +357,10 @@
 .audit-recording-voice{font-weight:700;border-radius:.35rem;padding:.2rem .45rem;background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;}
 .dark .audit-recording-voice{background:#1e3a8a;color:#dbeafe;border-color:#60a5fa;}
 .audit-verse-header:focus-visible,.audit-header-actions:focus-visible,.audit-word-editor:focus-visible{outline:2px solid #60a5fa;outline-offset:3px;}
+.audit-history-filters{grid-template-columns:repeat(auto-fit,minmax(min(100%,12.5rem),1fr));align-items:end;}
+.audit-history-filters .audit-field{min-width:0;}
+.audit-history-reset{align-self:end;justify-self:start;}
+.audit-history-times{display:flex;flex-wrap:wrap;gap:.3rem .9rem;margin-top:.3rem;}
+.audit-history-time{display:inline-flex;flex-wrap:wrap;gap:.15rem .25rem;font-size:.72rem;line-height:1.45;color:hsl(var(--muted-foreground));}
+.audit-history-time-source{font-style:italic;}
+.audit-history-occurrence{display:flex;flex-direction:column;gap:.3rem;border:1px solid hsl(var(--border));border-radius:.6rem;padding:.7rem;}
