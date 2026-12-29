@@ -40,15 +40,29 @@ export function auditOccurrenceNeighbours(refs,scope,pending,index){
   };
 }
 
-// Show positions relative to the active filters. A deliberately reopened
-// reviewed occurrence has a separate, clearly labelled unfiltered position.
+// Always retain the filtered denominators. Revisiting a hidden occurrence
+// does not add it back to the active results or swap to a different total.
 export function auditFilteredPosition(refs,index,scope,eligible){
-  const outsideFilter=!eligible.includes(index);
-  const positions=outsideFilter?scope:eligible;
+  const occurrence=eligible.indexOf(index)+1;
   const current=refs[index]?.ref;
-  const verses=[...new Set(positions.map(i=>refs[i]?.ref).filter(Boolean))];
-  return {outsideFilter,occurrence:positions.indexOf(index)+1,occurrences:positions.length,
-    verse:verses.indexOf(current)+1,verses:verses.length};
+  const verses=[...new Set(eligible.map(i=>refs[i]?.ref).filter(Boolean))];
+  const verse=verses.indexOf(current)+1,outsideFilter=!occurrence;
+  return {outsideFilter,occurrence,occurrences:eligible.length,verse,verses:verses.length,
+    originalOccurrence:outsideFilter?scope.indexOf(index)+1:null,
+    originalOccurrences:outsideFilter?scope.length:null};
+}
+
+export function auditCounterText(position,total){
+  return (position>0?position.toLocaleString():'—')+'/'+total.toLocaleString();
+}
+
+// Selecting a recording can change the visual layout, but not the search
+// semantics or the total produced by the active review filter.
+export function auditReadingScope({termCount,hasReference,sort}){
+  const singleWord=termCount===1&&!hasReference&&(sort==='auto'||sort==='az');
+  const hasUnitSearch=hasReference||termCount>0;
+  const readingOrder=termCount>1||sort==='reading'||sort==='longest'||(sort==='auto'&&hasUnitSearch&&!singleWord);
+  return {singleWord,hasUnitSearch,readingOrder};
 }
 
 // A selected unit may use the same cursor as a deliberate revisit. The
@@ -71,9 +85,10 @@ export function selectAuditNavigationAnchor(cards,target){
 // word in the current unit, then its eligible occurrences elsewhere.
 export function auditWordTarget(refs,scope,eligible,currentRef,backward=false,remembered){
   const candidates=backward?scope:eligible;
-  if(remembered!=null&&candidates.includes(remembered)&&refs[remembered]?.ref===currentRef)return remembered;
+  if(remembered!=null&&candidates.includes(remembered))return remembered;
+  const pendingHere=eligible.find(i=>refs[i]?.ref===currentRef);
+  if(pendingHere!=null)return pendingHere;
   const same=candidates.find(i=>refs[i]?.ref===currentRef);
   if(same!=null)return same;
-  if(backward&&candidates.includes(remembered))return remembered;
-  return backward?candidates.at(-1):candidates[0];
+  return eligible[0]??candidates[0];
 }

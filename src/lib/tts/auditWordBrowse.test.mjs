@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {resolveAuditWordPosition,auditWordNeighbours,auditScopedNeighbours,auditOccurrenceNeighbours,auditFilteredPosition,isAuditOutsideFilter,selectAuditNavigationAnchor,auditWordTarget} from './auditWordBrowse.js';
+import {resolveAuditWordPosition,auditWordNeighbours,auditScopedNeighbours,auditOccurrenceNeighbours,auditFilteredPosition,isAuditOutsideFilter,selectAuditNavigationAnchor,auditWordTarget,auditCounterText,auditReadingScope} from './auditWordBrowse.js';
 const rows=(...words)=>words.map(word=>({word}));
 test('a start cursor includes the requested word and advances to the next eligible word if it is reviewed',()=>{
  assert.equal(resolveAuditWordPosition(rows('city','civil','clay'),{word:'city',index:0}),0);
@@ -42,9 +42,9 @@ test('previous occurrence includes a reviewed repeat; previous verse jumps to th
 test('player counter uses filtered occurrence and verse totals, with separate positions for deliberate revisits',()=>{
  const refs=['A','A','B','C','C'].map(ref=>({ref}));
  const scope=[0,1,2,3,4],eligible=[2,4];
- assert.deepEqual(auditFilteredPosition(refs,4,scope,eligible),{outsideFilter:false,occurrence:2,occurrences:2,verse:2,verses:2});
- assert.deepEqual(auditFilteredPosition(refs,1,scope,eligible),{outsideFilter:true,occurrence:2,occurrences:5,verse:1,verses:3});
- assert.deepEqual(auditFilteredPosition(refs,4,scope,[3,4]),{outsideFilter:false,occurrence:2,occurrences:2,verse:1,verses:1});
+ assert.deepEqual(auditFilteredPosition(refs,4,scope,eligible),{outsideFilter:false,occurrence:2,occurrences:2,verse:2,verses:2,originalOccurrence:null,originalOccurrences:null});
+ assert.deepEqual(auditFilteredPosition(refs,1,scope,eligible),{outsideFilter:true,occurrence:0,occurrences:2,verse:0,verses:2,originalOccurrence:2,originalOccurrences:5});
+ assert.deepEqual(auditFilteredPosition(refs,4,scope,[3,4]),{outsideFilter:false,occurrence:2,occurrences:2,verse:1,verses:1,originalOccurrence:null,originalOccurrences:null});
 });
 
 test('ordinary navigation never labels a matching verse as revisiting',()=>{
@@ -76,4 +76,27 @@ test('word navigation prefers a matching occurrence in the same verse and preser
  assert.equal(auditWordTarget(refs,[0,1,2,3],[1,3],'B',true),2);
  assert.equal(auditWordTarget(refs,[0,1,2,3],[1,3],'A',true,1),1);
  assert.equal(auditWordTarget(refs,[0,1,2,3],[],'A'),undefined);
+});
+
+test('back and forward never replace filtered denominators with unfiltered ones',()=>{
+ const refs=['A','A','B','C'].map(ref=>({ref})),scope=[0,1,2,3],eligible=[1,3];
+ const inside=auditFilteredPosition(refs,1,scope,eligible),reviewed=auditFilteredPosition(refs,0,scope,eligible);
+ assert.equal(auditCounterText(inside.occurrence,inside.occurrences),'1/2');
+ assert.equal(auditCounterText(reviewed.occurrence,reviewed.occurrences),'—/2');
+ assert.equal(auditCounterText(reviewed.verse,reviewed.verses),'1/2');
+ assert.equal(auditCounterText(0,0),'—/0');
+});
+test('word browsing restores the last visited eligible occurrence in both directions instead of jumping across all occurrences',()=>{
+ const refs=['A','B','C','C'].map(ref=>({ref})),scope=[0,1,2,3],pending=[1,2,3];
+ assert.equal(auditWordTarget(refs,scope,pending,'A',false,3),3);
+ assert.equal(auditWordTarget(refs,scope,pending,'A',true,3),3);
+ assert.equal(auditWordTarget(refs,scope,pending,'A',false,0),1);
+ assert.equal(auditWordTarget(refs,scope,pending,'A',true,0),0);
+ assert.equal(auditWordTarget(refs,scope,pending,null,true),1);
+});
+test('selecting a single-word result does not convert the search into a different review filter',()=>{
+ assert.deepEqual(auditReadingScope({termCount:1,hasReference:false,sort:'auto',pickedRef:''}),auditReadingScope({termCount:1,hasReference:false,sort:'auto',pickedRef:'GEN:1:1'}));
+ assert.equal(auditReadingScope({termCount:1,hasReference:false,sort:'auto'}).readingOrder,false);
+ assert.equal(auditReadingScope({termCount:1,hasReference:true,sort:'auto'}).readingOrder,true);
+ assert.equal(auditReadingScope({termCount:2,hasReference:false,sort:'auto'}).readingOrder,true);
 });

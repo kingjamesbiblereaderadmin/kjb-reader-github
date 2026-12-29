@@ -89,9 +89,9 @@ export function auditReviewRefs(rows,scope,matches,terms=[],exact=true){
 // Paginate individual printed occurrences, not a list of unique word types.
 // A repeated word must appear at every printed position in reading-order
 // mode. Only materialize the current page even for a full-Bible selection.
-export function readingAuditPage(rows,units,{refs=null,marks={},counts=new Map(),show='all',page=0,pageSize=20,keepUnitsTogether=false}={}){
+export function readingAuditPage(rows,units,{refs=null,marks={},counts=new Map(),show='all',page=0,pageSize=20,keepUnitsTogether=false,reviewReadingOrder=true}={}){
   const byWord=new Map(rows.map(w=>[w.word,w]));
-  const matchesReview=createAuditReviewMatcher(marks,counts,show,true);
+  const matchesReview=createAuditReviewMatcher(marks,counts,show,reviewReadingOrder);
   let total=0,unitPage=0,unitPageSize=0;
   const visible=[];
   const first=page*pageSize,last=first+pageSize;
@@ -120,7 +120,7 @@ export function readingAuditPage(rows,units,{refs=null,marks={},counts=new Map()
     }
   }
   const pageCount=keepUnitsTogether?unitPage+1:Math.max(1,Math.ceil(total/pageSize));
-  if(page>=pageCount)return readingAuditPage(rows,units,{refs,marks,counts,show,page:pageCount-1,pageSize,keepUnitsTogether});
+  if(page>=pageCount)return readingAuditPage(rows,units,{refs,marks,counts,show,page:pageCount-1,pageSize,keepUnitsTogether,reviewReadingOrder});
   return {total,visible,page,pageCount};
 }
 
