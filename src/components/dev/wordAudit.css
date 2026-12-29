@@ -367,3 +367,4 @@
 .audit-search-term-counts{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem;}
 .audit-count-none{background:#f1f5f9;border:1px solid #cbd5e1;color:#475569;}
 .dark .audit-count-none{background:#1e293b;border-color:#475569;color:#cbd5e1;}
+.audit-progress-scope{font-size:.65rem;font-weight:650;color:hsl(var(--muted-foreground));white-space:nowrap;}

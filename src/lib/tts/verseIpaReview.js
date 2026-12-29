@@ -202,3 +202,20 @@ export function auditSearchTermCounts(rows,terms,exact,scope,matches){
     return {term,count};
   });
 }
+
+// The results heading counts the complete filtered search, independently
+// of pagination or an explicitly selected verse. Count repeated printed
+// occurrences separately and deduplicate recording references across words.
+export function auditFilteredTotals(rows,scope,matches){
+  let words=0,occurrences=0;
+  const recordings=new Set();
+  for(const row of rows){
+    let found=false;
+    for(const v of row.refs){
+      if((scope&&!scope.has(v.ref))||!matches(row,v))continue;
+      found=true;occurrences++;recordings.add(v.ref);
+    }
+    if(found)words++;
+  }
+  return {words,occurrences,recordings:recordings.size};
+}

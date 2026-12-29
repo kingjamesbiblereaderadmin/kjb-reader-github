@@ -39,3 +39,14 @@ export function auditOccurrenceNeighbours(refs,scope,pending,index){
     nextVerse:pending.find(i=>i>index&&refs[i].ref!==ref),
   };
 }
+
+// Show positions relative to the active filters. A deliberately reopened
+// reviewed occurrence has a separate, clearly labelled unfiltered position.
+export function auditFilteredPosition(refs,index,scope,eligible){
+  const outsideFilter=!eligible.includes(index);
+  const positions=outsideFilter?scope:eligible;
+  const current=refs[index]?.ref;
+  const verses=[...new Set(positions.map(i=>refs[i]?.ref).filter(Boolean))];
+  return {outsideFilter,occurrence:positions.indexOf(index)+1,occurrences:positions.length,
+    verse:verses.indexOf(current)+1,verses:verses.length};
+}
