@@ -54,6 +54,7 @@ export function combinedUnitEdits(unit,drafts={},respells={},modes={},preferred=
   return {rows,corrections,issues,blocked:issues.length>0||corrections.length>40};
 }
 export const combinedRequest=corrections=>corrections.length?{corrections}:{regenerate:true};
+export const matchesCombinedTrial=(trial,edits)=>!!trial&&!edits.blocked&&trial.requestKey===JSON.stringify(combinedRequest(edits.corrections));
 export const changedVerse=(previous,next)=>!!previous&&!!next&&previous!==next;
 
 

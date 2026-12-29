@@ -25,7 +25,7 @@ import { auditCategoryOptions as categoryOptions, createAuditCategoryMatcher, no
 import AuditCategoryExclusions from '@/components/dev/AuditCategoryExclusions';
 import RecordedVersePlayer from '@/components/dev/RecordedVersePlayer';
 import ReaderPushNotice from '@/components/dev/ReaderPushNotice';
-import {combinedUnitEdits,combinedRequest,changedVerse,groupReviewCards} from '@/lib/tts/auditCombinedReview';
+import {combinedUnitEdits,combinedRequest,matchesCombinedTrial,changedVerse,groupReviewCards} from '@/lib/tts/auditCombinedReview';
 import {prepareAuditTrial,matchingReplayableTrial,replayOrGenerateAuditTrial} from '@/lib/tts/auditTrialRequest';
 import {retainPushCards} from '@/lib/tts/auditPushFeedback';
 import {resolveAuditWordPosition,auditScopedNeighbours,auditOccurrenceNeighbours,auditFilteredPosition,isAuditOutsideFilter,selectAuditNavigationAnchor,auditWordTarget,auditCounterText,auditReadingScope} from '@/lib/tts/auditWordBrowse';
@@ -390,6 +390,7 @@ export default function BibleNamePronunciationTester() {
   };
 
   const approveVerse=(row,verse)=>{
+    if(pendingEdits(verse).rows.length||timingDirty(verse)){setStatus('Finish the combined edits before approving this recording.');return;}
     if(!record(row.word,'versePass',{verse:{ref:verse.ref,book:verse.book,chapter:verse.chapter,verse:verse.verse}}))return;
     setStatus('Passed all occurrences of '+row.word+' in '+displayRef(verse)+'; saved fixes retained.');
     advanceAfterReview(verse,row,verse,true,true,applyReviewEvent(marks,{word:row.word,action:'versePass',verse}));
@@ -406,8 +407,7 @@ export default function BibleNamePronunciationTester() {
   const regenerateUnit=(unit,corrections=null)=>{
     if(!unit||applying||regenInFlight.current)return;
     if(corrections===null){const edits=pendingEdits(unit);if(edits.blocked){setStatus('Complete or discard every pending pronunciation edit before generating.');return;}corrections=edits.corrections;}
-    if(timingDirty(unit)&&!window.confirm('Replace the current trial or its automatic timings? Unsaved manual timestamp edits will be discarded.'))return;
-    if(timingDirty(unit))setTimingDirty(unit.ref,regenerated[unit.ref].url,false);
+    if(timingDirty(unit)){setStatus('Save or discard the unsaved manual timestamps in Combined edits before replacing the trial.');return;}
     const ref=unit.ref,request=combinedRequest(corrections),requestKey=JSON.stringify(request),prior=regenCache.current.get(ref),cached=prior?.requestKey===requestKey?prior:null;
     // Stop/navigation only stops playback; it cannot cancel the Azure request.
     // Keep one request in flight until it settles, even if the player is closed.
@@ -423,7 +423,7 @@ export default function BibleNamePronunciationTester() {
         return {url:previous?.url||trialUrl(data.audio),audio:data.audio,token:mismatch?undefined:data.token,pendingToken:retryToken,alignmentToken:data.alignmentToken||data.pendingToken||previous?.alignmentToken||previous?.pendingToken,parent:data.parent,timing:data.timing,timingError:mismatch?'The recognised words do not match the printed text reliably. '+(retryToken?'Audio retained. Try Align to printed text or Adjust timestamps manually below.':'Generate a new trial to obtain valid timestamps.'):data.timingError,request,requestKey,corrections:data.corrections||[]};
       };
       const save=trial=>{
-        if(!regenCache.current.has(ref)&&regenCache.current.size>=10){const evicted=regenCache.current.keys().next().value;regenCache.current.delete(evicted);setRegenerated(old=>{const next={...old};delete next[evicted];return next;});}
+        if(!regenCache.current.has(ref)&&regenCache.current.size>=10){const evicted=regenCache.current.keys().next().value;setTimingDirty(evicted,regenCache.current.get(evicted)?.url,false);regenCache.current.delete(evicted);setRegenerated(old=>{const next={...old};delete next[evicted];return next;});}
         regenCache.current.set(ref,trial);setRegenerated(old=>({...old,[ref]:trial}));return trial;
       };
       try{
@@ -450,7 +450,7 @@ export default function BibleNamePronunciationTester() {
   };
   const alignRetainedTrial=async (unit,method,manualWords,manualDuration)=>{
     const ref=unit.ref,trial=regenCache.current.get(ref);
-    if(!trial?.audio||applying||regenInFlight.current||pendingEdits(unit).blocked||trial.requestKey!==JSON.stringify(combinedRequest(pendingCorrections(unit))))return;
+    if(!trial?.audio||applying||regenInFlight.current||!matchesCombinedTrial(trial,pendingEdits(unit)))return;
     if(method==='reference'&&timingDirty(unit))return;
     const token=trial.alignmentToken||trial.pendingToken||trial.token;
     if(!token)return;
@@ -478,7 +478,7 @@ export default function BibleNamePronunciationTester() {
   };
   const pushRegenerated=async (unit,rowKey)=>{
     const ref=unit.ref,trial=regenerated[ref];
-    if(!trial?.token||applying||regenInFlight.current||timingDirty(unit,trial)||pendingEdits(unit).blocked||trial.requestKey!==JSON.stringify(combinedRequest(pendingCorrections(unit))))return;
+    if(!trial?.token||applying||regenInFlight.current||timingDirty(unit,trial)||!matchesCombinedTrial(trial,pendingEdits(unit)))return;
     const position=renderCards.findIndex(c=>c.key===rowKey),card=renderCards[position];
     const wasSelectedUnit=selectedUnit?.ref===ref;
     const update=(phase,message)=>{
@@ -510,7 +510,7 @@ export default function BibleNamePronunciationTester() {
   };
   const regenerateControls=(unit,rowKey,group)=>{
     const trial=regenerated[unit.ref],feedback=regenFeedback[unit.ref],edits=pendingEdits(unit),pending=edits.corrections;
-    const matchesTrial=!edits.blocked&&trial?.requestKey===JSON.stringify(combinedRequest(pending));
+    const matchesTrial=matchesCombinedTrial(trial,edits);
     const dirty=timingDirty(unit,trial),busy=!!applying||!!regenActive;
     const noun=unit.verse>0?'verse':'section';
     const readingLabel=entry=>entry.mode==='original'?'Original spelling':entry.mode==='ipa'?entry.item.ipa:entry.mode==='direct'?entry.item.directRespell:entry.item.respell;
@@ -527,11 +527,12 @@ export default function BibleNamePronunciationTester() {
       </div>:<p className="text-xs text-muted-foreground">No pronunciation edits. Regenerate only if you need a new recording.</p>}
       {edits.blocked&&<p role="alert" className="text-xs text-destructive">{edits.issues.length?'Complete or discard invalid edits before trying or pushing.':'A single trial supports up to 40 corrections.'}</p>}
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className={tryButton} disabled={!ready||busy||edits.blocked} onClick={()=>regenerateUnit(unit)}><RefreshCw className="h-3.5 w-3.5"/>{trial?.pendingToken&&matchesTrial?'Retry automatic timestamps (Azure)':matchesTrial&&trial?.url?'Generate new combined trial':pending.length?'Try all '+pending.length+' '+(pending.length===1?'edit':'edits')+' together':'Regenerate '+noun}</button>
+        <button type="button" className={tryButton} disabled={!ready||busy||edits.blocked||dirty} onClick={()=>regenerateUnit(unit)}><RefreshCw className="h-3.5 w-3.5"/>{trial?.pendingToken&&matchesTrial?'Retry automatic timestamps (Azure)':matchesTrial&&trial?.url?'Generate new combined trial':pending.length?'Try all '+pending.length+' '+(pending.length===1?'edit':'edits')+' together':'Regenerate '+noun}</button>
         {matchesTrial&&trial?.url&&<button type="button" className={playButton} disabled={busy} onClick={()=>replayTrial(unit,trial)}><Play className="h-3.5 w-3.5"/>Replay combined trial</button>}
       </div>
-      {matchesTrial&&trial?.audio&&(trial.alignmentToken||trial.pendingToken||trial.token)&&<AuditTimingEditor key={trial.url} unit={unit} trial={trial} busy={busy} dirty={dirty} onDirty={value=>setTimingDirty(unit.ref,trial.url,value)} onPause={()=>player.audioRef.current?.pause()} onReplay={()=>replayTrial(unit,trial)} onReference={()=>alignRetainedTrial(unit,'reference')} onSave={(words,duration)=>alignRetainedTrial(unit,'manual',words,duration)}/>}
+      {matchesTrial&&trial?.audio&&(trial.alignmentToken||trial.pendingToken||trial.token)&&<AuditTimingEditor key={trial.url+'|'+(trial.token||'pending')} unit={unit} trial={trial} busy={busy} dirty={dirty} onDirty={value=>setTimingDirty(unit.ref,trial.url,value)} onPause={()=>player.audioRef.current?.pause()} onReplay={()=>replayTrial(unit,trial)} onReference={()=>alignRetainedTrial(unit,'reference')} onSave={(words,duration)=>alignRetainedTrial(unit,'manual',words,duration)}/>}
       {trial&&!matchesTrial&&<p className="text-xs text-destructive">Pronunciation edits changed. Try all edits together before aligning or pushing.</p>}
+      {trial&&!matchesTrial&&dirty&&<button type="button" className={button} disabled={busy} onClick={()=>setTimingDirty(unit.ref,trial.url,false)}>Discard old trial’s unsaved manual timestamps</button>}
       {matchesTrial&&trial&&<p className="text-xs text-muted-foreground">{trial.token?(trial.timing?.alignment_source==='manual_review'?'Manually checked timestamps':trial.timing?.alignment_source==='azure_reference'?'Reference-aligned timestamps':'Measured timestamps')+' ready · '+trial.corrections.length+' correction'+(trial.corrections.length===1?'':'s')+' in this take.':'Trial audio retained; timestamps still need checking.'}{dirty?' Save or discard your manual timestamp changes before pushing.':''}</p>}
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className={pushButton} title="Save all pronunciation edits, the exact combined audio and checked timestamps together" disabled={!ready||!trial?.token||busy||!matchesTrial||dirty} onClick={()=>pushRegenerated(unit,rowKey)}><Upload className="h-3.5 w-3.5"/>{applying==='regenerate|'+unit.ref?'Pushing…':'Push combined recording to reader'}</button>
@@ -689,6 +690,7 @@ export default function BibleNamePronunciationTester() {
   const continueQueue=approve=>{
     if(!player.queue?.awaitingReview||!active?.auditWord||applying||approve&&(!ready||player.queue.unavailable))return;
     if(approve){
+      if(pendingEdits(active).rows.length||timingDirty(active)){setStatus('Finish the combined edits before approving this recording.');return;}
       const row=words.find(w=>w.word===active.auditWord);
       if(!row||!record(row.word,'versePass',{verse:{ref:active.ref,book:active.book,chapter:active.chapter,verse:active.verse}}))return;
       setStatus('Passed '+row.word+' in '+displayRef(active)+'; existing fixes retained.');
@@ -939,12 +941,12 @@ export default function BibleNamePronunciationTester() {
     const savedTrial=regenerated[unit.ref];
     const reviewActions=<div className="audit-header-actions" role="group" aria-label="Playback and review actions">
       <button type="button" onClick={()=>{requestFocus({key,ref:unit.ref,kind:'play'});if(isPlaying&&player.state.trial)player.replayCurrent();else player.play(unit,{original:!!savedTrial});}} className={playButton} title={savedTrial?'Play the existing saved recording, not the trial':'Play only this '+(unit.verse>0?'verse':'section')+' (no automatic continuation)'}><Play className="h-3.5 w-3.5"/>{savedTrial?'Play saved recording':'Play '+(unit.verse>0?'verse':'section')}</button>
-      {savedTrial?.url&&<button type="button" className={playButton} disabled={!!regenActive} title="Replay the existing trial from the beginning without generating audio or timestamps again" onClick={()=>replayTrial(unit,savedTrial)}><Play className="h-3.5 w-3.5"/>Replay trial</button>}
+      {savedTrial?.url&&matchesCombinedTrial(savedTrial,pendingEdits(unit))&&<button type="button" className={playButton} disabled={!!regenActive||!!applying} title="Replay the existing trial from the beginning without generating audio or timestamps again" onClick={()=>replayTrial(unit,savedTrial)}><Play className="h-3.5 w-3.5"/>Replay trial</button>}
       {canPlayAllAuditVerses(queueUnits)&&<button type="button" className={playButton+' audit-action-play-all'} title={queueLabel+'; pause for review after each'} aria-label={queueLabel} onClick={()=>{requestFocus({ref:queueUnits[0]?.ref,word:anchor?.row.word,kind:'play'});player.playAll(queueUnits);}}><Play className="h-3.5 w-3.5"/>Play all {queueUnits.length}</button>}
-      {anchor&&!gate&&<button type="button" title={'Pass only '+anchor.row.word+' in this verse; other words unchanged'} className={passButton} disabled={!ready||!!applying} onClick={()=>approveVerse(anchor.row,anchor.row.refs[anchor.index])}><Check className="w-4 h-4"/>Pass {unit.verse>0?'verse':'section'}{cards.length>1?' ('+anchor.row.word+')':''}</button>}
+      {anchor&&!gate&&<button type="button" title={'Pass only '+anchor.row.word+' in this verse; other words unchanged'} className={passButton} disabled={!ready||!!applying||pendingEdits(unit).rows.length>0||timingDirty(unit)} onClick={()=>approveVerse(anchor.row,anchor.row.refs[anchor.index])}><Check className="w-4 h-4"/>Pass {unit.verse>0?'verse':'section'}{cards.length>1?' ('+anchor.row.word+')':''}</button>}
       {currentApproval&&<button type="button" onClick={()=>approveWholeUnit(unit,currentApproval,anchor)} disabled={approvalDisabled||(!sectionMode&&!currentApproval.remaining)} className={approveButton} title={currentApproval.total===1?'Approve word and advance':'Approve all words in this section and advance'} aria-label={currentApproval.remaining?(currentApproval.total===1?'Approve word':'Approve all words'):(currentApproval.total===1?'Word reviewed':'All words reviewed')}><Check className="w-4 h-4"/>{sectionMode?'Approve & next':currentApproval.remaining?(currentApproval.total===1?'Approve word':'Approve all'):(currentApproval.total===1?'Word reviewed':'All reviewed')}</button>}
           {gate&&<>
-            <button type="button" disabled={!ready||!!applying||!!player.queue.unavailable} className={passButton} onClick={()=>continueQueue(true)}>Pass this verse &amp; {player.queue.index+1===player.queue.total?'finish':'continue'}</button>
+            <button type="button" disabled={!ready||!!applying||!!player.queue.unavailable||pendingEdits(unit).rows.length>0||timingDirty(unit)} className={passButton} onClick={()=>continueQueue(true)}>Pass this verse &amp; {player.queue.index+1===player.queue.total?'finish':'continue'}</button>
             <button type="button" disabled={!!applying} className={button} onClick={()=>continueQueue(false)}>Continue without approval</button>
           </>}
     </div>;
@@ -1003,7 +1005,7 @@ export default function BibleNamePronunciationTester() {
         <p className="text-xs text-muted-foreground">{heard.size}/{readUnits.length} listened to completion · {flagged.size} flagged for review. Includes all words, headings, chapter announcements and colophons in the selected scope; word filters do not apply.</p>
         <progress className="audit-ipa-progress" max={Math.max(1,readUnits.length)} value={heard.size} aria-label="Listening progress"/>
         <button type="button" className={approveButton} disabled={!ready||!!applying||!!regenActive||!heard.size||!!player.state.trial||player.state.phase==='loading'} onClick={()=>{
-          const protectedRefs=new Set([...flagged,...Object.keys(readingModes).map(key=>key.split('|')[1]?.split('#')[0]).filter(Boolean),...Object.keys(timingDrafts)]);
+          const protectedRefs=new Set([...flagged,...Object.keys(readingModes).map(key=>key.split('|')[1]?.split('#')[0]).filter(Boolean),...Object.keys(timingDrafts).filter(ref=>timingDrafts[ref]===regenerated[ref]?.url)]);
           const plan=planListenedApproval(wordIndex,readUnits,heard,protectedRefs,marks);
           if(!plan){setStatus('Inventory mismatch; no approval saved.');return;}
           const {events,remaining,recordings}=plan;
