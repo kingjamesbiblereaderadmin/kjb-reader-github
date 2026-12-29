@@ -32,6 +32,8 @@ import {resolveAuditWordPosition,auditScopedNeighbours,auditOccurrenceNeighbours
 import AuditNavigator from '@/components/dev/AuditNavigator';
 import VerseWordReviewGroup from '@/components/dev/VerseWordReviewGroup';
 import WordAudioClipPanel from '@/components/dev/WordAudioClipPanel';
+import AuditTimingEditor from '@/components/dev/AuditTimingEditor';
+import {referenceWavForTrial} from '@/lib/tts/auditReferenceAudio';
 import { ChevronLeft, ChevronDown, Play, X, Search, SlidersHorizontal, Check, History, AudioLines, Copy, RefreshCw, Upload, Headphones } from 'lucide-react';
 import WordAuditHistory, {WordAuditProgress} from '@/components/dev/WordAuditHistory';
 import './wordAudit.css';
@@ -411,7 +413,7 @@ export default function BibleNamePronunciationTester() {
         if(previous&&previous.audio!==data.audio)throw new Error('Timestamp service returned different audio.');
         const mismatch=!!data.token&&!buildWordClock(printedText(unit.text),data.timing);
         const retryToken=data.pendingToken||(mismatch?previous?.pendingToken:undefined);
-        return {url:previous?.url||trialUrl(data.audio),audio:data.audio,token:mismatch?undefined:data.token,pendingToken:retryToken,parent:data.parent,timing:data.timing,timingError:mismatch?'The recognised words do not match the printed text reliably. '+(retryToken?'Audio retained; select Retry timestamps to measure the same take again.':'Generate a new trial to obtain valid timestamps.'):data.timingError,request,requestKey,corrections:data.corrections||[]};
+        return {url:previous?.url||trialUrl(data.audio),audio:data.audio,token:mismatch?undefined:data.token,pendingToken:retryToken,alignmentToken:data.alignmentToken||data.pendingToken||previous?.alignmentToken||previous?.pendingToken,parent:data.parent,timing:data.timing,timingError:mismatch?'The recognised words do not match the printed text reliably. '+(retryToken?'Audio retained. Try Align to printed text or Adjust timestamps manually below.':'Generate a new trial to obtain valid timestamps.'):data.timingError,request,requestKey,corrections:data.corrections||[]};
       };
       const save=trial=>{
         if(!regenCache.current.has(ref)&&regenCache.current.size>=10){const evicted=regenCache.current.keys().next().value;regenCache.current.delete(evicted);setRegenerated(old=>{const next={...old};delete next[evicted];return next;});}
@@ -439,6 +441,32 @@ export default function BibleNamePronunciationTester() {
       replay:trial=>replayTrial(unit,trial),generate:()=>regenerateUnit(unit,corrections)
     });
   };
+  const alignRetainedTrial=async (unit,method,manualWords,manualDuration)=>{
+    const ref=unit.ref,trial=regenCache.current.get(ref);
+    if(!trial?.audio||applying||regenInFlight.current||trial.requestKey!==JSON.stringify(combinedRequest(pendingCorrections(unit))))return;
+    const token=trial.alignmentToken||trial.pendingToken||trial.token;
+    if(!token)return;
+    const update=(phase,message)=>setRegenFeedback(old=>({...old,[ref]:{phase,message}}));
+    setApplying('timing|'+ref);
+    update('pending',method==='reference'?'Aligning retained audio to printed text…':'Validating your checked timestamps…');
+    try{
+      const fields=method==='reference'?{wav:await referenceWavForTrial(trial.audio)}:{manualWords,manualDuration,confirmed:true};
+      const response=await base44.functions.invoke('testPronunciation',{...trial.request,action:'align-'+method,ref,text:unit.text,audio:trial.audio,token,parent:trial.parent,timing:trial.timing,...fields});
+      const data=response.data??response;
+      if(data.error)throw new Error(data.error);
+      if(data.audio!==trial.audio||data.parent!==trial.parent)throw new Error('Alignment returned a different trial.');
+      if(regenCache.current.get(ref)?.url!==trial.url)return;
+      if(!data.token||!buildWordClock(printedText(unit.text),data.timing)){
+        const retained={...trial,alignmentToken:data.alignmentToken||token,referenceSuggestions:data.referenceSuggestions||[],timingError:data.timingError||'Reference alignment needs manual review.'};
+        regenCache.current.set(ref,retained);setRegenerated(old=>({...old,[ref]:retained}));update('error',retained.timingError);return;
+      }
+      const aligned={...trial,token:data.token,alignmentToken:data.alignmentToken||token,pendingToken:undefined,timing:data.timing,referenceSuggestions:undefined,timingError:''};
+      regenCache.current.set(ref,aligned);setRegenerated(old=>({...old,[ref]:aligned}));
+      player.acceptTrialTiming(ref,trial.url,data.timing);
+      update('success',method==='manual'?'Manually checked timestamps ready. Review the recording, then Push to reader.':'Reference-aligned timestamps ready. Listen and check the highlighting, then Push to reader.');
+    }catch(error){update('error',error.response?.data?.error||error.message||'Alignment failed; the MP3 is retained.');}
+    finally{setApplying('');}
+  };
   const pushRegenerated=async (unit,rowKey)=>{
     const ref=unit.ref,trial=regenerated[ref];
     if(!trial?.token||applying||regenInFlight.current||trial.requestKey!==JSON.stringify(combinedRequest(pendingCorrections(unit))))return;
@@ -448,7 +476,7 @@ export default function BibleNamePronunciationTester() {
       setRegenFeedback(old=>({...old,[ref]:{phase,message}}));
       if(card)setPushFeedback(old=>({...old,['combined|'+ref]:{scope:feedbackScope,position,card,unit,wasSelectedUnit,method:'combined',phase,message}}));
     };
-    if(!trial.timing||!buildWordClock(printedText(unit.text),trial.timing)){update('error','Word timestamps could not be matched reliably. Regenerate before pushing.');return;}
+    if(!trial.timing||!buildWordClock(printedText(unit.text),trial.timing)){update('error','Word timestamps could not be matched reliably. Align to printed text or adjust timestamps manually before pushing.');return;}
     setApplying('regenerate|'+ref);update('pending','Pushing regenerated recording and word timestamps…');
     try{
       const response=await base44.functions.invoke('testPronunciation',{action:'apply',...trial.request,ref,text:unit.text,audio:trial.audio,timing:trial.timing,token:trial.token,parent:trial.parent});
@@ -464,10 +492,10 @@ export default function BibleNamePronunciationTester() {
       if(sectionMode&&marked){setFlagged(old=>{const next=new Set(old);next.delete(ref);return next;});setHeard(old=>{const next=new Set(old);next.delete(ref);return next;});}
       clearEntered(trial.corrections.map(c=>c.word+'|'+ref+'#'+c.occurrence));
       regenCache.current.delete(ref);setRegenerated(old=>{const next={...old};delete next[ref];return next;});
-      update('success',trial.corrections.length?'Pushed to reader. '+trial.corrections.length+' corrections and measured timestamps saved together.'+(marked?'':' Audit marks could not be queued; retry sync.'):'Pushed to reader. Regenerated Dragon HD recording and measured word timestamps saved; prior overrides retained.');
+      update('success',trial.corrections.length?'Pushed to reader. '+trial.corrections.length+' corrections and checked timestamps saved together.'+(marked?'':' Audit marks could not be queued; retry sync.'):'Pushed to reader. Regenerated Dragon HD recording and checked word timestamps saved; prior overrides retained.');
     }catch(e){
-      regenCache.current.delete(ref);setRegenerated(old=>{const next={...old};delete next[ref];return next;});
-      update('error',e.response?.data?.error||e.message||'Could not push regenerated recording.');
+      if(e.response?.status===409){regenCache.current.delete(ref);setRegenerated(old=>{const next={...old};delete next[ref];return next;});}
+      update('error',e.response?.data?.error||e.message||'Could not push regenerated recording. The trial is retained for retry.');
     }finally{setApplying('');}
   };
   const regenerateControls=(unit,rowKey)=>{
@@ -476,9 +504,10 @@ export default function BibleNamePronunciationTester() {
     const noun=unit.verse>0?'verse':'section';
     return <div className="audit-trial-controls">
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className={tryButton} disabled={!ready||!!applying||!!regenActive} onClick={()=>regenerateUnit(unit)}><RefreshCw className="h-3.5 w-3.5"/>{trial?.pendingToken&&matchesTrial?'Retry timestamps':matchesTrial&&trial?.url?'Generate new trial':pending.length?'Try '+noun+' ('+pending.length+' correction'+(pending.length===1?'':'s')+')':'Regenerate '+noun}</button>
-        <button type="button" className={pushButton} title="Save the tested audio and its measured word timestamps in the reader" disabled={!ready||!trial?.token||!!applying||!!regenActive||!matchesTrial} onClick={()=>pushRegenerated(unit,rowKey)}><Upload className="h-3.5 w-3.5"/>{applying==='regenerate|'+unit.ref?'Pushing…':'Push to reader'}</button>
+        <button type="button" className={tryButton} disabled={!ready||!!applying||!!regenActive} onClick={()=>regenerateUnit(unit)}><RefreshCw className="h-3.5 w-3.5"/>{trial?.pendingToken&&matchesTrial?'Retry automatic timestamps (Azure)':matchesTrial&&trial?.url?'Generate new trial':pending.length?'Try '+noun+' ('+pending.length+' correction'+(pending.length===1?'':'s')+')':'Regenerate '+noun}</button>
+        <button type="button" className={pushButton} title="Save the tested audio and its checked word timestamps in the reader" disabled={!ready||!trial?.token||!!applying||!!regenActive||!matchesTrial} onClick={()=>pushRegenerated(unit,rowKey)}><Upload className="h-3.5 w-3.5"/>{applying==='regenerate|'+unit.ref?'Pushing…':'Push to reader'}</button>
       </div>
+      {matchesTrial&&trial?.audio&&(trial.alignmentToken||trial.pendingToken||trial.token)&&<AuditTimingEditor key={trial.url} unit={unit} trial={trial} busy={!!applying||!!regenActive} onPause={()=>player.audioRef.current?.pause()} onReference={()=>alignRetainedTrial(unit,'reference')} onSave={(words,duration)=>alignRetainedTrial(unit,'manual',words,duration)}/>}
       {trial?.corrections.length>0&&<p className="text-xs text-muted-foreground">Tested together: {trial.corrections.map(c=>c.word+' #'+c.occurrence+' ('+(c.reading.startsWith('direct:')?c.reading.slice(7):c.reading==='original:'?'original spelling':c.reading)+')').join(' · ')}</p>}
       {trial&&!matchesTrial&&<p className="text-xs text-muted-foreground">Entered readings changed. Regenerate again before pushing.</p>}
       <ReaderPushNotice feedback={feedback} onDismiss={()=>{setRegenFeedback(old=>{const next={...old};delete next[unit.ref];return next;});dismissPush("combined|"+unit.ref);}}/>

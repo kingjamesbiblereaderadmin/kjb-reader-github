@@ -218,6 +218,7 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
   };
   // The blob already contains the identical uploaded MP3. Retain its playback
   // position, measured highlighting and review queue instead of replaying it.
+  const acceptTrialTiming=(ref,trialUrl,timing)=>setState(current=>current.trial&&current.row?.ref===ref&&current.trialUrl===trialUrl?{...current,timing,message:''}:current);
   const acceptPublished=(ref,trialUrl,recording,timing)=>setState(current=>promotePublishedTrial(current,ref,trialUrl,recording,timing));
-  return { audioRef, state, rate, prepare, play, playAll, playTrial, acceptPublished, finishReview, retargetReviewOccurrence, queue, next:()=>advance('next'), continueAfterReview:()=>advance('reviewed'), replayCurrent:()=>{const current=sequence.current;const row=current?.rows[current.index]||state.row;if(row)return playRecording(row,{original:true});}, ended, stop, changeRate, mediaError };
+  return { audioRef, state, rate, prepare, play, playAll, playTrial, acceptTrialTiming, acceptPublished, finishReview, retargetReviewOccurrence, queue, next:()=>advance('next'), continueAfterReview:()=>advance('reviewed'), replayCurrent:()=>{const current=sequence.current;const row=current?.rows[current.index]||state.row;if(row)return playRecording(row,{original:true});}, ended, stop, changeRate, mediaError };
 }

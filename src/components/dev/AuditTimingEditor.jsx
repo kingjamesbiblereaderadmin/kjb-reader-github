@@ -11,12 +11,12 @@ export default function AuditTimingEditor({unit,trial,busy,onPause,onReference,o
   const parsed=numericTimingDraft(rows,duration);
   return <div className="rounded-lg border border-border p-3 space-y-2">
     <div className="flex flex-wrap items-center gap-2">
-      <button type="button" className={button+' audit-action-try'} disabled={busy} onClick={()=>{onPause();onReference();}}>Align to printed text (Azure)</button>
-      <button type="button" className={button} onClick={()=>{onPause();setOpen(v=>!v);}} aria-expanded={open}>{open?'Close manual editor':'Adjust timestamps manually'}</button>
+      <button type="button" className={button+' audit-action-try'} disabled={busy} onClick={()=>{audio.current?.pause();onPause();onReference();}}>Align to printed text (Azure)</button>
+      <button type="button" className={button} disabled={busy} onClick={()=>{onPause();setOpen(v=>!v);}} aria-expanded={open}>{open?'Close manual editor':'Adjust timestamps manually'}</button>
     </div>
     <p className="text-xs text-muted-foreground">Same MP3. Azure reference alignment sends one assessment request (up to 30 seconds). Manual editing makes no Azure request.</p>
     {open&&<>
-      <audio ref={audio} controls preload="metadata" src={trial.url} className="w-full" onPlay={onPause} onLoadedMetadata={e=>{if(Number.isFinite(e.currentTarget.duration))setDuration(e.currentTarget.duration);}} onTimeUpdate={e=>setPosition(e.currentTarget.currentTime)}/>
+      <audio ref={audio} controls preload="metadata" src={trial.url} className="w-full" onPlay={onPause} onLoadedMetadata={e=>{if(Number.isFinite(e.currentTarget.duration))setDuration(e.currentTarget.duration);e.currentTarget.playbackRate=0.75;}} onTimeUpdate={e=>setPosition(e.currentTarget.currentTime)}/>
       <div className="flex flex-wrap gap-2 items-center">
         <label className="text-xs">Speed <select className="audit-input" defaultValue="0.75" onChange={e=>{if(audio.current)audio.current.playbackRate=Number(e.target.value);}}><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option></select></label>
         <button type="button" className={button+' audit-action-play'} disabled={!Number.isFinite(duration)||busy} onClick={()=>capture(target)}>Mark onset: {rows[target]?.text}</button>
