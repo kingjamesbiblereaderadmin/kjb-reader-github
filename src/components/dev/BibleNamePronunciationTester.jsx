@@ -5,7 +5,7 @@ import { BIBLE_BOOKS } from '@/lib/bibleData';
 import { fetchChapterSync, resolveSubscript, resolveColophon, resolveEndMarker } from '@/lib/bibleApi';
 import { loadOverrides } from '@/lib/bibleTextOverrides';
 import { AUDIT_SECTIONS, matchesAuditReference, collectAuditUnits, readingAuditPage, matchesAuditSection, sectionTextMatches, orderedAuditMatches, matchesAuditPhrase, auditWordSearchTerms, matchesAuditWord, auditWordSearchRefs, selectedAuditUnit, createAuditReviewMatcher, auditReviewRefs, longestAuditUnits, auditSearchTermCounts, auditFilteredTotals } from '@/lib/tts/verseIpaReview';
-import { buildWordList, displayRef, occurrenceLabel, occurrenceKey, printedText, printedWordRoot, verseMark, verseStatus, reviewCounts, fixLines, planUnitApproval, unitReviewCandidates, unitReviewProgress } from '@/lib/tts/wordAudit';
+import { buildWordList, displayRef, occurrenceLabel, occurrenceKey, printedText, auditDisplayText, auditNotePilcrow, printedWordRoot, verseMark, verseStatus, reviewCounts, fixLines, planUnitApproval, unitReviewCandidates, unitReviewProgress } from '@/lib/tts/wordAudit';
 import { auditNoteUnits } from '@/lib/tts/auditNoteUnits';
 import useRecordedVersePlayer from '@/hooks/useRecordedVersePlayer';
 import {matchingAuditVerses,canPlayAllAuditVerses} from '@/lib/tts/auditPlaybackQueue';
@@ -408,7 +408,9 @@ export default function BibleNamePronunciationTester() {
         const data=response.data??response;
         if(!data.audio||(corrections.length?data.corrections?.length!==corrections.length:data.regenerate!==true)||(!data.token&&!data.pendingToken))throw new Error(data.error||'No regenerated recording returned.');
         if(previous&&previous.audio!==data.audio)throw new Error('Timestamp service returned different audio.');
-        return {url:previous?.url||trialUrl(data.audio),audio:data.audio,token:data.token,pendingToken:data.pendingToken,parent:data.parent,timing:data.timing,timingError:data.timingError,request,requestKey,corrections:data.corrections||[]};
+        const mismatch=!!data.token&&!buildWordClock(printedText(unit.text),data.timing);
+        const retryToken=data.pendingToken||(mismatch?previous?.pendingToken:undefined);
+        return {url:previous?.url||trialUrl(data.audio),audio:data.audio,token:mismatch?undefined:data.token,pendingToken:retryToken,parent:data.parent,timing:data.timing,timingError:mismatch?'The recognised words do not match the printed text reliably. '+(retryToken?'Audio retained; select Retry timestamps to measure the same take again.':'Generate a new trial to obtain valid timestamps.'):data.timingError,request,requestKey,corrections:data.corrections||[]};
       };
       const save=trial=>{
         if(!regenCache.current.has(ref)&&regenCache.current.size>=10){const evicted=regenCache.current.keys().next().value;regenCache.current.delete(evicted);setRegenerated(old=>{const next={...old};delete next[evicted];return next;});}
@@ -890,7 +892,7 @@ export default function BibleNamePronunciationTester() {
     </div>;
     return <VerseWordReviewGroup key={key} unit={unit} cards={cards} shared={shared}
       headerControls={headerControls} reviewActions={reviewActions} referenceSelector={referenceSelector} onPrepareRecording={player.prepare}
-      recordingReviewStatus={auditRecordingReviewStatus({show,ready,word:anchor?.row.word,occurrence:currentOccurrence?.occurrence,occurrenceCount:currentOccurrence?.occurrenceCount,decision:localDecision})}
+      recordingReviewStatus={auditRecordingReviewStatus({show:sectionMode?'all':show,ready,word:anchor?.row.word,occurrence:currentOccurrence?.occurrence,occurrenceCount:currentOccurrence?.occurrenceCount,decision:localDecision})}
       focusRequest={focusRequest&&(focusRequest.active?isPlaying:focusRequest.key?focusRequest.key===key:(!focusRequest.ref||focusRequest.ref===unit.ref)&&(!focusRequest.word||cards.some(c=>c.row.word===focusRequest.word)))?focusRequest:null}
       onFocusHandled={id=>setFocusRequest(current=>current?.id===id?null:current)}
       activePlayer={isPlaying?<RecordedVersePlayer player={player} inline selectedRow={unit} reviewSelection={{
@@ -917,7 +919,7 @@ export default function BibleNamePronunciationTester() {
           <p className="mt-1 text-sm text-muted-foreground">Review saved audio, test pronunciation changes and approve recordings for the reader.</p>
         </div>
         <div className="audit-tabs" aria-label="Word audit views">
-          {[['review','Review',Headphones],['readthrough','Chapter / book',Play],['history','History & progress',History]].map(([value,label,Icon])=><button type="button" key={value} aria-pressed={auditTab===value} onClick={()=>changeView(()=>setAuditTab(value))} className={'audit-tab '+(auditTab===value?'audit-tab-selected':'')}><Icon className="h-4 w-4"/>{label}</button>)}
+          {[['review','Review',Headphones],['readthrough','Chapter / book',Play],['history','History & progress',History]].map(([value,label,Icon])=><button type="button" key={value} aria-pressed={auditTab===value} onClick={()=>{if(value===auditTab)return;changeView(()=>{setAuditTab(value);setHeard(new Set());setFlagged(new Set());setReadCursor('');});}} className={'audit-tab '+(auditTab===value?'audit-tab-selected':'')}><Icon className="h-4 w-4"/>{label}</button>)}
         </div>
       </header>
       <WordAuditProgress words={words} marks={marks} ready={ready}/>
@@ -953,7 +955,10 @@ export default function BibleNamePronunciationTester() {
       </div>
       {status&&<p role="status" className="audit-notice">{status}</p>}
       {readCurrent&&reviewGroups.map(group=>renderReviewGroup(group,true))}
-      {player.queue?.awaitingReview&&player.queue.unavailable&&<p role="alert">Recording unavailable. Use Next without approval, or retry playing the current recording.</p>}
+      {readCurrent&&<details className="audit-filter-card"><summary className="cursor-pointer font-medium">Chapter text · {readCurrent.book} {readCurrent.chapter||'opening'}</summary>
+        <div className="space-y-2 mt-3">{readUnits.filter(u=>u.chapter===readCurrent.chapter).map(u=><button type="button" key={u.ref} className={'block w-full text-left rounded-lg border p-2 '+(u.ref===readCurrent.ref?'border-primary bg-primary/5':'border-border')} disabled={!!applying||!!regenActive} onClick={()=>sectionSelect(readUnits.indexOf(u))}><span className="text-xs font-medium text-muted-foreground">{displayRef(u)} {heard.has(u.ref)?' · listened':''}</span><p className="audit-verse-text">{auditNotePilcrow(u)?'¶ ':''}{auditDisplayText(u.text)}</p></button>)}</div>
+      </details>}
+      {player.state.phase==='error'&&!player.state.trial&&<p role="alert">Recording unavailable. Use Next without approval, or retry playing the current recording.</p>}
       </> : <>
       <div className="audit-filter-card">
         <div className="audit-filter-header"><h3><Search className="h-4 w-4"/> Find words or verses</h3><div className="flex flex-wrap gap-2">        <button onClick={()=>changeView(()=>{setAfter('');setStartDraft('');setWordCursor({word:'',index:0});setFind('');setReference('');setSection('all');setSectionText('');setMatchWord(true);setMultiMode('auto');setCategory('all');setExcludedCategories([]);setShow('unmarked');setSort('auto');setPickedRef('');setPage(0);})} className={button}>Clear filters</button>

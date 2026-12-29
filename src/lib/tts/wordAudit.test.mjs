@@ -98,3 +98,16 @@ test('header approval progress uses saved decisions for the current verse, not g
  assert.equal(unitReviewProgress(unit,marks).remaining,1);
  assert.equal(unitReviewProgress(unit,{bow:passAll(),and:passAll()}).remaining,0);
 });
+
+test('audit pilcrows preserve timing positions, possessives and ligatures; note prefixes are display only',async()=>{
+ const {auditDisplayText,auditNotePilcrow,wordTokens}=await import('./wordAudit.js');
+ const raw="¶ [A] man. ¶But David¶s wife met �non.";
+ const displayed=auditDisplayText(raw);
+ assert.equal(displayed,"¶ A man. ¶But David's wife met Ænon.");
+ assert.equal(displayed.replace(/¶/g,' '),printedText(raw));
+ for(const token of wordTokens(raw)) assert.equal(displayed.slice(token.start,token.end),printedText(raw).slice(token.start,token.end));
+ assert.equal(auditNotePilcrow({ref:'ROM:16:col',text:'Written to the Romans.'}),true);
+ assert.equal(auditNotePilcrow({ref:'PSA:3:sub',text:'A Psalm of David.'}),true);
+ assert.equal(auditNotePilcrow({ref:'ROM:16:col',text:'¶ Written to the Romans.'}),false);
+ assert.equal(auditNotePilcrow({ref:'GEN:1:1',text:'In the beginning.'}),false);
+});
