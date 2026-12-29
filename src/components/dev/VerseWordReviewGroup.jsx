@@ -90,7 +90,7 @@ export default function VerseWordReviewGroup({unit,cards,shared,focusRequest,onF
     <div className="audit-verse-reading">
       {!trialActive&&<div className="audit-recording-identity" aria-label="Saved reader recording details">
         <span className="audit-recording-voice" title={identity.voice||'No verified voice metadata'}>{recordingPhase==='loading'?'Checking saved voice…':identity.label}</span>
-        {recordingReviewStatus&&<span className={'audit-count-chip '+recordingReviewStatus.className} title="Saved review status for this exact word occurrence">{recordingReviewStatus.label}</span>
+        {recordingReviewStatus&&<span className={'audit-count-chip '+recordingReviewStatus.className} title="Saved review status for this exact word occurrence">{recordingReviewStatus.label}</span>}
         <span>{identity.savedAt?<>Saved <time dateTime={identity.savedAt.toISOString()}>{new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short'}).format(identity.savedAt)}</time></>:recordingPhase!=='loading'?'Saved date unknown':null}</span>
       </div>}
       {activePlayer?React.cloneElement(activePlayer,{ipaPreview,reviewActions}):<>
