@@ -13,6 +13,7 @@ import useAutomaticVerseIpa from '@/hooks/useAutomaticVerseIpa';
 import {auditIpaJob,orderAuditIpaJobs} from '@/lib/tts/auditIpaQueue';
 import {loadSavedOverrideEvidence} from '@/lib/tts/phonemeDetect';
 import {recordedWordReading} from '@/lib/tts/auditOverrideIndicator';
+import {auditRecordingReviewStatus} from '@/lib/tts/auditRecordingIdentity';
 import {canApproveAuditUnit,nextPublishedReviewIndex,shouldAdvanceAuditReview} from '@/lib/tts/auditPublishedTrial';
 import {applyReviewEvent} from '@/lib/tts/wordAuditEvents';
 import useWordAuditReview from '@/hooks/useWordAuditReview';
@@ -855,6 +856,7 @@ export default function BibleNamePronunciationTester() {
     </div>;
     return <VerseWordReviewGroup key={key} unit={unit} cards={cards} shared={shared}
       headerControls={headerControls} reviewActions={reviewActions} referenceSelector={referenceSelector} onPrepareRecording={player.prepare}
+      recordingReviewStatus={auditRecordingReviewStatus({show,ready,word:anchor?.row.word,occurrence:currentOccurrence?.occurrence,occurrenceCount:currentOccurrence?.occurrenceCount,decision:localDecision})}
       focusRequest={focusRequest&&(focusRequest.active?isPlaying:focusRequest.key?focusRequest.key===key:(!focusRequest.ref||focusRequest.ref===unit.ref)&&(!focusRequest.word||cards.some(c=>c.row.word===focusRequest.word)))?focusRequest:null}
       onFocusHandled={id=>setFocusRequest(current=>current?.id===id?null:current)}
       activePlayer={isPlaying?<RecordedVersePlayer player={player} inline selectedRow={unit} reviewSelection={{
