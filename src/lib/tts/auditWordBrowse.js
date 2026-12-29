@@ -21,3 +21,21 @@ export function auditWordNeighbours(rows,cursor,alphabetical=true){
   const present=rows[index]?.word===cursor?.word;
   return {index,present,previous:index>0?index-1:-1,next:present?index+1:index};
 }
+
+// Keep the ordered original scope separate from the pending result list:
+// previous can revisit resolved items; next still follows the review filter.
+export function auditScopedNeighbours(scope,pending,current,key){
+  const index=scope.findIndex(item=>key(item)===current);
+  const pendingKeys=new Set(pending.map(key));
+  return {index,previous:index<0?scope.at(-1):scope[index-1],next:index<0?undefined:scope.slice(index+1).find(item=>pendingKeys.has(key(item)))};
+}
+
+export function auditOccurrenceNeighbours(refs,scope,pending,index){
+  const ref=refs[index]?.ref;
+  return {
+    previousOccurrence:scope.findLast(i=>i<index),
+    nextOccurrence:pending.find(i=>i>index),
+    previousVerse:scope.findLast(i=>i<index&&refs[i].ref!==ref),
+    nextVerse:pending.find(i=>i>index&&refs[i].ref!==ref),
+  };
+}

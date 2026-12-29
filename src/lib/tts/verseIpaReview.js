@@ -167,3 +167,10 @@ export function selectedAuditUnit(units,pickedRef){
   if(pickedRef==='all')return null;
   return units.find(unit=>unit.ref===pickedRef)||(units.length===1?units[0]:null);
 }
+
+// The original canonical order breaks ties. Count printed words, not
+// characters or matching words, so search/category filters cannot change rank.
+export function longestAuditUnits(units){
+  return units.map((unit,index)=>({unit,index,length:wordTokens(unit.text).length}))
+    .sort((a,b)=>b.length-a.length||a.index-b.index).map(item=>item.unit);
+}
