@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildWordList, migrateMarks, markVerse, markOccurrence, passVerse, passAll, verseMark, verseStatus, reviewCounts, fixLines, printedText } from './wordAudit.js';
+import { buildWordList, migrateMarks, markVerse, markOccurrence, passVerse, passAll, verseMark, verseStatus, reviewCounts, fixLines, printedText, unitReviewProgress, planUnitApproval } from './wordAudit.js';
 const books = [{ abbr: 'GEN', apiName: 'Genesis', shortName: 'Genesis' }, { abbr: 'REV', apiName: 'Revelation', shortName: 'Revelation' }];
 const bible = { Genesis: { 1: Array.from({length: 7}, (_, i) => ({ verse: i+1, text: 'Bow, bow.' })) },
   Revelation: {22: [{ verse: 21, text: 'Bow.' }]} };
@@ -75,4 +75,26 @@ test('temporary review candidates include all other printed occurrences without 
  assert.deepEqual(unitReviewCandidates(new Map(rows.map(w=>[w.word,w])),verse),candidates);
  assert.deepEqual(candidates.map(c=>[c.row.word,c.row.refs[c.index].occurrence]),[['paul',1],['and',1],['timothy',1],['paul',2]]);
  assert.ok(candidates.every(c=>c.row.refs[c.index].ref==='PHM:1:1'));
+});
+
+test('header approval progress uses saved decisions for the current verse, not global totals or filtered words',()=>{
+ const rows=buildWordList(books,{Genesis:{1:[{verse:1,text:'Bow and bow'},{verse:2,text:'Bow and bow'}]}});
+ const bow=rows.find(w=>w.word==='bow'),and=rows.find(w=>w.word==='and'),unit=bow.refs[0];
+ // Passing a word in the verse resolves its repeats, but not other words.
+ let marks={bow:passVerse(undefined,unit)};
+ let p=unitReviewProgress(unit,marks);
+ assert.deepEqual({total:p.total,passed:p.passed,fixes:p.fixes,remaining:p.remaining},{total:3,passed:2,fixes:0,remaining:1});
+ assert.deepEqual(p.byWord.get('bow'),{total:2,passed:2,fixes:0,remaining:0});
+ assert.equal(p.decisions.get('bow#2'),'pass');
+ assert.equal(unitReviewProgress(bow.refs[2],marks).remaining,3);
+ // Approve the whole verse while preserving a saved correction.
+ marks.bow=markOccurrence(marks.bow,bow.refs[1],'fix','baʊ');
+ for(const event of planUnitApproval(rows,unit,marks).events)marks[event.word]=passVerse(marks[event.word],event.payload.verse);
+ p=unitReviewProgress(unit,marks);
+ assert.equal(p.remaining,0);assert.equal(p.passed,2);assert.equal(p.fixes,1);
+ assert.equal(p.decisions.get('bow#2'),'fix');
+ // Revisiting a cleared occurrence must not falsely show complete approval.
+ marks.and=markOccurrence(marks.and,and.refs[0],'unmarked');
+ assert.equal(unitReviewProgress(unit,marks).remaining,1);
+ assert.equal(unitReviewProgress(unit,{bow:passAll(),and:passAll()}).remaining,0);
 });

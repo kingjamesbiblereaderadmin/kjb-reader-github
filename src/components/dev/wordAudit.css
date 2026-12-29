@@ -390,3 +390,5 @@
 .dark .audit-navigator{background:#232f5b;border-color:#6366f1;}
 .audit-navigator .audit-nav-counter{font-size:.72rem;}
 .audit-word-editor-current{box-shadow:inset 3px 0 0 #6366f1;}
+
+.audit-unit-review-status{display:inline-flex;align-items:center;gap:.2rem;max-width:100%;font-weight:800;}

@@ -122,6 +122,24 @@ export function fixLines(marks){
       .map(([ref,m])=>word+' | '+(m.label||ref)+' | '+(m.ipa||'no IPA yet'));
   });
 }
+// Review badges are derived from every printed token in this exact stored
+// recording, independent of search filters and the Bible-wide word tally.
+// The same decision precedence handles old verse passes, per-occurrence
+// fixes, pass-all, and explicit cleared marks.
+export function unitReviewProgress(unit,marks={}){
+  const empty=()=>({total:0,passed:0,fixes:0,remaining:0});
+  const progress=empty(),byWord=new Map(),seen=new Map(),decisions=new Map();
+  if(!unit)return {...progress,byWord,decisions};
+  for(const {word} of wordTokens(unit.text)){
+    const occurrence=(seen.get(word)||0)+1;seen.set(word,occurrence);
+    const result=verseMark(marks[word],unit.ref,occurrence)?.result;
+    const local=byWord.get(word)||empty(),bucket=result==='pass'?'passed':result==='fix'?'fixes':'remaining';
+    for(const tally of [progress,local]){tally.total++;tally[bucket]++;}
+    byWord.set(word,local);decisions.set(word+'#'+occurrence,result);
+  }
+  return {...progress,byWord,decisions};
+}
+
 // Build a complete, reference-scoped approval from the canonical inventory,
 // never the currently searched/filtered rows. Existing fixes are retained
 // through the ordinary versePass event; other references are untouched.

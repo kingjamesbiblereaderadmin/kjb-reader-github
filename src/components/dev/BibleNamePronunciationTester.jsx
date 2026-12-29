@@ -5,7 +5,7 @@ import { BIBLE_BOOKS } from '@/lib/bibleData';
 import { fetchChapterSync, resolveSubscript, resolveColophon, resolveEndMarker } from '@/lib/bibleApi';
 import { loadOverrides } from '@/lib/bibleTextOverrides';
 import { AUDIT_SECTIONS, matchesAuditReference, collectAuditUnits, readingAuditPage, matchesAuditSection, sectionTextMatches, orderedAuditMatches, matchesAuditPhrase, auditWordSearchTerms, matchesAuditWord, auditWordSearchRefs, selectedAuditUnit, createAuditReviewMatcher, auditReviewRefs, longestAuditUnits, auditSearchTermCounts, auditFilteredTotals } from '@/lib/tts/verseIpaReview';
-import { buildWordList, displayRef, occurrenceLabel, occurrenceKey, printedText, printedWordRoot, verseMark, verseStatus, reviewCounts, fixLines, planUnitApproval, unitReviewCandidates } from '@/lib/tts/wordAudit';
+import { buildWordList, displayRef, occurrenceLabel, occurrenceKey, printedText, printedWordRoot, verseMark, verseStatus, reviewCounts, fixLines, planUnitApproval, unitReviewCandidates, unitReviewProgress } from '@/lib/tts/wordAudit';
 import { auditNoteUnits } from '@/lib/tts/auditNoteUnits';
 import useRecordedVersePlayer from '@/hooks/useRecordedVersePlayer';
 import {matchingAuditVerses,canPlayAllAuditVerses} from '@/lib/tts/auditPlaybackQueue';
@@ -732,6 +732,20 @@ export default function BibleNamePronunciationTester() {
     const isPlaying=playingGroup?.key===key&&active?.ref===unit.ref;
     const gate=isPlaying&&player.queue?.awaitingReview;
     const queueWord=gate?active.auditWord:null;
+    const unitProgress=unitReviewProgress(unit,marks);
+    const localWord=anchor?unitProgress.byWord.get(anchor.row.word):null;
+    const currentOccurrence=anchor?anchor.row.refs[anchor.index]:null;
+    const localDecision=currentOccurrence?unitProgress.decisions.get(anchor.row.word+'#'+currentOccurrence.occurrence):null;
+    const unitName=unit.verse>0?'Verse':'Section';
+    const unitDone=unitProgress.total-unitProgress.remaining;
+    const unitLabel=unitProgress.total&&unitDone===unitProgress.total
+      ?unitName+(unitProgress.fixes?' reviewed':' approved')
+      :unitDone?unitName+' '+unitDone+'/'+unitProgress.total+' reviewed':unitName+' not reviewed';
+    const unitStatusClass=unitDone===unitProgress.total&&unitProgress.total?'audit-count-pass':'audit-count-left';
+    const localLabel=localWord&&(!localWord.remaining
+      ?localWord.fixes?(localWord.passed?'Reviewed here':'Fixed here'):'Passed here'
+      :localWord.total===1?'Not reviewed here':(localWord.total-localWord.remaining)+'/'+localWord.total+' reviewed here');
+    const localStatusClass=localWord&&!localWord.remaining?(localWord.fixes?'audit-count-fix':'audit-count-pass'):'audit-count-left';
     const currentApproval=approvalPlans.get(unit.ref);
     const approvalDisabled=!canApproveAuditUnit({ready,applying,regenerating:regenActive,unit,plan:currentApproval,playback:player.state});
     const tally=anchor?(counts.get(anchor.row.word)||{passed:0,fixes:0,remaining:anchor.row.count}):null;
@@ -747,6 +761,8 @@ export default function BibleNamePronunciationTester() {
     const navigation=renderPlayerNavigation(anchor,unit,!!(selectedUnit||readingOrder||unitNavigation),unitNav,matchedUnitPosition);
     const summary=anchor&&<div className="audit-summary" aria-label={anchor.row.word+' review progress'}>
       <span className="audit-summary-word">{anchor.row.word}</span>
+      {ready&&localWord&&<span className={'audit-count-chip '+localStatusClass} title={anchor.row.word+': '+localWord.passed+' passed, '+localWord.fixes+' fixed, '+localWord.remaining+' not reviewed in this '+unitName.toLowerCase()}>{localLabel}</span>}
+      {ready&&localWord?.total>1&&<span className={'audit-count-chip '+(localDecision==='pass'?'audit-count-pass':localDecision==='fix'?'audit-count-fix':'audit-count-left')} title="Saved decision for the selected individual occurrence">{'#'+currentOccurrence.occurrence+' '+(localDecision==='pass'?'passed':localDecision==='fix'?'fixed':'not reviewed')}</span>}
       {anchor.extra&&<span className="audit-count-chip audit-count-occurrence">Outside filter</span>}
       <span className="audit-progress-scope" title="These passed, fixed and remaining counts cover this word throughout the Bible, not only the filtered results">Bible-wide ({anchor.row.count.toLocaleString()} total):</span>
       <span className="audit-count-chip audit-count-pass">{tally.passed.toLocaleString()} passed</span>
@@ -765,6 +781,7 @@ export default function BibleNamePronunciationTester() {
     </span>:null;
     const queueLabel='Play all '+queueUnits.length+' '+(queueUnits.every(v=>v.verse>0)?'verses':'recordings');
     const headerControls=<>
+      {ready&&unitProgress.total>0&&<span className={'audit-count-chip audit-unit-review-status '+unitStatusClass} title={unitProgress.passed+' passed, '+unitProgress.fixes+' fixed, '+unitProgress.remaining+' not reviewed out of '+unitProgress.total+' printed word occurrences in this '+unitName.toLowerCase()}>{unitDone===unitProgress.total&&<Check className="h-3 w-3" aria-hidden="true"/>}{unitLabel}{unitProgress.fixes>0&&unitDone===unitProgress.total?' · '+unitProgress.fixes+' fixed':''}</span>}
       {navigation}
       {summary}
       {outsideFilter&&<span className="audit-count-chip audit-count-left" title="This item is outside the active review filter. Your saved decisions are retained; next continues through the filtered matches.">Outside filter</span>}
