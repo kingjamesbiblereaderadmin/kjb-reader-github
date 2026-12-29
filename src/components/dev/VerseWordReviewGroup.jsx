@@ -11,7 +11,7 @@ import {auditRecordingIdentity} from '@/lib/tts/auditRecordingIdentity';
 
 // Clicking printed words opens exact occurrence editors.
 // Evidence inspection uses this same verse and never changes the search.
-export default function VerseWordReviewGroup({unit,cards,shared,focusRequest,onFocusHandled,headerControls,reviewActions,referenceSelector,activePlayer,onPrepareRecording,regeneration,renderEditor,wordIndex,marks,existingKeys,onAdd,busy,setBusy,revision,epoch,scope,autoInspect,acoustic={},overrideEvidence,trialActive=false,trialCorrections,onFocus,onRetryIpa}){
+export default function VerseWordReviewGroup({unit,cards,shared,focusRequest,onFocusHandled,headerControls,reviewActions,referenceSelector,recordingReviewStatus,activePlayer,onPrepareRecording,regeneration,renderEditor,wordIndex,marks,existingKeys,onAdd,busy,setBusy,revision,epoch,scope,autoInspect,acoustic={},overrideEvidence,trialActive=false,trialCorrections,onFocus,onRetryIpa}){
   const cardRef=useRef(null);
   const focusedRequest=useRef(null);
   useLayoutEffect(()=>{
@@ -90,6 +90,7 @@ export default function VerseWordReviewGroup({unit,cards,shared,focusRequest,onF
     <div className="audit-verse-reading">
       {!trialActive&&<div className="audit-recording-identity" aria-label="Saved reader recording details">
         <span className="audit-recording-voice" title={identity.voice||'No verified voice metadata'}>{recordingPhase==='loading'?'Checking saved voice…':identity.label}</span>
+        {recordingReviewStatus&&<span className={'audit-count-chip '+recordingReviewStatus.className} title="Saved review status for this exact word occurrence">{recordingReviewStatus.label}</span>
         <span>{identity.savedAt?<>Saved <time dateTime={identity.savedAt.toISOString()}>{new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short'}).format(identity.savedAt)}</time></>:recordingPhase!=='loading'?'Saved date unknown':null}</span>
       </div>}
       {activePlayer?React.cloneElement(activePlayer,{ipaPreview,reviewActions}):<>
