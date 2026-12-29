@@ -9,7 +9,7 @@ export function checkedAuditIntervals(text, duration, words) {
   const result=[];
   for(let i=0;i<expected.length;i++){
     const word=words[i];
-    if(!word||word.text!==expected[i]||!Number.isFinite(word.start)||!Number.isFinite(word.end)||word.start<0||word.end<=word.start||word.end>duration+0.002||i>0&&word.start<=result[i-1].start)return null;
+    if(!word||word.text!==expected[i]||!Number.isFinite(word.start)||!Number.isFinite(word.end)||word.start<0||word.start>=duration||word.end<=word.start||word.end>duration+0.002||i>0&&word.start<=result[i-1].start)return null;
     result.push({text:expected[i],start:word.start,end:Math.min(duration,word.end)});
   }
   return result;
