@@ -12,6 +12,7 @@ import {matchingAuditVerses,canPlayAllAuditVerses} from '@/lib/tts/auditPlayback
 import useAutomaticVerseIpa from '@/hooks/useAutomaticVerseIpa';
 import {auditIpaJob,orderAuditIpaJobs} from '@/lib/tts/auditIpaQueue';
 import {loadSavedOverrideEvidence} from '@/lib/tts/phonemeDetect';
+import {recordedWordReading} from '@/lib/tts/auditOverrideIndicator';
 import useWordAuditReview from '@/hooks/useWordAuditReview';
 import { rememberAuditRecording } from '@/lib/tts/offlineAudio';
 import {invalidateSavedAuditRecording} from '@/lib/tts/savedAuditRecording';
@@ -82,6 +83,7 @@ export default function BibleNamePronunciationTester() {
   const [ipaFocus,setIpaFocus]=useState('');
   const [audioRevisions,setAudioRevisions]=useState({});
   const [activeOverrideEvidence,setActiveOverrideEvidence]=useState(null);
+  const [pushedOverrideEvidence,setPushedOverrideEvidence]=useState({});
   const [page, setPage] = useState(()=>readView().legacyPosition&&readView().after==='abundantly'?0:(readView().page??0));
   const [refIndex, setRefIndex] = useState(()=>readView().readingOrderVersion===1?readView().refIndex??{}:{});
   const [drafts, setDrafts] = useState({});
@@ -373,6 +375,7 @@ export default function BibleNamePronunciationTester() {
       const data=response.data??response;
       if(!data.url||data.ref!==ref)throw new Error(data.error||'Recording was not published.');
       rememberAuditRecording(ref,data.url);invalidateSavedAuditRecording(ref);setAudioRevisions(old=>({...old,[ref]:data.url}));
+      if(data.metadataAvailable===true)setPushedOverrideEvidence(old=>({...old,[ref]:{url:data.url,evidence:{overrides:data.overrides||{},metadataAvailable:true}}}));
       // A plain regeneration changes no review decisions. A combined take
       // records the precise normalized readings only after the audio is saved.
       const decisions=trial.corrections.map(c=>({word:c.word,action:'occurrence',payload:{verse:{ref,book:unit.book,chapter:unit.chapter,verse:unit.verse,occurrence:c.occurrence},result:'fix',ipa:c.reading}}));
@@ -481,7 +484,7 @@ export default function BibleNamePronunciationTester() {
     setRefIndex(prev=>({...prev,[word]:index}));setAuditTab('review');
   });
 
-  const renderWordEditor=({row,index,key:rowKey,extra,temporaryScope,temporaryKey},anchorKey)=>{
+  const renderWordEditor=({row,index,key:rowKey,extra,temporaryScope,temporaryKey},anchorKey,recordingEvidence,recordingPhase)=>{
     const verse=row.refs[index],draftKey=row.word+'|'+occurrenceKey(verse);
     const result=verseMark(marks[row.word],verse.ref,verse.occurrence)?.result;
     const savedReading=verseMark(marks[row.word],verse.ref,verse.occurrence)?.ipa||'';
@@ -504,6 +507,7 @@ export default function BibleNamePronunciationTester() {
     };
     const tally=counts.get(row.word)||{passed:0,fixes:0,remaining:row.count};
     const name=printedText(verse.text).slice(verse.start,verse.end);
+    const recorded=recordedWordReading(row.word,verse.occurrence,recordingEvidence);
     return <div key={rowKey} className="audit-word-editor" aria-label={row.word+' pronunciation review'}>
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <div className="flex flex-wrap items-baseline gap-1.5 min-w-0">
@@ -517,6 +521,11 @@ export default function BibleNamePronunciationTester() {
         <div className="flex flex-wrap items-center gap-1.5">
           {extra&&<button type="button" title="Remove added word" aria-label={'Remove '+name+' from review'} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted" onClick={()=>removeTemporary(temporaryScope,temporaryKey)}><X className="h-4 w-4"/></button>}
         </div>
+      </div>
+      <div className="audit-recorded-reading" aria-label={'Saved reader pronunciation of '+name}>
+        <span className="text-xs font-semibold">Reader recording</span>
+        <span className={'audit-recorded-method audit-recorded-'+recorded.kind.toLowerCase()}>{recorded.kind==='Unknown'&&recordingPhase==='loading'?'Checking…':recorded.kind}</span>
+        <span className="text-xs break-all">{recorded.kind==='Unknown'&&recordingPhase==='loading'?'Looking up saved pronunciation':recorded.value}</span>
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
         <div role="group" aria-label={'Pronunciation method for '+name} className="audit-methods">
@@ -633,10 +642,10 @@ export default function BibleNamePronunciationTester() {
       onAdd={card=>addReviewWord(group,card)}
       busy={detecting} setBusy={setDetecting} revision={audioRevisions[unit.ref]} epoch={temporaryEpoch} scope={key}
       acoustic={ipaQueue.resultFor(ipaJob)}
-      overrideEvidence={isPlaying&&!player.state.trial&&activeOverrideEvidence?.ref===unit.ref&&activeOverrideEvidence?.url===player.state.recording?.url?activeOverrideEvidence.evidence:null}
+      overrideEvidence={pushedOverrideEvidence[unit.ref]&&pushedOverrideEvidence[unit.ref].url===audioRevisions[unit.ref]?pushedOverrideEvidence[unit.ref]?.evidence:isPlaying&&!player.state.trial&&activeOverrideEvidence?.ref===unit.ref&&activeOverrideEvidence?.url===player.state.recording?.url?activeOverrideEvidence.evidence:null}
       trialCorrections={isPlaying&&player.state.trial&&regenerated[unit.ref]?.url===player.state.trialUrl?regenerated[unit.ref]?.corrections:undefined}
       autoInspect={autoAudioIpa} onFocus={()=>setIpaFocus(key)} onRetryIpa={()=>ipaQueue.retry(ipaJob?.key)}
-      regeneration={regenerateControls(unit,anchor?.key)} renderEditor={card=>renderWordEditor(card,anchor?.key)}/>;
+      regeneration={regenerateControls(unit,anchor?.key)} renderEditor={(card,evidence,phase)=>renderWordEditor(card,anchor?.key,evidence,phase)}/>;
   };
 
   return (

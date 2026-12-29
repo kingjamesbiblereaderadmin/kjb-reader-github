@@ -1,14 +1,48 @@
-import React,{useEffect,useMemo,useRef} from 'react';
+import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {displayRef,printedText,unitReviewCandidates} from '@/lib/tts/wordAudit';
 import VerseIpaPanel from './VerseIpaPanel';
 import AuditIpaWord from './AuditIpaWord';
 import {previewVerseIpa} from '@/lib/tts/auditIpaPreview';
 import {mergeAuditIpaEstimate} from '@/lib/tts/phonemeDecode';
+import {getSavedAuditRecording,invalidateSavedAuditRecording} from '@/lib/tts/savedAuditRecording';
+import {loadSavedOverrideEvidence} from '@/lib/tts/phonemeDetect';
 
 // Clicking printed words opens exact occurrence editors.
 // Evidence inspection uses this same verse and never changes the search.
 export default function VerseWordReviewGroup({unit,cards,shared,headerControls,reviewActions,referenceSelector,activePlayer,onPrepareRecording,regeneration,renderEditor,wordIndex,marks,existingKeys,onAdd,busy,setBusy,revision,epoch,scope,autoInspect,acoustic={},overrideEvidence,trialCorrections,onFocus,onRetryIpa}){
   const cardRef=useRef(null);
+  const [savedEvidence,setSavedEvidence]=useState(null);
+  const evidenceKey=unit.ref+'|'+(revision||'');
+  // This metadata-only lookup is independent of audio recognition and never
+  // calls Azure. Use the same exact recording revision as the reader.
+  useEffect(()=>{
+    if(overrideEvidence?.metadataAvailable||!cardRef.current||!cards.length)return;
+    const controller=new AbortController();
+    let observer;
+    const inspect=async()=>{
+      setSavedEvidence({key:evidenceKey,phase:'loading'});
+      try{
+        let recording=await getSavedAuditRecording(unit.ref);
+        if(revision&&recording?.url!==revision){
+          invalidateSavedAuditRecording(unit.ref);
+          recording=await getSavedAuditRecording(unit.ref);
+        }
+        if(!recording||revision&&recording.url!==revision)throw new Error('Recording unavailable');
+        const evidence=await loadSavedOverrideEvidence(unit,recording,controller.signal);
+        if(!controller.signal.aborted)setSavedEvidence({key:evidenceKey,phase:'done',evidence});
+      }catch{
+        if(!controller.signal.aborted)setSavedEvidence({key:evidenceKey,phase:'unavailable'});
+      }
+    };
+    if(typeof IntersectionObserver==='undefined')inspect();
+    else{
+      observer=new IntersectionObserver(entries=>{
+        if(entries.some(e=>e.isIntersecting)){observer.disconnect();inspect();}
+      },{rootMargin:'180px'});
+      observer.observe(cardRef.current);
+    }
+    return ()=>{observer?.disconnect();controller.abort();};
+  },[evidenceKey,unit.ref,unit.text,revision,!!overrideEvidence?.metadataAvailable,!!cards.length]);
   useEffect(()=>{
     if(!onPrepareRecording||!cardRef.current)return;
     // Preload the visible/nearby review card, not the entire Bible or even
@@ -25,7 +59,9 @@ export default function VerseWordReviewGroup({unit,cards,shared,headerControls,r
   const text=printedText(unit.text);
   const candidates=useMemo(()=>unitReviewCandidates(wordIndex,unit),[wordIndex,unit.ref,unit.text]);
   const byKey=useMemo(()=>new Map(candidates.map(c=>[c.row.word+'#'+c.row.refs[c.index].occurrence,c])),[candidates]);
-  const evidence=overrideEvidence||acoustic.overrideEvidence;
+  const verified=savedEvidence?.key===evidenceKey?savedEvidence:null;
+  const evidence=overrideEvidence||verified?.evidence||acoustic.overrideEvidence;
+  const recordingPhase=evidence?'done':verified?.phase||'loading';
   const referenceIpa=useMemo(()=>previewVerseIpa(unit,marks,evidence,trialCorrections||[]),[unit.ref,unit.text,marks,evidence,trialCorrections]);
   const ipaPreview=useMemo(()=>{
     const readings=new Map(referenceIpa);
@@ -49,7 +85,7 @@ export default function VerseWordReviewGroup({unit,cards,shared,headerControls,r
       <p className="text-xs text-muted-foreground">Click any printed word to review its pronunciation.</p>
     </div>
     {(autoInspect||acoustic.rows)&&acoustic.status&&<div role="status" className={"audit-acoustic-status "+(acoustic.phase==='done'?'audit-acoustic-done':'')}><span>{acoustic.status}</span>{acoustic.phase==='error'&&<button type="button" className="underline text-foreground" onClick={onRetryIpa}>Retry</button>}</div>}
-    {cards.length>0?<div className="audit-editors"><h4 className="text-xs font-semibold text-muted-foreground">Word review</h4><div className="divide-y divide-border">{cards.map(renderEditor)}</div></div>:<p className="text-xs text-muted-foreground">Select a printed word to review.</p>}
+    {cards.length>0?<div className="audit-editors"><h4 className="text-xs font-semibold text-muted-foreground">Word review</h4><div className="divide-y divide-border">{cards.map(card=>renderEditor(card,evidence,recordingPhase))}</div></div>:<p className="text-xs text-muted-foreground">Select a printed word to review.</p>}
     {regeneration}
     <details className="audit-evidence">
       <summary>{unit.verse>0?'Verse IPA':'Section IPA'}</summary>

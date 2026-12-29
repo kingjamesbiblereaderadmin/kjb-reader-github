@@ -13,3 +13,14 @@ export function auditOverrideIndicator(word,occurrence,decision,evidence,trialCo
   const description=(provenance==='trial'?'Tested in this trial':provenance==='recorded'?'Saved override in this exact recording':'Saved audit decision; recording override not confirmed')+': '+kind+' · '+value;
   return {kind,value,reading,provenance,description};
 }
+
+// A review mark or a draft can disagree with the actual published take.
+// Only use metadata from the exact saved recording to describe that take.
+export function recordedWordReading(word,occurrence,evidence){
+  if(!evidence?.metadataAvailable)return {kind:'Unknown',value:'Recording metadata unavailable',confirmed:false};
+  const reading=evidence.overrides?.[word+'#'+occurrence]??evidence.overrides?.[word];
+  if(typeof reading!=='string'||!reading)return {kind:'Default',value:'No custom override recorded',confirmed:true};
+  if(reading==='original:')return {kind:'Original',value:'Original spelling',confirmed:true};
+  if(reading.startsWith('direct:'))return {kind:'Respell',value:reading.slice(7),confirmed:true};
+  return {kind:'IPA',value:reading,confirmed:true};
+}
