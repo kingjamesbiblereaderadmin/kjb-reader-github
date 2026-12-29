@@ -99,7 +99,7 @@ export default function VerseWordReviewGroup({unit,cards,shared,focusRequest,onF
       <p className="text-xs text-muted-foreground">Click any printed word to review its pronunciation.</p>
     </div>
     {(autoInspect||acoustic.rows)&&acoustic.status&&<div role="status" className={"audit-acoustic-status "+(acoustic.phase==='done'?'audit-acoustic-done':'')}><span>{acoustic.status}</span>{acoustic.phase==='error'&&<button type="button" className="underline text-foreground" onClick={onRetryIpa}>Retry</button>}</div>}
-    {cards.length>0?<div className="audit-editors"><h4 className="text-xs font-semibold text-muted-foreground">Word review</h4><div className="divide-y divide-border">{cards.map(card=>renderEditor(card,evidence,recordingPhase))}</div></div>:<p className="text-xs text-muted-foreground">Select a printed word to review.</p>}
+    {cards.length>0?<div className="audit-editors"><h4 className="text-xs font-semibold text-muted-foreground">Word review</h4><div className="divide-y divide-border">{cards.map(card=>renderEditor(card,evidence,recordingPhase,acoustic,trialActive))}</div></div>:<p className="text-xs text-muted-foreground">Select a printed word to review.</p>}
     {regeneration}
     <details className="audit-evidence">
       <summary>{unit.verse>0?'Verse IPA':'Section IPA'}</summary>
