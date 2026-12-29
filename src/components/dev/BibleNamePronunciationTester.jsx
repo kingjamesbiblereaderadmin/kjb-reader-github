@@ -401,7 +401,7 @@ export default function BibleNamePronunciationTester() {
       const data=response.data??response;
       if(!data.url||data.ref!==ref)throw new Error(data.error||'Recording was not published.');
       rememberAuditRecording(ref,data.url);invalidateSavedAuditRecording(ref);setAudioRevisions(old=>({...old,[ref]:data.url}));
-      player.acceptPublished(ref,trial.url,{url:data.url,ref:data.recordingRef||ref},trial.timing);
+      player.acceptPublished(ref,trial.url,{url:data.url,ref:data.recordingRef||null},trial.timing);
       if(data.metadataAvailable===true)setPushedOverrideEvidence(old=>({...old,[ref]:{url:data.url,evidence:{overrides:data.overrides||{},metadataAvailable:true,voice:data.voice||null,createdAt:data.createdAt||null,timingVersion:data.timingVersion??null}}}));
       // A plain regeneration changes no review decisions. A combined take
       // records the precise normalized readings only after the audio is saved.
@@ -508,6 +508,14 @@ export default function BibleNamePronunciationTester() {
     }
     if(anchor&&next!=null){
       const target=anchor.refs[next];
+      if(player.queue?.active&&active?.ref===target.ref){
+        // A repeated word in the same verse uses the exact current audio.
+        // Keep the review queue and move its selected occurrence only.
+        player.retargetReviewOccurrence(target);
+        setRefIndex(prev=>({...prev,[anchor.word]:next}));
+        requestFocus({ref:target.ref,word:anchor.word,occurrence:target.occurrence,kind:'word'});
+        return;
+      }
       if(selectedUnit||readingOrder){
         if(target.ref===unit.ref){
           // Stay inside the same printed verse and focus its next repeat.
