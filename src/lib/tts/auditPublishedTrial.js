@@ -11,3 +11,11 @@ export function canApproveAuditUnit({ready,applying,regenerating,unit,plan,playb
   // A rejected/unpublished trial for this verse must not be approved as saved.
   return playback?.row?.ref!==unit.ref||(!playback.trial&&playback.phase!=='loading');
 }
+
+// Advance only forward through the caller's current search/review scope.
+// Passing a single occurrence can land on a repeat in the same verse;
+// approving a complete verse excludes all its other occurrences.
+export function nextPublishedReviewIndex(refs,current,eligible,wholeVerse=false){
+  const ref=refs[current]?.ref;
+  return eligible.find(index=>index>current&&(!wholeVerse||refs[index]?.ref!==ref));
+}

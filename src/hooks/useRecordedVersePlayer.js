@@ -181,6 +181,15 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
     return playRecording(current.rows[current.index]);
   };
 
+  // A user can explicitly approve the just-published take before the audio
+  // ends. This is still a deliberate review decision, not auto approval.
+  const finishReview=()=>{
+    const current=sequence.current;
+    if(!current?.reviewGate)return;
+    current.awaitingReview=true;
+    return advance('reviewed');
+  };
+
   const ended = () => {
     if (audioRef.current?.ended) advance('ended');
   };
@@ -200,5 +209,5 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
   // The blob already contains the identical uploaded MP3. Retain its playback
   // position, measured highlighting and review queue instead of replaying it.
   const acceptPublished=(ref,trialUrl,recording,timing)=>setState(current=>promotePublishedTrial(current,ref,trialUrl,recording,timing));
-  return { audioRef, state, rate, prepare, play, playAll, playTrial, acceptPublished, queue, next:()=>advance('next'), continueAfterReview:()=>advance('reviewed'), replayCurrent:()=>{const current=sequence.current;const row=current?.rows[current.index]||state.row;if(row)return playRecording(row);}, ended, stop, changeRate, mediaError };
+  return { audioRef, state, rate, prepare, play, playAll, playTrial, acceptPublished, finishReview, queue, next:()=>advance('next'), continueAfterReview:()=>advance('reviewed'), replayCurrent:()=>{const current=sequence.current;const row=current?.rows[current.index]||state.row;if(row)return playRecording(row);}, ended, stop, changeRate, mediaError };
 }

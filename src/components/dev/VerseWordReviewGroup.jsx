@@ -10,13 +10,14 @@ import {focusAuditPanel} from '@/lib/tts/auditPanelFocus';
 
 // Clicking printed words opens exact occurrence editors.
 // Evidence inspection uses this same verse and never changes the search.
-export default function VerseWordReviewGroup({unit,cards,shared,focusRequest,headerControls,reviewActions,referenceSelector,activePlayer,onPrepareRecording,regeneration,renderEditor,wordIndex,marks,existingKeys,onAdd,busy,setBusy,revision,epoch,scope,autoInspect,acoustic={},overrideEvidence,trialCorrections,onFocus,onRetryIpa}){
+export default function VerseWordReviewGroup({unit,cards,shared,focusRequest,onFocusHandled,headerControls,reviewActions,referenceSelector,activePlayer,onPrepareRecording,regeneration,renderEditor,wordIndex,marks,existingKeys,onAdd,busy,setBusy,revision,epoch,scope,autoInspect,acoustic={},overrideEvidence,trialCorrections,onFocus,onRetryIpa}){
   const cardRef=useRef(null);
   const focusedRequest=useRef(null);
   useLayoutEffect(()=>{
     if(!focusRequest||focusedRequest.current===focusRequest.id)return;
     focusedRequest.current=focusRequest.id;
-    focusAuditPanel(cardRef.current,focusRequest.kind);
+    focusAuditPanel(cardRef.current,focusRequest.kind,focusRequest.word,focusRequest.occurrence);
+    onFocusHandled?.(focusRequest.id);
   },[focusRequest?.id]);
   const [savedEvidence,setSavedEvidence]=useState(null);
   const evidenceKey=unit.ref+'|'+(revision||'');
