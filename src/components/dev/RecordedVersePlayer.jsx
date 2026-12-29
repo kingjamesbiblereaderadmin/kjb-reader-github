@@ -1,6 +1,7 @@
 import React, {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {buildWordClock,wordClockTokens} from '@/lib/tts/wordClock';
 import watchWordHighlight from '@/lib/tts/watchWordHighlight';
+import {auditHighlightParts} from '@/lib/tts/auditWordHighlight';
 import {printedText,displayRef,auditDisplayText,auditNotePilcrow} from '@/lib/tts/wordAudit';
 import { Loader2, Square, SkipForward } from 'lucide-react';
 import AuditIpaWord from './AuditIpaWord';
@@ -33,13 +34,9 @@ export default function RecordedVersePlayer({ player, selectedRow, reviewSelecti
       }
     });
   },[clock,audioRef,text]);
-  const parts=useMemo(()=>{
-    let offset=0;const result=[];
-    for(const match of wordClockTokens(text)){
-      result.push({before:displayText.slice(offset,match.index),word:match[0],start:match.index,end:match.index+match[0].length});offset=match.index+match[0].length;
-    }
-    return {result,tail:displayText.slice(offset)};
-  },[text,displayText]);
+  const parts=useMemo(()=>auditHighlightParts(displayText,wordClockTokens(text).map(match=>({
+    start:match.index,end:match.index+match[0].length
+  }))),[text,displayText]);
   const options=reviewSelection?.ref===row?.ref?reviewSelection:null;
   const bySpan=useMemo(()=>new Map((options?.candidates||[]).map(c=>{
     const v=c.row.refs[c.index];return [v.start+':'+v.end,c];
@@ -95,3 +92,4 @@ export default function RecordedVersePlayer({ player, selectedRow, reviewSelecti
     </section>
   );
 }
+
