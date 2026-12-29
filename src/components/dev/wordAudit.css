@@ -382,3 +382,11 @@
   .audit-verse-header>.audit-header-navigation,.audit-verse-header>.audit-word-navigation{max-width:100%;flex:0 1 auto;}
   .audit-verse-header>.audit-summary{min-width:0;flex:1 1 100%;}
 }
+
+/* Independent, visibly labelled navigation groups. They stay in the top
+   command strip, with no hidden controls in the selected-verse layout. */
+.audit-verse-header>.audit-header-navigation{flex:0 1 auto;gap:.3rem;max-width:100%;}
+.audit-navigator{display:inline-flex;align-items:center;gap:.25rem;border:1px solid #a5b4fc;background:#fff;padding:.15rem;border-radius:.45rem;white-space:nowrap;max-width:100%;}
+.dark .audit-navigator{background:#232f5b;border-color:#6366f1;}
+.audit-navigator .audit-nav-counter{font-size:.72rem;}
+.audit-word-editor-current{box-shadow:inset 3px 0 0 #6366f1;}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {resolveAuditWordPosition,auditWordNeighbours,auditScopedNeighbours,auditOccurrenceNeighbours,auditFilteredPosition,isAuditOutsideFilter} from './auditWordBrowse.js';
+import {resolveAuditWordPosition,auditWordNeighbours,auditScopedNeighbours,auditOccurrenceNeighbours,auditFilteredPosition,isAuditOutsideFilter,selectAuditNavigationAnchor,auditWordTarget} from './auditWordBrowse.js';
 const rows=(...words)=>words.map(word=>({word}));
 test('a start cursor includes the requested word and advances to the next eligible word if it is reviewed',()=>{
  assert.equal(resolveAuditWordPosition(rows('city','civil','clay'),{word:'city',index:0}),0);
@@ -56,4 +56,24 @@ test('ordinary navigation never labels a matching verse as revisiting',()=>{
  assert.equal(isAuditOutsideFilter({word:'and',index:0},'GEN:1:19','and',outside,null),true);
  assert.equal(isAuditOutsideFilter({word:'and',index:0},'GEN:1:20','and',inside,null),false);
  assert.equal(isAuditOutsideFilter(null,'GEN:1:19','and',outside,matching),false);
+});
+
+test('a shared verse navigates to the exact repeated occurrence instead of resetting to the first word',()=>{
+ const row={word:'and',refs:[{ref:'A'},{ref:'A'},{ref:'B'}]};
+ const other={word:'god',refs:[{ref:'A'}]};
+ const cards=[{row,index:0},{row:other,index:0},{row,index:1}];
+ assert.equal(selectAuditNavigationAnchor(cards,{ref:'A',word:'and',index:1}),cards[2]);
+ assert.equal(selectAuditNavigationAnchor(cards,{ref:'A',word:'god',index:0}),cards[1]);
+ assert.equal(selectAuditNavigationAnchor(cards,{ref:'B',word:'and',index:2}),cards[0]);
+ const n=auditOccurrenceNeighbours(row.refs,[0,1,2],[1,2],1);
+ assert.equal(n.previousOccurrence,0);assert.equal(n.nextOccurrence,2);
+ assert.equal(n.previousVerse,undefined);assert.equal(n.nextVerse,2);
+});
+test('word navigation prefers a matching occurrence in the same verse and preserves the review filter',()=>{
+ const refs=['A','A','B','C'].map(ref=>({ref}));
+ assert.equal(auditWordTarget(refs,[0,1,2,3],[1,3],'A'),1);
+ assert.equal(auditWordTarget(refs,[0,1,2,3],[1,3],'B'),1);
+ assert.equal(auditWordTarget(refs,[0,1,2,3],[1,3],'B',true),2);
+ assert.equal(auditWordTarget(refs,[0,1,2,3],[1,3],'A',true,1),1);
+ assert.equal(auditWordTarget(refs,[0,1,2,3],[],'A'),undefined);
 });

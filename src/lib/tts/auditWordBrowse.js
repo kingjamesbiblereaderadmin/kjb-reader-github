@@ -58,3 +58,22 @@ export function isAuditOutsideFilter(cursor,ref,word,position,eligibleRefs){
   if(cursor.ref===ref)return (eligibleRefs!=null&&!eligibleRefs.has(ref))||!!position?.outsideFilter;
   return !!cursor.word&&cursor.word===word&&!!position?.outsideFilter;
 }
+
+// Keep a selected printed occurrence as the anchor of the shared verse card.
+// Navigating to another occurrence must not silently fall back to the first
+// matching spelling (especially when the same word occurs twice).
+export function selectAuditNavigationAnchor(cards,target){
+  return cards.find(c=>!c.extra&&c.row.word===target?.word&&c.index===target?.index&&c.row.refs[c.index]?.ref===target?.ref)
+    ||cards.find(c=>!c.extra)||cards[0];
+}
+
+// Word navigation remains independent of verse navigation. Prefer the new
+// word in the current unit, then its eligible occurrences elsewhere.
+export function auditWordTarget(refs,scope,eligible,currentRef,backward=false,remembered){
+  const candidates=backward?scope:eligible;
+  if(remembered!=null&&candidates.includes(remembered)&&refs[remembered]?.ref===currentRef)return remembered;
+  const same=candidates.find(i=>refs[i]?.ref===currentRef);
+  if(same!=null)return same;
+  if(backward&&candidates.includes(remembered))return remembered;
+  return backward?candidates.at(-1):candidates[0];
+}
