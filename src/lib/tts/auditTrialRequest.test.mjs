@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {auditStage,prepareAuditTrial} from './auditTrialRequest.js';
+import {auditStage,prepareAuditTrial,matchingReplayableTrial,replayOrGenerateAuditTrial} from './auditTrialRequest.js';
 
 test('split trial preserves audio before timestamps and never calls synthesis again on retry',async()=>{
  const calls=[],saved=[],stages=[];
@@ -32,4 +32,19 @@ test('measurement timeout returns the original replayable audio',async()=>{
  const cached={audio:'a',pendingToken:'p'};
  const result=await prepareAuditTrial({invoke:()=>new Promise(()=>{}),request:{},cached,validate:x=>x,save:x=>x,onStage:()=>{},timeout:5});
  assert.equal(result.audio,'a');assert.equal(result.pendingToken,'p');assert.match(result.timingError,/timed out/);
+});
+
+test('repeated Try original, IPA or respell plays the same cached take without generation or timing requests',()=>{
+ const cached={url:'blob:original',requestKey:'original',token:'signed',timing:{words:[1]}};
+ let generated=0,replayed=0;
+ const replay=trial=>{replayed++;return trial;},generate=()=>{generated++;return 'new';};
+ assert.equal(matchingReplayableTrial(cached,'original'),cached);
+ assert.equal(replayOrGenerateAuditTrial({cached,requestKey:'original',replay,generate}),cached);
+ assert.equal(replayOrGenerateAuditTrial({cached,requestKey:'original',replay,generate}),cached);
+ assert.equal(generated,0);assert.equal(replayed,2);
+ assert.equal(replayOrGenerateAuditTrial({cached,requestKey:'changed IPA',replay,generate}),'new');
+ assert.equal(generated,1);
+ const timingFailed={...cached,token:undefined,pendingToken:'pending'};
+ assert.equal(replayOrGenerateAuditTrial({cached:timingFailed,requestKey:'original',replay,generate}),timingFailed);
+ assert.equal(generated,1);
 });

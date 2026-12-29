@@ -31,3 +31,13 @@ export async function prepareAuditTrial({invoke,request,cached,validate,save,onS
     return save({...trial,pendingToken:stale?undefined:trial.pendingToken,timingError:message+(stale?' Regenerate to include the latest saved changes.':' Audio retained; retry timestamps without regenerating.')});
   }
 }
+
+// Replaying an identical experiment must not synthesize or measure again.
+// Explicit regeneration and timestamp retry remain independent actions.
+export function matchingReplayableTrial(cached,requestKey){
+  return cached?.url&&cached.requestKey===requestKey?cached:null;
+}
+export function replayOrGenerateAuditTrial({cached,requestKey,replay,generate}){
+  const trial=matchingReplayableTrial(cached,requestKey);
+  return trial?replay(trial):generate();
+}
