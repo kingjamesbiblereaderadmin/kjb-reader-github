@@ -1,4 +1,5 @@
 import {markVerse,markOccurrence,passVerse,passAll} from './wordAudit.js';
+import {auditEventTime} from './auditReviewTime.js';
 
 // Append-only events: retries of the same operation and simultaneous browser
 // tabs cannot overwrite an older word-wide record with a stale snapshot.
@@ -6,15 +7,16 @@ export function applyReviewEvent(marks,event,mutable=false) {
   if(!event?.word|| !['verse','occurrence','versePass','all','import'].includes(event.action))return marks;
   const prev=marks[event.word];
   let next;
-  if(event.action==='verse')next=markVerse(prev,event.verse,event.result,event.ipa);
-  if(event.action==='occurrence')next=markOccurrence(prev,event.verse,event.result,event.ipa);
-  if(event.action==='versePass')next=passVerse(prev,event.verse);
-  if(event.action==='all')next=passAll(prev);
+  const time=auditEventTime(event);
+  if(event.action==='verse')next=markVerse(prev,event.verse,event.result,event.ipa,time);
+  if(event.action==='occurrence')next=markOccurrence(prev,event.verse,event.result,event.ipa,time);
+  if(event.action==='versePass')next=passVerse(prev,event.verse,time);
+  if(event.action==='all')next=passAll(prev,time);
   if(event.action==='import'){
     const old=event.mark;
     if(!old)return marks;
     if(!prev)next=old;
-    else if(old.verses)next={allPassed:!!(prev.allPassed||old.allPassed),verses:{...old.verses,...prev.verses},occurrences:{...old.occurrences,...prev.occurrences}};
+    else if(old.verses)next={allPassed:!!(prev.allPassed||old.allPassed),allPassedReview:prev.allPassed?prev.allPassedReview:old.allPassedReview,verses:{...old.verses,...prev.verses},occurrences:{...old.occurrences,...prev.occurrences}};
     else next=prev;
   }
   if(mutable){marks[event.word]=next;return marks;}

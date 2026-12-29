@@ -56,11 +56,11 @@ export function migrateMarks(marks,words){
     if(!mark?.result||mark.verses)return [word,mark];
     const verse=index.get(word)?.refs.find(r=>r.ref===mark.ref||displayRef(r)===mark.ref);
     if(!verse)return [word,mark];
-    return [word,{allPassed:false,verses:{[verse.ref]:{result:mark.result,ipa:mark.ipa||'',label:displayRef(verse)}}}];
+    return [word,{allPassed:false,verses:{[verse.ref]:{result:mark.result,ipa:mark.ipa||'',label:displayRef(verse),...(mark.reviewedAt?{reviewedAt:mark.reviewedAt,timeSource:mark.timeSource}: {})}}}];
   }));
 }
 export function verseMark(mark,ref,occurrence=1){
-  return mark?.occurrences?.[ref+'#'+occurrence]??mark?.verses?.[ref]??(mark?.allPassed?{result:'pass'}:undefined);
+  return mark?.occurrences?.[ref+'#'+occurrence]??mark?.verses?.[ref]??(mark?.allPassed?{result:'pass',...mark.allPassedReview}:undefined);
 }
 // A verse is Passed only once every occurrence of the word in it has passed.
 export function verseStatus(row,mark,ref){
@@ -71,35 +71,39 @@ export function verseStatus(row,mark,ref){
   if(done<total)return done+'/'+total+' done';
   return fixes?'Fix':'Passed';
 }
-export function markVerse(mark,verse,result,ipa=''){
+export function markVerse(mark,verse,result,ipa='',time={}){
   const next={...mark,allPassed:!!mark?.allPassed,verses:{...mark?.verses}};
-  next.verses[verse.ref]={result,ipa,label:displayRef(verse)};
+  next.verses[verse.ref]={result,ipa,label:displayRef(verse),...time};
   // A legacy verse-wide decision precedes the new granular decisions in replay.
   if(mark?.occurrences)next.occurrences=Object.fromEntries(Object.entries(mark.occurrences).filter(([key])=>!key.startsWith(verse.ref+'#')));
   return next;
 }
-export function markOccurrence(mark,verse,result,ipa=''){
-  return {...mark,allPassed:!!mark?.allPassed,verses:{...mark?.verses},occurrences:{...mark?.occurrences,[occurrenceKey(verse)]:{result,ipa,label:occurrenceLabel(verse)}}};
+export function markOccurrence(mark,verse,result,ipa='',time={}){
+  return {...mark,allPassed:!!mark?.allPassed,verses:{...mark?.verses},occurrences:{...mark?.occurrences,[occurrenceKey(verse)]:{result,ipa,label:occurrenceLabel(verse),...time}}};
 }
-export function passVerse(mark,verse){
+export function passVerse(mark,verse,time={}){
   const next={...mark,allPassed:!!mark?.allPassed,verses:{...mark?.verses},occurrences:{...mark?.occurrences}};
-  // Retain published fixes, including legacy all-occurrence IPA instructions.
-  if(next.verses[verse.ref]?.result!=='fix')next.verses[verse.ref]={result:'pass',label:displayRef(verse)};
+  // Keep existing fixes AND the dates of previously approved occurrences.
+  // A bulk approval timestamps newly passed items, not older decisions.
+  const prior=next.verses[verse.ref];
+  if(prior?.result!=='fix'&&prior?.result!=='pass'&&(!next.allPassed||prior)){
+    next.verses[verse.ref]={result:'pass',label:displayRef(verse),...time};
+  }
   for(const [k,m] of Object.entries(next.occurrences)){
-    if(!k.startsWith(verse.ref+'#')||m.result==='fix')continue;
-    if(next.verses[verse.ref]?.result==='fix')next.occurrences[k]={...m,result:'pass',ipa:''};
-    else delete next.occurrences[k];
+    if(!k.startsWith(verse.ref+'#')||m.result==='fix'||m.result==='pass')continue;
+    next.occurrences[k]={...m,result:'pass',ipa:'',reviewedAt:undefined,timeSource:undefined,...time};
   }
   return next;
 }
-export function passAll(mark){
-  const verses=Object.fromEntries(Object.entries(mark?.verses||{}).filter(([,m])=>m.result==='fix'));
-  const occurrences={};
-  for(const [key,m] of Object.entries(mark?.occurrences||{})){
-    if(m.result==='fix')occurrences[key]=m;
-    else if(verses[key.split('#')[0]])occurrences[key]={...m,result:'pass',ipa:''};
+export function passAll(mark,time={}){
+  const verses={},occurrences={};
+  for(const [key,m] of Object.entries(mark?.verses||{})){
+    verses[key]=m.result==='fix'||m.result==='pass'?m:{...m,result:'pass',ipa:'',reviewedAt:undefined,timeSource:undefined,...time};
   }
-  return {allPassed:true,verses,occurrences};
+  for(const [key,m] of Object.entries(mark?.occurrences||{})){
+    occurrences[key]=m.result==='fix'||m.result==='pass'?m:{...m,result:'pass',ipa:'',reviewedAt:undefined,timeSource:undefined,...time};
+  }
+  return {allPassed:true,allPassedReview:mark?.allPassed?mark.allPassedReview:time,verses,occurrences};
 }
 export function reviewCounts(row,mark){
   if(!mark?.allPassed&&!mark?.verses&&!mark?.occurrences)return {passed:0,fixes:0,remaining:row.count};

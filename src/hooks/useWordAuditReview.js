@@ -2,6 +2,7 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 import {base44} from '@/api/base44Client';
 import {migrateMarks} from '@/lib/tts/wordAudit';
 import {applyReviewEvent,replayReviewEvents} from '@/lib/tts/wordAuditEvents';
+import {withAccountReviewTime} from '@/lib/tts/auditReviewTime';
 
 const LEGACY='kjb-word-audit';
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
@@ -9,7 +10,7 @@ const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));re
 const pendingKey=id=>'kjb-word-audit-pending:'+id;
 const importedKey=id=>'kjb-word-audit-imported:'+id;
 const eventId=()=>{try{if(typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function')return crypto.randomUUID();}catch{}return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2);};
-const newEvent=(word,action,payload={})=>({id:eventId(),word,action,...payload});
+const newEvent=(word,action,payload={},reviewedAt=new Date().toISOString())=>({id:eventId(),word,action,...payload,...(action==='import'?{}:{reviewedAt})});
 const running=new Map();
 
 // A durable local outbox is updated before any asynchronous request. It is
@@ -37,7 +38,7 @@ async function serverEvents(id){
   for(let page=0;page<1000;page++){
     const result=await base44.entities.WordAuditReview.filter({owner_id:id},{sort:'created_date',limit:500,...(cursor?{cursor}:{})});
     const rows=Array.isArray(result)?result:result?.items||[];
-    for(const item of rows){try{const event=JSON.parse(item.review_json);if(event?.word===item.word)events.push(event);}catch{}}
+    for(const item of rows){try{const event=JSON.parse(item.review_json);if(event?.word===item.word)events.push(withAccountReviewTime(event,item.created_date));}catch{}}
     cursor=result?.next_cursor;
     if(!cursor||!rows.length)return events;
   }
@@ -110,7 +111,8 @@ export default function useWordAuditReview(words){
     const id=owner.current;
     if(!ready||!id||!Array.isArray(decisions))return false;
     if(!decisions.length)return true;
-    const events=decisions.map(({word,action,payload})=>newEvent(word,action,payload));
+    const reviewedAt=new Date().toISOString();
+    const events=decisions.map(({word,action,payload})=>newEvent(word,action,payload,reviewedAt));
     const pending=read(pendingKey(id),[]);
     // All approval events enter the durable outbox together. A failed write
     // must not partially approve the current verse or advance the player.
