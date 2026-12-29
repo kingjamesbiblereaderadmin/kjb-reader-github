@@ -44,3 +44,33 @@ test('whole-verse approval includes words outside search, repeats, and retains o
  assert.equal(planUnitApproval(words,unit,saved).remaining,0);
  assert.equal(planUnitApproval(words,{...unit,text:'A bow and bow extra'},marks),null);
 });
+
+test('new review times and historical account timestamps survive replay without relabelling imports',async()=>{
+ const {withAccountReviewTime}=await import('./auditReviewTime.js');
+ const first='2026-12-28T10:00:00.000Z',second='2026-12-29T11:00:00.000Z';
+ const imported=withAccountReviewTime({id:'import',word:'a',action:'import',mark:{allPassed:true,verses:{}}},second);
+ const fixed=withAccountReviewTime({id:'old',word:'bow',action:'occurrence',verse:{...verse,occurrence:1},result:'fix',ipa:'baʊ'},first);
+ const passed=withAccountReviewTime({id:'new',word:'bow',action:'occurrence',verse:{...verse,occurrence:2},result:'pass',reviewedAt:second},first);
+ const {marks}=replayReviewEvents([imported,fixed,passed]);
+ assert.equal(verseMark(marks.a,verse.ref).reviewedAt,undefined);
+ assert.equal(verseMark(marks.bow,verse.ref,1).reviewedAt,first);
+ assert.equal(verseMark(marks.bow,verse.ref,1).timeSource,'account');
+ assert.equal(verseMark(marks.bow,verse.ref,2).reviewedAt,second);
+ assert.equal(verseMark(marks.bow,verse.ref,2).timeSource,'review');
+});
+test('bulk verse/word approval retains each existing fix and earlier pass time, dating only newly passed items',()=>{
+ const first='2026-12-28T10:00:00.000Z',second='2026-12-29T11:00:00.000Z',third='2026-12-29T12:00:00.000Z';
+ const events=[{id:'1',word:'bow',action:'occurrence',verse:{...verse,occurrence:1},result:'fix',ipa:'baʊ',reviewedAt:first},{id:'2',word:'bow',action:'occurrence',verse:{...verse,occurrence:2},result:'pass',reviewedAt:second},{id:'3',word:'bow',action:'versePass',verse,reviewedAt:third},{id:'4',word:'bow',action:'all',reviewedAt:third}];
+ const {marks}=replayReviewEvents(events);
+ assert.equal(verseMark(marks.bow,verse.ref,1).ipa,'baʊ');
+ assert.equal(verseMark(marks.bow,verse.ref,1).reviewedAt,first);
+ assert.equal(verseMark(marks.bow,verse.ref,2).reviewedAt,second);
+ assert.equal(verseMark(marks.bow,verse.ref,3).reviewedAt,third);
+ assert.equal(verseMark(marks.bow,other.ref).reviewedAt,third);
+});
+test('reapproval of an imported all-pass does not invent dates for older approved items',()=>{
+ const date='2026-12-29T12:00:00.000Z';
+ const {marks}=replayReviewEvents([{id:'1',word:'a',action:'import',mark:{allPassed:true,verses:{}}},{id:'2',word:'a',action:'versePass',verse,reviewedAt:date},{id:'3',word:'a',action:'all',reviewedAt:date}]);
+ assert.equal(verseMark(marks.a,verse.ref).reviewedAt,undefined);
+ assert.equal(verseMark(marks.a,other.ref).reviewedAt,undefined);
+});

@@ -3,7 +3,7 @@
 export function promotePublishedTrial(state,ref,trialUrl,recording,timing){
   if(!state?.trial||state.phase!=='ready'||state.row?.ref!==ref||!trialUrl||state.trialUrl!==trialUrl||!recording?.url)return state;
   const {trial,trialUrl:discarded,startedAt,stage,...rest}=state;
-  return {...rest,phase:'ready',recording,timing,message:''};
+  return {...rest,phase:'ready',playbackKind:'published',recording,timing,message:''};
 }
 
 export function canApproveAuditUnit({ready,applying,regenerating,unit,plan,playback}){

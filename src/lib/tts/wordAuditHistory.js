@@ -32,6 +32,8 @@ export function matchesReviewHistory(decision,{method='all',dateStatus='all',fro
   if(method!=='all'&&reviewMethod(decision)!==method)return false;
   const time=reviewTimeValue(decision);
   if(dateStatus==='known'&&time===null||dateStatus==='unknown'&&time!==null)return false;
+  if(dateStatus==='review'&&(time===null||decision.timeSource!=='review'))return false;
+  if(dateStatus==='account'&&(time===null||decision.timeSource!=='account'))return false;
   const start=localDay(from),end=localDay(to,true);
   if(start!==null&&(time===null||time<start))return false;
   if(end!==null&&(time===null||time>=end))return false;

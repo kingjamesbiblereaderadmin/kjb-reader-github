@@ -107,7 +107,7 @@ export default function WordAuditHistory({words,marks,ready,categoryOptions,sele
         <option value="all">All methods</option><option value="original">Original spelling fix</option><option value="respell">Respelling</option><option value="ipa">IPA</option><option value="pass">Passed</option><option value="unspecified">Unspecified fix</option>
       </select></label>
       <label className="audit-field">Review date<select className="audit-input" value={dateStatus} onChange={e=>{change(setDateStatus,e.target.value);if(e.target.value==='unknown'){setFrom('');setTo('');}}}>
-        <option value="all">All dates</option><option value="known">Known dates</option><option value="unknown">Unknown dates</option>
+        <option value="all">All dates</option><option value="known">Known dates</option><option value="review">Recorded review times</option><option value="account">Account-save dates</option><option value="unknown">Unknown dates</option>
       </select></label>
       <label className="audit-field">Layout<select className="audit-input" value={layout} onChange={e=>change(setLayout,e.target.value)}><option value="words">Group by word</option><option value="occurrences">Individual occurrences</option></select></label>
       <label className="audit-field">From date<input type="date" className="audit-input" value={from} max={to||undefined} disabled={dateStatus==='unknown'} onChange={e=>change(setFrom,e.target.value)}/></label>

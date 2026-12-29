@@ -55,13 +55,14 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
     return null;
   };
 
-  const playRecording = async row => {
+  const playRecording = async (row,{original=false}={}) => {
+    const playbackKind=original?'original':'saved';
     if(sequence.current?.unavailable){const current=sequence.current;current.awaitingReview=false;current.unavailable=false;setQueue({index:current.index,total:current.rows.length,active:true,reviewGate:current.reviewGate,awaitingReview:false});}
     clear();
     const id = generation.current;
     const request = new AbortController();
     pending.current = request;
-    setState({ phase: 'loading', row });
+    setState({ phase: 'loading', row, playbackKind });
     const timeLimit = setTimeout(() => request.abort(), 15000);
     try {
       const fromGithub = sourceRef.current === 'github';
@@ -70,7 +71,7 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
         : inlinePlayer ? await getSavedAuditRecording(row.ref) : await lookupRecordedVerse(row.ref, { buildUrl: clipUrl, signal: request.signal });
       if (generation.current !== id) return;
       if (!recording) {
-        setState({ phase: 'error', row, message: fromGithub
+        setState({ phase: 'error', row, playbackKind, message: fromGithub
           ? 'No recording for this verse in the GitHub audio-data export. No audio was generated.'
           : 'No saved recording for this verse. No audio was generated.' });
         advance('unavailable');
@@ -91,7 +92,7 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
       const timing=await Promise.race([timingPromise,new Promise(resolve=>{timingTimer=setTimeout(()=>resolve(null),900);})]);
       clearTimeout(timingTimer);
       if(generation.current!==id)return;
-      setState({ phase: 'ready', row, recording, timing, message: '' });
+      setState({ phase: 'ready', row, playbackKind, recording, timing, message: '' });
       if (!timing) timingPromise.then(t=>{if(t&&generation.current===id)setState(current=>({...current,timing:t}));});
       try { await audio.play(); }
       catch (error) {
@@ -100,7 +101,7 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
       }
     } catch (error) {
       if (generation.current === id) {
-        setState({ phase: 'error', row,
+        setState({ phase: 'error', row, playbackKind,
           message: error?.name === 'AbortError' ? 'Recording lookup timed out. Please try again.' : error?.message || 'Recording lookup failed.' });
         advance('unavailable');
       }
@@ -115,10 +116,10 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
     return Promise.resolve(null);
   },[inlinePlayer]);
 
-  const play = row => {
+  const play = (row,options) => {
     sequence.current = null;
     setQueue(null);
-    return playRecording(row);
+    return playRecording(row,options);
   };
 
   const playAll = (rows, index = 0) => {
@@ -215,5 +216,5 @@ export default function useRecordedVersePlayer(source = 'app', {reviewGate=false
   // The blob already contains the identical uploaded MP3. Retain its playback
   // position, measured highlighting and review queue instead of replaying it.
   const acceptPublished=(ref,trialUrl,recording,timing)=>setState(current=>promotePublishedTrial(current,ref,trialUrl,recording,timing));
-  return { audioRef, state, rate, prepare, play, playAll, playTrial, acceptPublished, finishReview, retargetReviewOccurrence, queue, next:()=>advance('next'), continueAfterReview:()=>advance('reviewed'), replayCurrent:()=>{const current=sequence.current;const row=current?.rows[current.index]||state.row;if(row)return playRecording(row);}, ended, stop, changeRate, mediaError };
+  return { audioRef, state, rate, prepare, play, playAll, playTrial, acceptPublished, finishReview, retargetReviewOccurrence, queue, next:()=>advance('next'), continueAfterReview:()=>advance('reviewed'), replayCurrent:()=>{const current=sequence.current;const row=current?.rows[current.index]||state.row;if(row)return playRecording(row,{original:true});}, ended, stop, changeRate, mediaError };
 }

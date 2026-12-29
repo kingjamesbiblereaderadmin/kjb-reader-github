@@ -32,3 +32,30 @@ test('history and progress enumerate two occurrences in the same verse independe
  assert.equal(auditProgress([row],state).fixes,1);
  assert.deepEqual(savedReviewRows([row],state)[0].refs.map(v=>[v.occurrence,v.decision.result]),[[1,'pass'],[2,'fix']]);
 });
+
+test('date sorting orders words and repeated occurrences by the selected latest/oldest fix or review',async()=>{
+ const {sortReviewOccurrences}=await import('./wordAuditHistory.js');
+ const first='2026-12-28T10:00:00.000Z',second='2026-12-29T10:00:00.000Z',third='2026-12-29T11:00:00.000Z';
+ const state={
+  a:{verses:{[a.ref]:{result:'fix',ipa:'direct:ay',reviewedAt:first},[b.ref]:{result:'pass',reviewedAt:third}}},
+  word:{verses:{[a.ref]:{result:'fix',ipa:'wɜːd',reviewedAt:second}}},
+  other:{verses:{[a.ref]:{result:'pass'}}}
+ };
+ const newest=savedReviewRows(words,state,'','all',{sort:'recent'});
+ assert.deepEqual(newest.map(r=>r.word),['a','word','other']);
+ assert.equal(newest[0].refs[0].ref,b.ref);
+ assert.deepEqual(savedReviewRows(words,state,'','all',{sort:'fix-recent'}).map(r=>r.word),['word','a','other']);
+ assert.deepEqual(savedReviewRows(words,state,'','all',{sort:'fix-oldest'}).map(r=>r.word),['a','word','other']);
+ assert.deepEqual(sortReviewOccurrences(newest.flatMap(row=>row.refs.map(v=>({...v,word:row.word}))),'recent').map(v=>v.decision.reviewedAt),[third,second,first,undefined]);
+});
+test('filter by method, date range, decision date availability and provenance',()=>{
+ const localTime=new Date(2026,11,29,15,30).toISOString();
+ const state={a:{verses:{[a.ref]:{result:'fix',ipa:'direct:ay',reviewedAt:localTime,timeSource:'review'},[b.ref]:{result:'fix',ipa:'eɪ',reviewedAt:localTime,timeSource:'account'}}},word:{verses:{[a.ref]:{result:'pass'}}}};
+ assert.equal(savedReviewRows(words,state,'','all',{method:'respell'})[0].refs[0].ref,a.ref);
+ assert.equal(savedReviewRows(words,state,'','all',{method:'ipa'})[0].refs[0].ref,b.ref);
+ assert.equal(savedReviewRows(words,state,'','all',{from:'2026-12-29',to:'2026-12-29'})[0].refs.length,2);
+ assert.equal(savedReviewRows(words,state,'','all',{to:'2026-12-28'}).length,0);
+ assert.equal(savedReviewRows(words,state,'','all',{dateStatus:'unknown'})[0].word,'word');
+ assert.equal(savedReviewRows(words,state,'','all',{dateStatus:'account'})[0].refs[0].ref,b.ref);
+ assert.equal(savedReviewRows(words,state,'','all',{dateStatus:'review'})[0].refs[0].ref,a.ref);
+});

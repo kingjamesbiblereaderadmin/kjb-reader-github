@@ -69,8 +69,9 @@ export default function RecordedVersePlayer({ player, selectedRow, reviewSelecti
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <h3 className={inline?"audit-player-title":"font-medium text-sm text-foreground"}>
-            {inline?(state.trial?'Trial recording':'Saved recording'):(row ? displayRef(row) : 'Recording player')}
+            {inline?(state.trial?'Trial recording':state.playbackKind==='original'?'Original saved recording':state.playbackKind==='published'?'Updated reader recording':'Saved reader recording'):(row ? displayRef(row) : 'Recording player')}
           </h3>
+          {inline&&state.playbackKind==='original'&&<p className="text-xs text-muted-foreground">Playing the existing reader take for comparison, not the trial.</p>}
           {queue && <p role="status" className="text-xs text-muted-foreground">{queue.active ? `Verse ${queue.index + 1} of ${queue.total}${queue.awaitingReview?' · awaiting review':''}` : `End of queue (${queue.total} verses)`}</p>}
           {!inline&&state.recording?.ref && <p className="text-xs text-muted-foreground break-all">Stored clip: {state.recording.ref}</p>}
         </div>
