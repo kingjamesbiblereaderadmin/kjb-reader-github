@@ -173,3 +173,18 @@ test('filtered result totals count words, repeated occurrences and distinct reco
  assert.deepEqual(auditFilteredTotals(rows,new Set(),eligible),{words:0,occurrences:0,recordings:0});
  assert.deepEqual(auditFilteredTotals(rows,new Set(['A','B']),()=>false),{words:0,occurrences:0,recordings:0});
 });
+
+test('opening a particular recording preserves the word-level Fully passed search scope',async()=>{
+ const {createAuditReviewMatcher,auditReviewRefs}=await import('./verseIpaReview.js');
+ const {auditReadingScope}=await import('./auditWordBrowse.js');
+ const inventory=buildWordList(books,{Philemon:{1:[{verse:1,text:'Paul Paul'},{verse:2,text:'Paul'}]}});
+ const units=collectAuditUnits(inventory,books),row=inventory.find(w=>w.word==='paul');
+ const marks={paul:{occurrences:{'PHM:1:1#1':{result:'pass'},'PHM:1:1#2':{result:'pass'}}}};
+ const searchScope=auditReadingScope({termCount:1,hasReference:false,sort:'auto'});
+ const matches=createAuditReviewMatcher(marks,new Map(),'passed',searchScope.readingOrder);
+ const refs=auditReviewRefs([row],new Set(units.map(u=>u.ref)),matches,['paul']);
+ assert.deepEqual(auditFilteredTotals([row],refs,matches),{words:0,occurrences:0,recordings:0});
+ assert.equal(readingAuditPage([row],units,{refs:new Set(['PHM:1:1']),marks,show:'passed',reviewReadingOrder:searchScope.readingOrder}).total,0);
+ // Explicit reading-order searches still permit individual passed occurrences.
+ assert.equal(readingAuditPage([row],units,{refs:new Set(['PHM:1:1']),marks,show:'passed'}).total,2);
+});
