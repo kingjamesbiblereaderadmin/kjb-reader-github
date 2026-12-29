@@ -1,9 +1,10 @@
 import React, {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {buildWordClock,wordClockTokens} from '@/lib/tts/wordClock';
 import watchWordHighlight from '@/lib/tts/watchWordHighlight';
-import {printedText,displayRef} from '@/lib/tts/wordAudit';
+import {printedText,displayRef,auditDisplayText,auditNotePilcrow} from '@/lib/tts/wordAudit';
 import { Loader2, Square, SkipForward } from 'lucide-react';
 import AuditIpaWord from './AuditIpaWord';
+import AuditPilcrows from './AuditPilcrows';
 
 export default function RecordedVersePlayer({ player, selectedRow, reviewSelection, ipaPreview, reviewActions, inline=false, children }) {
   const { audioRef, state, rate, stop, changeRate, mediaError, ended, queue, next } = player;
@@ -17,6 +18,7 @@ export default function RecordedVersePlayer({ player, selectedRow, reviewSelecti
   const row=selectedRow||state.row;
   const isCurrent=!!state.row&&state.row.ref===row?.ref;
   const text = row ? printedText(row.text) : '';
+  const displayText=row?auditDisplayText(row.text):'';
   const clock=useMemo(()=>isCurrent&&state.timing ? buildWordClock(text,state.timing) : null,[text,state.timing,isCurrent]);
   const verseTextRef=useRef(null);
   useLayoutEffect(()=>{
@@ -34,19 +36,19 @@ export default function RecordedVersePlayer({ player, selectedRow, reviewSelecti
   const parts=useMemo(()=>{
     let offset=0;const result=[];
     for(const match of wordClockTokens(text)){
-      result.push({before:text.slice(offset,match.index),word:match[0],start:match.index,end:match.index+match[0].length});offset=match.index+match[0].length;
+      result.push({before:displayText.slice(offset,match.index),word:match[0],start:match.index,end:match.index+match[0].length});offset=match.index+match[0].length;
     }
-    return {result,tail:text.slice(offset)};
-  },[text]);
+    return {result,tail:displayText.slice(offset)};
+  },[text,displayText]);
   const options=reviewSelection?.ref===row?.ref?reviewSelection:null;
   const bySpan=useMemo(()=>new Map((options?.candidates||[]).map(c=>{
     const v=c.row.refs[c.index];return [v.start+':'+v.end,c];
   })),[options?.candidates]);
-  const verseDisplay=row && <p ref={verseTextRef} className={inline?"audit-verse-text":"font-serif text-base leading-relaxed text-foreground"}>{parts.result.map((part,i)=>{
+  const verseDisplay=row && <p ref={verseTextRef} className={inline?"audit-verse-text":"font-serif text-base leading-relaxed text-foreground"}>{auditNotePilcrow(row,displayText)&&<AuditPilcrows text="¶"/>}{parts.result.map((part,i)=>{
         const candidate=bySpan.get(part.start+':'+part.end),chosen=candidate&&options?.existingKeys.has(candidate.key);
         const word=<span data-audit-word={i} className={'data-[current-word]:rounded data-[current-word]:bg-yellow-200 data-[current-word]:text-black'+(chosen?' rounded bg-primary/15':'')}>{candidate&&!chosen?<button type="button" className="inline cursor-pointer rounded-sm underline decoration-dotted underline-offset-2 hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary" title={'Add '+candidate.label+' to review'} aria-label={'Add '+candidate.label+' to review'} onClick={()=>options.onAdd(candidate)}>{part.word}</button>:part.word}</span>;
-        return <React.Fragment key={i}>{part.before}{inline&&ipaPreview?<AuditIpaWord reading={ipaPreview.get(part.start+':'+part.end)}>{word}</AuditIpaWord>:word}</React.Fragment>;
-      })}{parts.tail}</p>;
+        return <React.Fragment key={i}><AuditPilcrows text={part.before}/>{inline&&ipaPreview?<AuditIpaWord reading={ipaPreview.get(part.start+':'+part.end)}>{word}</AuditIpaWord>:word}</React.Fragment>;
+      })}<AuditPilcrows text={parts.tail}/></p>;
   const transportControls=<div className="flex items-center gap-2">
           <label className="text-xs text-muted-foreground">
             Speed <select value={rate} onChange={e => changeRate(Number(e.target.value))}

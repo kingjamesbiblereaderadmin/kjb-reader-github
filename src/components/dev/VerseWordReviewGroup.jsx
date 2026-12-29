@@ -1,7 +1,8 @@
 import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
-import {displayRef,printedText,unitReviewCandidates} from '@/lib/tts/wordAudit';
+import {displayRef,auditDisplayText,auditNotePilcrow,unitReviewCandidates} from '@/lib/tts/wordAudit';
 import VerseIpaPanel from './VerseIpaPanel';
 import AuditIpaWord from './AuditIpaWord';
+import AuditPilcrows from './AuditPilcrows';
 import {previewVerseIpa} from '@/lib/tts/auditIpaPreview';
 import {mergeAuditIpaEstimate} from '@/lib/tts/phonemeDecode';
 import {getSavedAuditRecording,invalidateSavedAuditRecording} from '@/lib/tts/savedAuditRecording';
@@ -65,7 +66,7 @@ export default function VerseWordReviewGroup({unit,cards,shared,focusRequest,onF
     observer.observe(cardRef.current);
     return ()=>observer.disconnect();
   },[onPrepareRecording,unit.ref,revision]);
-  const text=printedText(unit.text);
+  const text=auditDisplayText(unit.text);
   const candidates=useMemo(()=>unitReviewCandidates(wordIndex,unit),[wordIndex,unit.ref,unit.text]);
   const byKey=useMemo(()=>new Map(candidates.map(c=>[c.row.word+'#'+c.row.refs[c.index].occurrence,c])),[candidates]);
   const verified=savedEvidence?.key===evidenceKey?savedEvidence:null;
@@ -81,7 +82,7 @@ export default function VerseWordReviewGroup({unit,cards,shared,focusRequest,onF
   let offset=0;
   const highlighted=candidates.map(c=>{
     const v=c.row.refs[c.index],word=text.slice(v.start,v.end),editing=existingKeys.has(c.key);
-    const part=<React.Fragment key={c.key}>{text.slice(offset,v.start)}<AuditIpaWord reading={ipaPreview.get(v.start+':'+v.end)}>{editing?<mark className="rounded bg-yellow-200 px-0.5 text-black">{word}</mark>:<button type="button" className="inline cursor-pointer rounded-sm underline decoration-dotted underline-offset-2 hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary" title={'Add '+c.label+' to review'} aria-label={'Add '+c.label+' to review'} onClick={()=>onAdd(c)}>{word}</button>}</AuditIpaWord></React.Fragment>;
+    const part=<React.Fragment key={c.key}><AuditPilcrows text={text.slice(offset,v.start)}/><AuditIpaWord reading={ipaPreview.get(v.start+':'+v.end)}>{editing?<mark className="rounded bg-yellow-200 px-0.5 text-black">{word}</mark>:<button type="button" className="inline cursor-pointer rounded-sm underline decoration-dotted underline-offset-2 hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary" title={'Add '+c.label+' to review'} aria-label={'Add '+c.label+' to review'} onClick={()=>onAdd(c)}>{word}</button>}</AuditIpaWord></React.Fragment>;
     offset=v.end;
     return part;
   });
@@ -94,7 +95,7 @@ export default function VerseWordReviewGroup({unit,cards,shared,focusRequest,onF
         <span>{identity.savedAt?<>Saved <time dateTime={identity.savedAt.toISOString()}>{new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short'}).format(identity.savedAt)}</time></>:recordingPhase!=='loading'?'Saved date unknown':null}</span>
       </div>}
       {activePlayer?React.cloneElement(activePlayer,{ipaPreview,reviewActions}):<>
-        <p className="audit-verse-text">{highlighted}{text.slice(offset)}</p>
+        <p className="audit-verse-text">{auditNotePilcrow(unit,text)&&<AuditPilcrows text="¶"/>}{highlighted}<AuditPilcrows text={text.slice(offset)}/></p>
         {reviewActions}
       </>}
       <p className="text-xs text-muted-foreground">Click any printed word to review its pronunciation.</p>
