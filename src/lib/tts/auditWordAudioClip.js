@@ -40,6 +40,7 @@ export function cutWord(take,start,end){
   return take.samples.slice(Math.round(start*take.rate),Math.round(end*take.rate));
 }
 export function spliceWord(source,sourceStart,sourceEnd,target,targetStart,targetEnd){
+  if(!source.unit.auditWord||source.unit.auditWord!==target.unit.auditWord||source.unit.ref===target.unit.ref&&source.unit.occurrence===target.unit.occurrence)throw new Error('Choose a different occurrence of the same printed word.');
   const clip=cutWord(source,sourceStart,sourceEnd);cutWord(target,targetStart,targetEnd);
   const a=Math.round(targetStart*target.rate),b=Math.round(targetEnd*target.rate),count=Math.max(1,Math.round(clip.length*target.rate/source.rate));
   const insert=new Float32Array(count);
