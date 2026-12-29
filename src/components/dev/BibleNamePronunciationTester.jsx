@@ -30,7 +30,7 @@ import {retainPushCards} from '@/lib/tts/auditPushFeedback';
 import {resolveAuditWordPosition,auditScopedNeighbours,auditOccurrenceNeighbours,auditFilteredPosition,isAuditOutsideFilter,selectAuditNavigationAnchor,auditWordTarget,auditCounterText,auditReadingScope} from '@/lib/tts/auditWordBrowse';
 import AuditNavigator from '@/components/dev/AuditNavigator';
 import VerseWordReviewGroup from '@/components/dev/VerseWordReviewGroup';
-import { ChevronLeft, ChevronRight, ChevronDown, Play, X, Search, SlidersHorizontal, Check, History, AudioLines, Copy, RefreshCw, Upload, Headphones } from 'lucide-react';
+import { ChevronLeft, ChevronDown, Play, X, Search, SlidersHorizontal, Check, History, AudioLines, Copy, RefreshCw, Upload, Headphones } from 'lucide-react';
 import WordAuditHistory, {WordAuditProgress} from '@/components/dev/WordAuditHistory';
 import './wordAudit.css';
 
