@@ -16,13 +16,14 @@ export const auditChapterKey=unit=>bookKey(unit)+':'+unit.chapter;
 // All denominators come from the unfiltered inventory. Iterate the printed
 // occurrence index once; a fix (including a respell) counts just like a pass.
 export function auditBookProgress(books,units,words,marks={}){
-  const byUnit=new Map(units.map(u=>[u.ref,tally()]));
+  const byUnit=new Map(units.map(u=>[u.ref,tally()])),laterByUnit=new Map();
   for(const row of words){
     const mark=marks[row.word];
     for(const v of row.refs){
       const p=byUnit.get(v.ref);if(!p)continue;
       p.total++;
-      const result=verseMark(mark,v.ref,v.occurrence)?.result;
+      const decision=verseMark(mark,v.ref,v.occurrence),result=decision?.result;
+      if(decision?.later)laterByUnit.set(v.ref,(laterByUnit.get(v.ref)||0)+1);
       p[result==='pass'?'passed':result==='fix'?'fixes':'remaining']++;
     }
   }
@@ -55,30 +56,33 @@ export function auditBookProgress(books,units,words,marks={}){
       overall[key].done+=p[key].done;overall[key].total+=p[key].total;
     }
   }
-  return {overall,byBook,byChapter,byUnit};
+  return {overall,byBook,byChapter,byUnit,laterByUnit};
 }
 
 // Filter the playback inventory, not the global completion statistics.
 // Inclusion selects matching word occurrences; exclusions hide the entire
 // recording, even when an excluded word is already reviewed.
 export function filterBookReviewUnits(units,rows,marks,{status='all',excludedRefs=new Set(),byUnit,terms=[],exact=true}={}){
+  const laterRefs=new Set();
   const candidates=new Map(units.filter(u=>!excludedRefs.has(u.ref)).map(u=>[u.ref,tally()]));
   for(const row of rows){
     const mark=marks[row.word];
     for(const v of row.refs){
       const p=candidates.get(v.ref);if(!p)continue;
       p.total++;
-      const result=verseMark(mark,v.ref,v.occurrence)?.result;
+      const decision=verseMark(mark,v.ref,v.occurrence),result=decision?.result;
+      if(decision?.later)laterRefs.add(v.ref);
       p[result==='pass'?'passed':result==='fix'?'fixes':'remaining']++;
     }
   }
-  const matchingTerms=terms.length>1&&['unmarked','partial','fix'].includes(status)?auditReviewRefs(rows,new Set(candidates.keys()),(row,v)=>{
+  const matchingTerms=terms.length>1&&['unmarked','partial','fix','later'].includes(status)?auditReviewRefs(rows,new Set(candidates.keys()),(row,v)=>{
     const result=verseMark(marks[row.word],v.ref,v.occurrence)?.result;
-    return status==='fix'?result==='fix':result!=='pass'&&result!=='fix';
+    return status==='later'?!!verseMark(marks[row.word],v.ref,v.occurrence)?.later:status==='fix'?result==='fix':result!=='pass'&&result!=='fix';
   },terms,exact):null;
   return units.filter(u=>{
     if(matchingTerms&&!matchingTerms.has(u.ref))return false;
     const p=candidates.get(u.ref);if(!p?.total)return false;
+    if(status==='later')return laterRefs.has(u.ref);
     if(status==='unmarked')return p.remaining>0;
     const full=byUnit?.get(u.ref)||p;
     if(status==='partial')return p.remaining>0&&full.remaining<full.total;

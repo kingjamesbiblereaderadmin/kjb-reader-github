@@ -64,8 +64,24 @@ export function migrateMarks(marks,words){
     return [word,{allPassed:false,verses:{[verse.ref]:{result:mark.result,ipa:mark.ipa||'',label:displayRef(verse),...(mark.reviewedAt?{reviewedAt:mark.reviewedAt,timeSource:mark.timeSource}: {})}}}];
   }));
 }
-export function verseMark(mark,ref,occurrence=1){
+export const isReviewLater=(mark,ref,occurrence=1)=>!!mark?.laterReviews?.[ref+'#'+occurrence];
+export function savedVerseMark(mark,ref,occurrence=1){
   return mark?.occurrences?.[ref+'#'+occurrence]??mark?.verses?.[ref]??(mark?.allPassed?{result:'pass',...mark.allPassedReview}:undefined);
+}
+export function verseMark(mark,ref,occurrence=1){
+  const prior=savedVerseMark(mark,ref,occurrence);
+  return isReviewLater(mark,ref,occurrence)?{...prior,result:'unmarked',later:true}:prior;
+}
+export function markReviewLater(mark,verse,later){
+  const next={...mark,laterReviews:{...mark?.laterReviews}};
+  if(later){
+    const key=occurrenceKey(verse);
+    const prior=savedVerseMark(mark,verse.ref,verse.occurrence);
+    if(!next.laterReviews[key]&&!['pass','fix'].includes(prior?.result))next.occurrences={...mark?.occurrences,[key]:prior||{result:'unmarked',ipa:'',label:occurrenceLabel(verse)}};
+    next.laterReviews[key]=true;
+  }
+  else delete next.laterReviews[occurrenceKey(verse)];
+  return next;
 }
 // A verse is Passed only once every occurrence of the word in it has passed.
 export function verseStatus(row,mark,ref){
@@ -84,7 +100,9 @@ export function markVerse(mark,verse,result,ipa='',time={}){
   return next;
 }
 export function markOccurrence(mark,verse,result,ipa='',time={}){
-  return {...mark,allPassed:!!mark?.allPassed,verses:{...mark?.verses},occurrences:{...mark?.occurrences,[occurrenceKey(verse)]:{result,ipa,label:occurrenceLabel(verse),...time}}};
+  if(result==='pass'&&isReviewLater(mark,verse.ref,verse.occurrence)&&savedVerseMark(mark,verse.ref,verse.occurrence)?.result==='fix')return markReviewLater(mark,verse,false);
+  const next={...mark,allPassed:!!mark?.allPassed,verses:{...mark?.verses},occurrences:{...mark?.occurrences,[occurrenceKey(verse)]:{result,ipa,label:occurrenceLabel(verse),...time}}};
+  return ['pass','fix'].includes(result)&&isReviewLater(mark,verse.ref,verse.occurrence)?markReviewLater(next,verse,false):next;
 }
 export function passVerse(mark,verse,time={}){
   const next={...mark,allPassed:!!mark?.allPassed,verses:{...mark?.verses},occurrences:{...mark?.occurrences}};
@@ -95,7 +113,7 @@ export function passVerse(mark,verse,time={}){
     next.verses[verse.ref]={result:'pass',label:displayRef(verse),...time};
   }
   for(const [k,m] of Object.entries(next.occurrences)){
-    if(!k.startsWith(verse.ref+'#')||m.result==='fix'||m.result==='pass')continue;
+    if(!k.startsWith(verse.ref+'#')||next.laterReviews?.[k]||m.result==='fix'||m.result==='pass')continue;
     next.occurrences[k]={...m,result:'pass',ipa:'',reviewedAt:undefined,timeSource:undefined,...time};
   }
   return next;
@@ -106,12 +124,12 @@ export function passAll(mark,time={}){
     verses[key]=m.result==='fix'||m.result==='pass'?m:{...m,result:'pass',ipa:'',reviewedAt:undefined,timeSource:undefined,...time};
   }
   for(const [key,m] of Object.entries(mark?.occurrences||{})){
-    occurrences[key]=m.result==='fix'||m.result==='pass'?m:{...m,result:'pass',ipa:'',reviewedAt:undefined,timeSource:undefined,...time};
+    occurrences[key]=mark?.laterReviews?.[key]||m.result==='fix'||m.result==='pass'?m:{...m,result:'pass',ipa:'',reviewedAt:undefined,timeSource:undefined,...time};
   }
-  return {allPassed:true,allPassedReview:mark?.allPassed?mark.allPassedReview:time,verses,occurrences};
+  return {allPassed:true,allPassedReview:mark?.allPassed?mark.allPassedReview:time,verses,occurrences,...(mark?.laterReviews?{laterReviews:mark.laterReviews}:{})};
 }
 export function reviewCounts(row,mark){
-  if(!mark?.allPassed&&!mark?.verses&&!mark?.occurrences)return {passed:0,fixes:0,remaining:row.count};
+  if(!mark?.allPassed&&!mark?.verses&&!mark?.occurrences&&!mark?.laterReviews)return {passed:0,fixes:0,remaining:row.count};
   let passed=0,fixes=0;
   for(const verse of row.refs){
     const result=verseMark(mark,verse.ref,verse.occurrence)?.result;
@@ -148,22 +166,26 @@ export function unitReviewProgress(unit,marks={}){
 // Build a complete, reference-scoped approval from the canonical inventory,
 // never the currently searched/filtered rows. Existing fixes are retained
 // through the ordinary versePass event; other references are untouched.
-export function planUnitApproval(words,unit,marks={}){
+export function planUnitApproval(words,unit,marks={},includeLater=false){
   if(!unit)return null;
   const counts=new Map();
   for(const token of wordTokens(unit.text))counts.set(token.word,(counts.get(token.word)||0)+1);
   const byWord=words instanceof Map?words:new Map(words.map(w=>[w.word,w]));
   const events=[];
-  let total=0,remaining=0;
+  let total=0,remaining=0,flagged=0;
   for(const [word,count] of counts){
     const occurrences=byWord.get(word)?.refs.filter(v=>v.ref===unit.ref)||[];
     if(occurrences.length!==count||occurrences.some((v,i)=>v.occurrence!==i+1))return null;
     total+=count;
-    const pending=occurrences.filter(v=>!['pass','fix'].includes(verseMark(marks[word],unit.ref,v.occurrence)?.result)).length;
-    remaining+=pending;
-    if(pending)events.push({word,action:'versePass',payload:{verse:{ref:unit.ref,label:unit.label,book:unit.book,chapter:unit.chapter,verse:unit.verse}}});
+    const later=occurrences.filter(v=>isReviewLater(marks[word],unit.ref,v.occurrence));
+    flagged+=includeLater?0:later.length;
+    const pending=occurrences.filter(v=>!['pass','fix'].includes(verseMark(marks[word],unit.ref,v.occurrence)?.result)&&(includeLater||!isReviewLater(marks[word],unit.ref,v.occurrence)));
+    remaining+=pending.length;
+    if(later.length){
+      for(const v of pending)events.push({word,action:'occurrence',payload:{verse:{ref:v.ref,label:v.label,book:v.book,chapter:v.chapter,verse:v.verse,occurrence:v.occurrence,occurrenceCount:v.occurrenceCount},result:'pass',ipa:''}});
+    }else if(pending.length)events.push({word,action:'versePass',payload:{verse:{ref:unit.ref,label:unit.label,book:unit.book,chapter:unit.chapter,verse:unit.verse}}});
   }
-  return {total,remaining,events};
+  return {total,remaining,events,...(flagged?{flagged}:{})};
 }
 
 // Batch approval is scoped to recordings that actually ended and are not
@@ -199,4 +221,33 @@ export function unitReviewCandidates(words,unit){
     result.push({row,index,key:row.word+'|'+occurrenceKey(verse),label:plain.slice(token.start,token.end)+(verse.occurrenceCount>1?' ('+occurrence+'/'+verse.occurrenceCount+')':'')});
   }
   return result;
+}
+
+
+// Reopen review for the exact printed occurrences, including a legacy
+// Bible-wide pass. Explicit unmarked events override that inherited pass
+// without discarding its other references or modifying published audio.
+export function planUnitReopen(words,unit,marks={},candidateKey=null){
+  if(!unit)return null;
+  const candidates=unitReviewCandidates(words,unit);
+  if(candidates.length!==wordTokens(unit.text).length)return null;
+  const events=[];
+  for(const card of candidates){
+    if(candidateKey&&card.key!==candidateKey)continue;
+    const verse=card.row.refs[card.index],prior=verseMark(marks[card.row.word],verse.ref,verse.occurrence);
+    if(!['pass','fix'].includes(prior?.result))continue;
+    events.push({word:card.row.word,action:'occurrence',payload:{verse:{ref:verse.ref,label:verse.label,book:verse.book,chapter:verse.chapter,verse:verse.verse,occurrence:verse.occurrence,occurrenceCount:verse.occurrenceCount},result:'unmarked',ipa:prior.ipa||''}});
+  }
+  return {events,total:candidates.length};
+}
+
+// Flag or unflag every exact occurrence in one recording atomically.
+export function planUnitLater(words,unit,marks={},later=true){
+  if(!unit)return null;
+  const cards=unitReviewCandidates(words,unit);
+  if(cards.length!==wordTokens(unit.text).length)return null;
+  return cards.filter(({row,index})=>isReviewLater(marks[row.word],unit.ref,row.refs[index].occurrence)!==later).map(({row,index})=>{
+    const v=row.refs[index];
+    return {word:row.word,action:'later',payload:{verse:{ref:v.ref,label:v.label,book:v.book,chapter:v.chapter,verse:v.verse,occurrence:v.occurrence,occurrenceCount:v.occurrenceCount},later}};
+  });
 }

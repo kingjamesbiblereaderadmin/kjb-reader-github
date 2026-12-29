@@ -7,6 +7,10 @@ export const auditCategoryOptions = [
 export const exclusionOptions = auditCategoryOptions.filter(([key])=>key!=='all'&&key!=='custom');
 export const validExcludedCategories = value=>Array.isArray(value)
   ? [...new Set(value.filter(key=>exclusionOptions.some(([id])=>id===key)))] : [];
+export function validExclusionExceptions(value){
+  if(!value||typeof value!=='object'||Array.isArray(value))return {};
+  return Object.fromEntries(exclusionOptions.flatMap(([key])=>Array.isArray(value[key])?[[key,[...new Set(value[key].filter(word=>typeof word==='string'&&word.length>0))]]]:[]));
+}
 export const normalCategoryKey = word=>word.toLowerCase().replace(/[‘’ʼ]/g,"'").replace(/æ/g,'ae').replace(/-/g,'').replace(/'s$/,'');
 export function createAuditCategoryMatcher(categories) {
   const sets=Object.fromEntries(Object.entries(categories).map(([key,values])=>[key,new Set(values.map(normalCategoryKey))]));
@@ -20,8 +24,8 @@ export function createAuditCategoryMatcher(categories) {
     if(category==='ordinary')return !has('names',key)&&!has('candidates',key);
     return has(category,key);
   }
-  return (word,include='all',exclude=[],list=new Set())=>
-    matches(word,include,list)&&!exclude.some(category=>matches(word,category,list));
+  return (word,include='all',exclude=[],list=new Set(),exceptions={})=>
+    matches(word,include,list)&&!exclude.some(category=>matches(word,category,list)&&!exceptions[category]?.has(word.word));
 }
 
 // An excluded word blocks its entire spoken unit. Build the mask from the
@@ -55,3 +59,4 @@ export function auditRowsWithoutExcludedUnits(words,excludedRefs){
     return [{...row,refs,count:refs.length,verseCount:new Set(refs.map(v=>v.ref)).size}];
   });
 }
+

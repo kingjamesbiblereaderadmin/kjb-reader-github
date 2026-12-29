@@ -16,3 +16,15 @@ test('an offscreen destination is scrolled only to the nearest visible edge',()=
  focusAuditPanel(panel,'play');
  assert.deepEqual(calls.at(-1),['scroll',{block:'nearest',inline:'nearest',behavior:'instant'}]);
 });
+
+
+test('desktop navigation scrolls only the review pane, even if the target is within the window',()=>{
+ const {panel,calls}=mock({top:650,bottom:740});
+ const target=panel.querySelector();
+ const pane={scrollHeight:1200,clientHeight:450,clientTop:0,getBoundingClientRect:()=>({top:100,bottom:550}),scrollBy:args=>calls.push(['pane',args])};
+ target.closest=()=>pane;
+ target.ownerDocument.defaultView.getComputedStyle=()=>({overflowY:'auto'});
+ focusAuditPanel(panel,'header');
+ assert.deepEqual(calls.at(-1),['pane',{top:190,behavior:'instant'}]);
+ assert.ok(!calls.some(c=>c[0]==='scroll'));
+});

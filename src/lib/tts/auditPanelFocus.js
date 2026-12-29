@@ -8,6 +8,17 @@ export function focusAuditPanel(panel,kind,word,occurrence){
   target.setAttribute('tabindex','-1');
   target.focus({preventScroll:true});
   const rect=target.getBoundingClientRect();
-  const height=target.ownerDocument?.defaultView?.innerHeight||0;
+  const view=target.ownerDocument?.defaultView;
+  const pane=target.closest?.('.audit-review-pane');
+  if(pane&&pane.scrollHeight>pane.clientHeight&&/auto|scroll/.test(view?.getComputedStyle?.(pane)?.overflowY||'')){
+    const bounds=pane.getBoundingClientRect(),top=bounds.top+pane.clientTop,bottom=top+pane.clientHeight;
+    // Focus only inside the right pane. A tall editor already spanning both
+    // edges is visible; do not jump the outer page or left control panel.
+    const delta=rect.top<top&&rect.bottom>bottom?0:rect.top<top?rect.top-top:rect.bottom>bottom?Math.min(rect.top-top,rect.bottom-bottom):0;
+    if(delta)pane.scrollBy({top:delta,behavior:'instant'});
+    return;
+  }
+  const height=view?.innerHeight||0;
   if(rect.top<0||rect.bottom>height)target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
 }
+

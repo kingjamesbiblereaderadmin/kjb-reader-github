@@ -92,3 +92,11 @@ export function auditWordTarget(refs,scope,eligible,currentRef,backward=false,re
   if(same!=null)return same;
   return eligible[0]??candidates[0];
 }
+
+
+// Stable positions within the search/category/reference scope, independent of
+// a shrinking review-status filter. Filtered counts remain separate.
+export function auditScopedPosition(refs,index,scope){
+  const refsInScope=[...new Set(scope.map(i=>refs[i]?.ref).filter(Boolean))];
+  return {occurrence:scope.indexOf(index)+1,occurrences:scope.length,verse:refsInScope.indexOf(refs[index]?.ref)+1,verses:refsInScope.length};
+}

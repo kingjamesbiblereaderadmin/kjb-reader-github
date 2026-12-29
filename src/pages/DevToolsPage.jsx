@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { useAuth } from '@/lib/AuthContext';
 import { Wrench, BookOpen, Smartphone, LogOut, Loader2, Puzzle, Volume2, Radio } from 'lucide-react';
@@ -30,6 +30,25 @@ export default function DevToolsPage() {
     try { return localStorage.getItem('kjb-debug-recorder') === 'true'; } catch { return false; }
   });
   const { user, isLoadingAuth } = useAuth();
+  const [auditCanvasWidth,setAuditCanvasWidth]=useState(null);
+  const auditDesktop=tab==='word-audit'&&auditCanvasWidth!==null;
+
+  // Capture the desktop canvas once per visit, rather than following
+  // window.innerWidth as browser zoom changes its CSS-pixel dimensions.
+  // A zoom-in can scroll horizontally; a zoom-out simply shrinks the canvas.
+  useLayoutEffect(()=>{
+    if(tab!=='word-audit'||user?.role!=='admin'||auditCanvasWidth!==null)return;
+    const main=document.getElementById('kjb-scroll');
+    const width=main?main.clientWidth:window.innerWidth;
+    if(window.matchMedia('(any-pointer: fine) and (any-hover: hover)').matches&&width>=980){
+      setAuditCanvasWidth(Math.min(1800,width));
+    }
+  },[tab,user?.role,auditCanvasWidth]);
+  useLayoutEffect(()=>{
+    if(!auditDesktop)return;
+    const main=document.getElementById('kjb-scroll');
+    if(main)main.scrollTop=0;
+  },[auditDesktop]);
 
   // Checking auth session.
   if (isLoadingAuth) {
@@ -50,7 +69,8 @@ export default function DevToolsPage() {
   };
 
   return (
-    <div className={"w-full mx-auto px-4 sm:px-8 py-8 pb-24 "+(tab==='word-audit'?'max-w-[1800px]':'max-w-4xl')}>
+    <div className={"w-full mx-auto px-4 sm:px-8 py-8 pb-24 "+(tab==='word-audit'?'dev-tools-audit-page max-w-[1800px]':'max-w-4xl')} data-audit-desktop={auditDesktop?'true':undefined} style={auditDesktop?{'--audit-canvas-width':auditCanvasWidth+'px'}:undefined}>
+      <div className="dev-tools-top">
       <div className="flex items-center justify-between mb-1 gap-4">
         <div className="flex items-center gap-2">
           <Wrench className="w-5 h-5 text-primary" />
@@ -107,15 +127,17 @@ export default function DevToolsPage() {
         })}
       </div>
 
+      </div>
       <DevToolErrorBoundary resetKey={tab}>
         {tab === 'text' && <BibleTextEditor />}
         {tab === 'manifest' && <ManifestEditor />}
         {tab === 'links' && <ExtensionLinksEditor />}
         {tab === 'images' && <ExtensionImagesEditor />}
         {tab === 'recorded-verses' && <RecordedVerseTester />}
-        {tab === 'word-audit' && <BibleNamePronunciationTester />}
+        {tab === 'word-audit' && <div className="dev-tools-audit-content"><BibleNamePronunciationTester /></div>}
         {tab === 'audio-worker' && <ExternalAudioWorker />}
       </DevToolErrorBoundary>
     </div>
   );
 }
+

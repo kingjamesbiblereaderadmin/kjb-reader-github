@@ -81,3 +81,12 @@ test('multi-word search and review history cannot reintroduce an excluded verse'
  assert.ok(savedReviewRows(projected,marks).every(row=>row.refs.every(v=>v.ref===b.ref)));
  assert.equal(auditProgress(words,marks).occurrences,5);
 });
+
+
+test('an exception allows exactly that word in one category but not another overlapping category',()=>{
+ const words=[{word:'bow',count:2,refs:[{ref:'A'}]},{word:'lead',count:2,refs:[{ref:'B'}]}];
+ const exceptions={contextual:new Set(['bow'])};
+ const matcher=(row,include,exclude)=>match(row,include,exclude,new Set(),exceptions);
+ assert.deepEqual([...auditExcludedUnitRefs(words,['contextual'],matcher)],['B']);
+ assert.deepEqual([...auditExcludedUnitRefs(words,['contextual','rare'],matcher)],['A','B']);
+});

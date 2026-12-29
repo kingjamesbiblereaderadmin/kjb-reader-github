@@ -52,6 +52,7 @@ export function createAuditReviewMatcher(marks={},counts=new Map(),show='all',re
   return (row,v)=>{
     if(show==='all')return true;
     const decision=verseMark(marks[row.word],v.ref,v.occurrence)?.result;
+    if(show==='later')return !!verseMark(marks[row.word],v.ref,v.occurrence)?.later;
     if(show==='unmarked')return decision!=='pass'&&decision!=='fix';
     if(show==='fix')return decision==='fix';
     if(show==='passed')return readingOrder?decision==='pass':tallyFor(row).passed===row.count;
@@ -219,3 +220,4 @@ export function auditFilteredTotals(rows,scope,matches){
   }
   return {words,occurrences,recordings:recordings.size};
 }
+

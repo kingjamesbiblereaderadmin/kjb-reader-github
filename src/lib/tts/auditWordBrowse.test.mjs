@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {resolveAuditWordPosition,auditWordNeighbours,auditScopedNeighbours,auditOccurrenceNeighbours,auditFilteredPosition,isAuditOutsideFilter,selectAuditNavigationAnchor,auditWordTarget,auditCounterText,auditReadingScope} from './auditWordBrowse.js';
+import {resolveAuditWordPosition,auditWordNeighbours,auditScopedNeighbours,auditOccurrenceNeighbours,auditFilteredPosition,isAuditOutsideFilter,selectAuditNavigationAnchor,auditWordTarget,auditCounterText,auditReadingScope,auditScopedPosition} from './auditWordBrowse.js';
 const rows=(...words)=>words.map(word=>({word}));
 test('a start cursor includes the requested word and advances to the next eligible word if it is reviewed',()=>{
  assert.equal(resolveAuditWordPosition(rows('city','civil','clay'),{word:'city',index:0}),0);
@@ -99,4 +99,14 @@ test('selecting a single-word result does not convert the search into a differen
  assert.equal(auditReadingScope({termCount:1,hasReference:false,sort:'auto'}).readingOrder,false);
  assert.equal(auditReadingScope({termCount:1,hasReference:true,sort:'auto'}).readingOrder,true);
  assert.equal(auditReadingScope({termCount:2,hasReference:false,sort:'auto'}).readingOrder,true);
+});
+
+
+test('stable scope positions do not reset to one as each earlier occurrence is approved',()=>{
+ const refs=['A','A','B','C'].map(ref=>({ref})),scope=[0,1,2,3];
+ assert.deepEqual(auditScopedPosition(refs,2,scope),{occurrence:3,occurrences:4,verse:2,verses:3});
+ assert.equal(auditCounterText(auditScopedPosition(refs,3,scope).occurrence,scope.length),'4/4');
+ const n=auditOccurrenceNeighbours(refs,scope,[3],2);
+ assert.equal(n.previousOccurrence,1);
+ assert.equal(n.nextOccurrence,3);
 });

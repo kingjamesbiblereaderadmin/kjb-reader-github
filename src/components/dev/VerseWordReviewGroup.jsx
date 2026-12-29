@@ -1,5 +1,5 @@
 import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
-import {displayRef,auditDisplayText,auditNotePilcrow,unitReviewCandidates} from '@/lib/tts/wordAudit';
+import {displayRef,auditDisplayText,auditNotePilcrow,unitReviewCandidates,verseMark} from '@/lib/tts/wordAudit';
 import VerseIpaPanel from './VerseIpaPanel';
 import AuditIpaWord from './AuditIpaWord';
 import AuditPilcrows from './AuditPilcrows';
@@ -13,7 +13,7 @@ import {auditRecordingIdentity} from '@/lib/tts/auditRecordingIdentity';
 
 // Clicking printed words opens exact occurrence editors.
 // Evidence inspection uses this same verse and never changes the search.
-export default function VerseWordReviewGroup({unit,cards,shared,focusRequest,onFocusHandled,headerControls,reviewActions,referenceSelector,recordingReviewStatus,activePlayer,onPrepareRecording,regeneration,renderEditor,wordIndex,marks,existingKeys,onAdd,busy,setBusy,revision,epoch,scope,autoInspect,acoustic={},overrideEvidence,trialActive=false,trialCorrections,onFocus,onRetryIpa}){
+export default function VerseWordReviewGroup({unit,cards,shared,focusRequest,onFocusHandled,headerControls,reviewActions,referenceSelector,recordingReviewStatus,activePlayer,onPrepareRecording,regeneration,renderEditor,wordIndex,marks,existingKeys,onAdd,busy,setBusy,revision,epoch,scope,autoInspect,acoustic={},overrideEvidence,trialActive=false,trialCorrections,onFocus,onRetryIpa,showReviewDecisions,reviewReady,reopenDisabled,onReopen,onToggleLater}){
   const cardRef=useRef(null);
   const focusedRequest=useRef(null);
   useLayoutEffect(()=>{
@@ -69,6 +69,11 @@ export default function VerseWordReviewGroup({unit,cards,shared,focusRequest,onF
   },[onPrepareRecording,unit.ref,revision]);
   const text=auditDisplayText(unit.text);
   const candidates=useMemo(()=>unitReviewCandidates(wordIndex,unit),[wordIndex,unit.ref,unit.text]);
+  const [decisionsOpen,setDecisionsOpen]=useState(!!showReviewDecisions);
+  useEffect(()=>setDecisionsOpen(!!showReviewDecisions),[showReviewDecisions,unit.ref]);
+  const decisions=useMemo(()=>candidates.map(card=>{const v=card.row.refs[card.index];return {card,decision:verseMark(marks[card.row.word],v.ref,v.occurrence)};}),[candidates,marks]);
+  const reviewed=decisions.filter(({decision})=>['pass','fix'].includes(decision?.result)).length;
+  const laterCount=decisions.filter(({decision})=>decision?.later).length;
   const byKey=useMemo(()=>new Map(candidates.map(c=>[c.row.word+'#'+c.row.refs[c.index].occurrence,c])),[candidates]);
   const verified=savedEvidence?.key===evidenceKey?savedEvidence:null;
   const evidence=overrideEvidence||verified?.evidence||(!revision?acoustic.overrideEvidence:null);
@@ -99,6 +104,22 @@ export default function VerseWordReviewGroup({unit,cards,shared,focusRequest,onF
       </>}
       <p className="text-xs text-muted-foreground">Click any printed word to review its pronunciation.</p>
     </div>
+    {reviewReady&&<details className="audit-review-decisions" open={decisionsOpen} onToggle={e=>setDecisionsOpen(e.currentTarget.open)}>
+      <summary><b>{reviewed===decisions.length?'All words reviewed':reviewed?'Partly reviewed':'Not reviewed'}</b> · {reviewed}/{decisions.length}{laterCount>0?' · '+laterCount+' marked for later':''}</summary>
+      {decisionsOpen&&<div className="audit-decision-panel">
+        <div className="audit-decision-grid">{decisions.map(({card,decision})=>{
+          const done=['pass','fix'].includes(decision?.result);
+          const text=decision?.later?'Marked for later':decision?.result==='pass'?'Passed':decision?.result==='fix'?'Fix saved':'Not reviewed';
+          return <div key={card.key} className="audit-decision-item">
+            <button type="button" className="audit-decision-word" onClick={()=>{if(!existingKeys.has(card.key))onAdd(card);}} title={'Open '+card.label+' in word review'}>{card.label}</button>
+            <span className={'audit-decision '+(decision?.later?'audit-decision-later':decision?.result==='pass'?'audit-decision-pass':decision?.result==='fix'?'audit-decision-fix':'audit-decision-pending')}>{text}</span>
+            {done&&<button type="button" className="audit-button audit-undo-review" disabled={reopenDisabled} aria-label={'Undo review of '+card.label} onClick={()=>onReopen(card.key)}>Undo</button>}
+            <button type="button" className="audit-button audit-mark-later" disabled={reopenDisabled} aria-pressed={!!decision?.later} aria-label={(decision?.later?'Remove later flag for ':'Mark for later review: ')+card.label} onClick={()=>onToggleLater(card)}>{decision?.later?'Unflag':'Later'}</button>
+          </div>;
+        })}</div>
+        <button type="button" className="audit-button audit-undo-review" disabled={reopenDisabled||!reviewed} onClick={()=>onReopen(null)}>Reopen whole {unit.verse>0?'verse':'section'}</button>
+      </div>}
+    </details>}
     {(autoInspect||acoustic.rows)&&acoustic.status&&<div role="status" className={"audit-acoustic-status "+(acoustic.phase==='done'?'audit-acoustic-done':'')}><span>{acoustic.status}</span>{acoustic.phase==='error'&&<button type="button" className="underline text-foreground" onClick={onRetryIpa}>Retry</button>}</div>}
     {cards.length>0?<div className="audit-editors"><h4 className="text-xs font-semibold text-muted-foreground">Word review</h4><div className="divide-y divide-border">{cards.map(card=>renderEditor(card,evidence,recordingPhase,acoustic,trialActive))}</div></div>:<p className="text-xs text-muted-foreground">Select a printed word to review.</p>}
     {regeneration}
@@ -110,4 +131,5 @@ export default function VerseWordReviewGroup({unit,cards,shared,focusRequest,onF
     </details>
   </section>;
 }
+
 

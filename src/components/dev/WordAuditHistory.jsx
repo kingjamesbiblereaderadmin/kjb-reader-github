@@ -83,7 +83,7 @@ function SavedWord({row,onOpen}){
   </div>;
 }
 
-export default function WordAuditHistory({words,marks,ready,categoryOptions,selectCategory,excludedCategories,excludedUnitRefs,onExclusionsChange,onOpen}){
+export default function WordAuditHistory({words,marks,ready,categoryOptions,selectCategory,excludedCategories,excludedUnitRefs,onExclusionsChange,exclusionPreview,onOpen}){
   const [scope,setScope]=useState('all'),[query,setQuery]=useState(''),[filter,setFilter]=useState('all'),[page,setPage]=useState(0);
   const [sort,setSort]=useState('recent'),[method,setMethod]=useState('all'),[dateStatus,setDateStatus]=useState('all'),[from,setFrom]=useState(''),[to,setTo]=useState(''),[layout,setLayout]=useState('words');
   const change=(setter,value)=>{setter(value);setPage(0);};
@@ -99,7 +99,7 @@ export default function WordAuditHistory({words,marks,ready,categoryOptions,sele
     <div className="audit-filter-card audit-history-filters">
       <label className="audit-field audit-history-search">Search saved reviews<input className="audit-input" type="search" placeholder="Word, verse reference or IPA" value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}}/></label>
       <label className="audit-field">Category<select className="audit-input" value={scope} onChange={e=>{setScope(e.target.value);setPage(0);}}>{categoryOptions.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
-      <AuditCategoryExclusions value={excludedCategories} onChange={value=>{onExclusionsChange(value);setPage(0);}}/>
+      <AuditCategoryExclusions value={excludedCategories} onChange={value=>{onExclusionsChange(value);setPage(0);}} {...exclusionPreview} onExceptionsChange={value=>{exclusionPreview?.onExceptionsChange?.(value);setPage(0);}}/>
       <label className="audit-field">Decision<select className="audit-input" value={filter} onChange={e=>{setFilter(e.target.value);setPage(0);}}><option value="all">All saved</option><option value="pass">Passed</option><option value="fix">Fix saved</option></select></label>
       <label className="audit-field">Sort by<select className="audit-input" value={sort} onChange={e=>change(setSort,e.target.value)}>
         <option value="recent">Latest review first</option><option value="oldest">Oldest review first</option><option value="fix-recent">Latest fix first</option><option value="fix-oldest">Oldest fix first</option><option value="az">Word A–Z</option><option value="za">Word Z–A</option><option value="count-desc">Most saved occurrences</option><option value="count-asc">Fewest saved occurrences</option>
