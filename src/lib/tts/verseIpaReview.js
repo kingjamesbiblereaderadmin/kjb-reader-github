@@ -59,13 +59,27 @@ export function createAuditReviewMatcher(marks={},counts=new Map(),show='all',re
     return true;
   };
 }
-// A multi-word query must still match all requested words in the printed
-// unit. Keep that raw search scope, then retain a unit if any matching
-// occurrence needs review under the selected status.
-export function auditReviewRefs(rows,scope,matches){
+// All requested words must have at least one eligible printed occurrence in
+// the SAME unit. A reviewed Joshua cannot leave a God-only result in a
+// Joshua, God search under Not fully reviewed. The empty/single-word scope
+// keeps the existing per-occurrence and category behavior.
+export function auditReviewRefs(rows,scope,matches,terms=[],exact=true){
   if(scope===null)return null;
+  if(!scope.size)return new Set();
+  if(terms.length>1){
+    let eligible=new Set(scope);
+    for(const term of terms){
+      const found=new Set();
+      for(const row of rows){
+        if(!matchesAuditWord(row,[term],exact))continue;
+        for(const v of row.refs)if(eligible.has(v.ref)&&matches(row,v))found.add(v.ref);
+      }
+      eligible=found;
+      if(!eligible.size)break;
+    }
+    return eligible;
+  }
   const refs=new Set();
-  if(!scope.size)return refs;
   for(const row of rows)for(const v of row.refs){
     if(scope.has(v.ref)&&!refs.has(v.ref)&&matches(row,v))refs.add(v.ref);
   }
@@ -150,13 +164,8 @@ export function matchesAuditWord(row,terms,exact=true){
 // A reference/section constraint must intersect the word search, including
 // a single exact term. A word search finds every matching spoken unit;
 // an empty search retains the ordinary per-word inventory browser.
-export function auditWordSearchRefs(rows,terms,exact=true,scope=null,mode='all'){
+export function auditWordSearchRefs(rows,terms,exact=true,scope=null){
   if(!terms.length)return scope;
-  if(mode==='either'){
-    const refs=new Set();
-    for(const row of rows)if(matchesAuditWord(row,terms,exact))for(const v of row.refs)if(!scope||scope.has(v.ref))refs.add(v.ref);
-    return refs;
-  }
   let refs=scope===null?null:new Set(scope);
   for(const term of terms){
     const found=new Set(rows.filter(row=>matchesAuditWord(row,[term],exact)).flatMap(row=>row.refs.map(v=>v.ref)));

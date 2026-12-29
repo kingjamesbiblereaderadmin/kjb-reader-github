@@ -152,14 +152,12 @@ export default function BibleNamePronunciationTester() {
     return refs;
   },[units,reference,section,sectionText]);
   const sharedRefs = useMemo(()=>{
-    const sameUnit=auditWordSearchRefs(categoryWords,searchTerms,matchWord,referenceRefs,multiMode==='either'?'either':'all');
-    if(searchTerms.length<2||multiMode==='either')return sameUnit;
-    if(multiMode==='any'||(multiMode==='auto'&&(/[,;]/.test(find)||!matchWord)))return sameUnit;
-    const phrase=new Set(units.filter(u=>sameUnit.has(u.ref)&&matchesAuditPhrase(u,find.replace(/[,;]+/g," "))).map(u=>u.ref));
-    return multiMode==='phrase'||phrase.size?phrase:sameUnit;
+    const sameUnit=auditWordSearchRefs(categoryWords,searchTerms,matchWord,referenceRefs);
+    if(searchTerms.length<2||multiMode!=='phrase')return sameUnit;
+    return new Set(units.filter(u=>sameUnit.has(u.ref)&&matchesAuditPhrase(u,find.replace(/[,;]+/g," "))).map(u=>u.ref));
   },[categoryWords,searchTerms,matchWord,referenceRefs,multiMode,find,units]);
   const singleWordBrowse=searchTerms.length===1&&referenceRefs===null&&pickedRef===''&&(sort==='auto'||sort==='az');
-  const readingOrder=sort==='reading'||sort==='longest'||(sort==='auto'&&sharedRefs!==null&&!singleWordBrowse);
+  const readingOrder=searchTerms.length>1||sort==='reading'||sort==='longest'||(sort==='auto'&&sharedRefs!==null&&!singleWordBrowse);
   const effectiveSort=sort==='auto'?'az':sort;
   const matchesReview=useMemo(()=>createAuditReviewMatcher(marks,counts,show,readingOrder),[marks,counts,show,readingOrder]);
   const searchRows=useMemo(()=>{
@@ -171,8 +169,8 @@ export default function BibleNamePronunciationTester() {
       return true;
     });
   },[categoryWords,after,find,matchWord,searchTerms,sharedRefs,referenceRefs,reference,sectionText,readingOrder,effectiveSort]);
-  const filteredRefs=useMemo(()=>auditReviewRefs(searchRows,sharedRefs,matchesReview),[searchRows,sharedRefs,matchesReview]);
-  const termCounts=useMemo(()=>searchTerms.length>1?auditSearchTermCounts(searchRows,searchTerms,matchWord,sharedRefs,matchesReview):[],[searchRows,searchTerms,matchWord,sharedRefs,matchesReview]);
+  const filteredRefs=useMemo(()=>auditReviewRefs(searchRows,sharedRefs,matchesReview,searchTerms,matchWord),[searchRows,sharedRefs,matchesReview,searchTerms,matchWord]);
+  const termCounts=useMemo(()=>searchTerms.length>1?auditSearchTermCounts(searchRows,searchTerms,matchWord,filteredRefs,matchesReview):[],[searchRows,searchTerms,matchWord,filteredRefs,matchesReview]);
   const orderedUnits=useMemo(()=>sort==='longest'?longestAuditUnits(units):units,[sort,units]);
   const rawUnitRefs=useMemo(()=>{
     if(!readingOrder&&!sharedRefs)return null;
@@ -506,7 +504,7 @@ export default function BibleNamePronunciationTester() {
       // Only status modes depending on the whole word can remove additional
       // references after this local approval; re-evaluate their scope.
       if(show!=='partial'&&show!=='passed')return unitNeighbours(unit).next;
-      const eligibleRefs=auditReviewRefs(searchRows,rawUnitRefs,postMatch);
+      const eligibleRefs=auditReviewRefs(searchRows,rawUnitRefs,postMatch,searchTerms,matchWord);
       const i=scopeUnits.findIndex(v=>v.ref===unit.ref);
       return i<0?undefined:scopeUnits.slice(i+1).find(v=>eligibleRefs?.has(v.ref));
     };
@@ -785,11 +783,9 @@ export default function BibleNamePronunciationTester() {
           <input type="checkbox" checked={matchWord} onChange={e=>changeView(()=>{setMatchWord(e.target.checked);setWordCursor({word:'',index:0});setPickedRef('');setPage(0);})} /> Whole word
         </label>
         {searchTerms.length>1&&<label className="audit-field">Multiple-word matching
-          <select value={multiMode} onChange={e=>changeView(()=>{setMultiMode(e.target.value);setWordCursor({word:'',index:0});setPickedRef('');setPage(0);})} className="audit-input">
-            <option value="auto">Automatic (comma = all words together)</option>
+          <select value={multiMode==='phrase'?'phrase':'auto'} onChange={e=>changeView(()=>{setMultiMode(e.target.value);setWordCursor({word:'',index:0});setPickedRef('');setPage(0);})} className="audit-input">
+            <option value="auto">All words in the same verse / section</option>
             <option value="phrase">Exact phrase</option>
-            <option value="any">All words in the same verse / section</option>
-            <option value="either">Any searched word (separate matches)</option>
           </select>
         </label>}
         </div>
@@ -824,21 +820,21 @@ export default function BibleNamePronunciationTester() {
           <input value={sectionText} onChange={e=>changeView(()=>{setSectionText(e.target.value);setWordCursor({word:'',index:0});setPickedRef('');setSort('auto');setRefIndex({});setPage(0);})} placeholder="e.g. Chapter One" className="audit-input" />
         </label>
         <label className="audit-field">Sort
-          <select value={sort} onChange={e => changeView(() => { setSort(e.target.value);setPickedRef('');setWordCursor({word:'',index:0}); setPage(0); })}
+          <select value={searchTerms.length>1&&['az','count-desc','count-asc'].includes(sort)?'auto':sort} onChange={e => changeView(() => { setSort(e.target.value);setPickedRef('');setWordCursor({word:'',index:0}); setPage(0); })}
             className="audit-input">
             <option value="auto">Automatic (reading order for matching units)</option>
             <option value="reading">Reading order (every occurrence)</option>
             <option value="longest">Longest verse / section first</option>
-            <option value="az">A to Z</option>
-            <option value="count-desc">Most occurrences first</option>
-            <option value="count-asc">Fewest occurrences first</option>
+            <option value="az" disabled={searchTerms.length>1}>A to Z</option>
+            <option value="count-desc" disabled={searchTerms.length>1}>Most occurrences first</option>
+            <option value="count-asc" disabled={searchTerms.length>1}>Fewest occurrences first</option>
           </select>
         </label>
           </div>
         </details>
       </div>
-      {find.trim() && <p role="status" className="text-xs text-muted-foreground">{matchWord ? 'Exact word' : 'Partial word'} search for “{find.trim()}”: {total.toLocaleString()} match{total === 1 ? '' : 'es'} within the selected categories, exclusions and review status.{show==='unmarked'&&' Passed or fixed occurrences are hidden from normal results; use Previous to revisit them.'}{!total&&' No matching results under these filters. Try Show → All words, Category → All words, or clear the reference/section and exclusions.'}</p>}
-      {termCounts.length>0&&<div className="audit-search-term-counts" aria-label="Matching occurrences by searched word">
+      {find.trim() && <p role="status" className="text-xs text-muted-foreground">{matchWord ? 'Exact word' : 'Partial word'} search for “{find.trim()}”: {total.toLocaleString()} match{total === 1 ? '' : 'es'} within the selected categories, exclusions and review status.{show==='unmarked'&&' Passed or fixed occurrences are hidden from normal results; use Previous to revisit them.'}{searchTerms.length>1&&' Every searched word must have an eligible occurrence in the same verse or section.'}{!total&&' No matching results under these filters. Try Show → All words, Category → All words, or clear the reference/section and exclusions.'}</p>}
+      {termCounts.length>0&&<div className="audit-search-term-counts" aria-label="Matching occurrences for all searched words together">
         {termCounts.map(({term,count})=><span key={term} className={'audit-count-chip '+(count?'audit-count-occurrence':'audit-count-none')}><b>{term}</b> · {count?count.toLocaleString()+' '+(count===1?'occurrence':'occurrences'):'None'}</span>)}
       </div>}
       {category === 'custom' && <label className="audit-field audit-filter-card">Names or words (one per line, or separated by commas)

@@ -124,16 +124,37 @@ test('review-filtered reference dropdown drops passed and fixed units, including
  assert.equal(auditReviewRefs(rows,scope,eligible).size,0);
  assert.equal(auditReviewRefs(rows,scope,createAuditReviewMatcher(marks,new Map(),'all',false)).size,4);
 });
-test('multi-word search retains units with at least one eligible searched occurrence and no unrelated words',async()=>{
- const {createAuditReviewMatcher,auditReviewRefs}=await import('./verseIpaReview.js');
- const words=buildWordList(books,{Philemon:{1:[{verse:1,text:'Paul Timothy'},{verse:2,text:'Paul Timothy'},{verse:3,text:'Paul'}]}});
- const rows=words.filter(w=>['paul','timothy'].includes(w.word));
- const scope=auditWordSearchRefs(rows,['paul','timothy']);
- const marks={paul:{allPassed:true},timothy:{occurrences:{'PHM:1:1#1':{result:'pass'}}}};
+test('multi-word search requires each searched word to qualify under the review filter',async()=>{
+ const {createAuditReviewMatcher,auditReviewRefs,auditSearchTermCounts}=await import('./verseIpaReview.js');
+ const words=buildWordList(books,{Philemon:{1:[{verse:1,text:'Paul Timothy'},{verse:2,text:'Paul Timothy'},{verse:3,text:'Paul'},{verse:4,text:'Paul Timothy Paul'}]}});
+ const terms=['paul','timothy'],rows=words.filter(w=>terms.includes(w.word));
+ const scope=auditWordSearchRefs(rows,terms);
+ const marks={paul:{occurrences:{'PHM:1:1#1':{result:'pass'},'PHM:1:4#1':{result:'pass'}}},timothy:{occurrences:{'PHM:1:2#1':{result:'pass'}}}};
  const matches=createAuditReviewMatcher(marks,new Map(),'unmarked',true);
- assert.deepEqual([...auditReviewRefs(rows,scope,matches)],['PHM:1:2']);
- const result=readingAuditPage(rows,collectAuditUnits(words,books),{refs:auditReviewRefs(rows,scope,matches),marks,show:'unmarked'});
- assert.deepEqual(result.visible.map(c=>c.row.word),['timothy']);
+ const filtered=auditReviewRefs(rows,scope,matches,terms);
+ // One verse has Paul reviewed, another Timothy reviewed. Neither may
+ // appear as a one-word result; the last verse has both pending.
+ assert.deepEqual([...filtered],['PHM:1:4']);
+ const result=readingAuditPage(rows,collectAuditUnits(words,books),{refs:filtered,marks,show:'unmarked'});
+ assert.deepEqual(result.visible.map(c=>c.row.word),['timothy','paul']);
+ assert.deepEqual(auditSearchTermCounts(rows,terms,true,filtered,matches),[{term:'paul',count:1},{term:'timothy',count:1}]);
+ const allReviewed={paul:{allPassed:true}};
+ const none=auditReviewRefs(rows,scope,createAuditReviewMatcher(allReviewed,new Map(),'unmarked',true),terms);
+ assert.equal(none.size,0);
+ assert.deepEqual(auditSearchTermCounts(rows,terms,true,none,matches),[{term:'paul',count:0},{term:'timothy',count:0}]);
+ assert.equal(auditReviewRefs(rows,scope,createAuditReviewMatcher(marks,new Map(),'all',true),terms).size,3);
+});
+test('three or more terms must all occur together and qualify under the selected filter',async()=>{
+ const {createAuditReviewMatcher,auditReviewRefs}=await import('./verseIpaReview.js');
+ const words=buildWordList(books,{Philemon:{1:[{verse:1,text:'Joshua God and Lord'},{verse:2,text:'God Joshua'},{verse:3,text:'Lord God Joshua'},{verse:4,text:'Lord God'}]}});
+ const terms=auditWordSearchTerms('Joshua, God, Lord'),rows=words.filter(w=>terms.includes(w.word));
+ const scope=auditWordSearchRefs(rows,terms);
+ assert.deepEqual([...scope].sort(),['PHM:1:1','PHM:1:3']);
+ const marks={joshua:{occurrences:{'PHM:1:1#1':{result:'fix'}}}};
+ const refs=auditReviewRefs(rows,scope,createAuditReviewMatcher(marks,new Map(),'unmarked',true),terms);
+ assert.deepEqual([...refs],['PHM:1:3']);
+ const units=collectAuditUnits(words,books);
+ assert.deepEqual(readingAuditPage(rows,units,{refs,marks,show:'unmarked'}).visible.map(c=>c.row.word),['lord','god','joshua']);
 });
 
 test('longest sort uses the entire printed text, retains canonical tie order and does not mutate units',async()=>{
