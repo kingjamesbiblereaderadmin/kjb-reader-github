@@ -50,7 +50,7 @@ function InstalledHereBadge({ show, label = 'Installed on this device' }) {
 }
 
 // Collapsible card. Open/closed state is remembered per card.
-function OptionCard({ id, title, icon, defaultOpen, className, children, storageScope }) {
+function OptionCard({ id, title, icon, defaultOpen, className, children, storageScope, stretchOpen = false }) {
   const storageKey = `kjb-getapp-${storageScope ? `${storageScope}-` : ''}${id}-open`;
   const [open, setOpen] = useState(() => {
     try {
@@ -66,7 +66,7 @@ function OptionCard({ id, title, icon, defaultOpen, className, children, storage
   };
 
   return (
-    <div className={`rounded-xl border overflow-hidden flex flex-col ${className}`}>
+    <div className={`rounded-xl border overflow-hidden flex flex-col ${stretchOpen && open ? 'sm:self-stretch' : ''} ${className}`}>
       <button
         type="button"
         onClick={toggle}
@@ -196,13 +196,24 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
             storageScope={wizardMode ? 'setup' : undefined}
             title="Get on Android"
             icon={<PlayIcon className="w-4 h-4" />}
-            defaultOpen={!wizardMode}
+            defaultOpen={true}
+            stretchOpen
             className="border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950"
           >
             <div className="font-sans text-xs text-emerald-800 dark:text-emerald-300 space-y-0.5">
               <InstalledHereBadge show={current === 'android'} />
               <p className="font-semibold">Now available on Android</p>
               <p>The full KJB with offline reading, straight from Google Play.</p>
+            </div>
+            <div className="w-full rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-white/70 dark:bg-emerald-950/40 px-3 py-2.5">
+              <p className="font-sans text-xs font-semibold text-emerald-900 dark:text-emerald-200 mb-2">Features on Android</p>
+              <ul className="space-y-1.5 font-sans text-xs text-emerald-800 dark:text-emerald-300 leading-relaxed list-disc pl-4 text-left">
+                <li>All 66 books of the Pure Cambridge Edition, available offline.</li>
+                <li>Read or listen to the Bible and search for verses by keyword or reference.</li>
+                <li>Save and highlight verses to return to later.</li>
+                <li>Adjust text size, typeface and reading layout, including accessibility fonts.</li>
+                <li>Gospel, Resources and Bible export options.</li>
+              </ul>
             </div>
             <div className="w-full flex-1 flex flex-col rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-white/70 dark:bg-emerald-950/40 px-3 py-2.5">
               <p className="font-sans text-xs font-semibold text-emerald-900 dark:text-emerald-200 mb-2">
@@ -345,8 +356,13 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
       title="Get on Apple"
       icon={<AppleIcon className="w-4 h-4" />}
       defaultOpen={true}
+      stretchOpen
       className="border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950"
     >
+      <div className="font-sans text-xs text-sky-800 dark:text-sky-300 space-y-0.5">
+        <p className="font-semibold">Available on Apple devices</p>
+        <p>Read the full Pure Cambridge Edition offline. Choose your device to see the features available in its version of KJB Reader.</p>
+      </div>
       <div className="w-full rounded-xl border border-sky-200 dark:border-sky-800/60 bg-white/50 dark:bg-sky-950/40 divide-y divide-sky-200 dark:divide-sky-800/60 overflow-hidden">
         {appleRows.map(({ id, title, Icon, content }) => {
           const expanded = activeAppleRow === id;
