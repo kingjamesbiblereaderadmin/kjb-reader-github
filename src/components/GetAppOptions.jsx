@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useId } from 'react';
 import { Smartphone, Globe, CheckCircle2, ExternalLink, ChevronDown, Copy, Check, Share2, Watch, Glasses } from 'lucide-react';
 import { useInstallPrompt, PLAY_STORE_URL, isNativeAndroidApp } from '@/hooks/useInstallPrompt';
 import { isNativeAndroid } from '@/lib/isNativeAndroid';
@@ -237,16 +237,29 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
           </OptionCard>
   );
 
-  const appleCard = (
-    <OptionCard
-            id="apple"
-            storageScope={wizardMode ? 'setup' : undefined}
-            title="Get on iOS or macOS"
-            icon={<AppleIcon className="w-4 h-4" />}
-            defaultOpen={!wizardMode}
-            className="border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950"
-          >
-            <div className="font-sans text-xs text-sky-800 dark:text-sky-300 space-y-0.5">
+  const appleRowsId = useId();
+  const appleRowKey = `kjb-getapp-${wizardMode ? 'setup-' : ''}apple-active-row`;
+  const [activeAppleRow, setActiveAppleRow] = useState(() => {
+    try {
+      const saved = localStorage.getItem(appleRowKey);
+      if (saved !== null) return saved;
+    } catch {}
+    return wizardMode ? '' : 'ios';
+  });
+  const toggleAppleRow = (id) => {
+    const next = activeAppleRow === id ? '' : id;
+    setActiveAppleRow(next);
+    try { localStorage.setItem(appleRowKey, next); } catch {}
+  };
+
+  const appleRows = [
+    {
+      id: 'ios',
+      title: 'iPhone, iPad & Mac',
+      Icon: AppleIcon,
+      content: (
+        <>
+          <div className="font-sans text-xs text-sky-800 dark:text-sky-300 space-y-0.5">
               <InstalledHereBadge show={current === 'ios' || current === 'mac'} />
               <p className="font-semibold">Now available on iPhone, iPad &amp; Mac</p>
               <p>
@@ -278,20 +291,10 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
                 </li>
               </ul>
             </div>
-            <StoreLinkRow
-              href={APP_STORE_URL}
-              fullLabel="Download on the App Store"
-              shortLabel="App Store"
-              icon={<AppleIcon className="w-4 h-4" />}
-              buttonClass="bg-black text-white hover:bg-neutral-800"
-              actionClass="border-sky-300 dark:border-sky-700 bg-white/70 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/50"
-              shareText="KJB Reader on the App Store"
-              compact={storeActions}
-            />
-          </OptionCard>
-  );
-
-  const additionalAppleCards = storeActions ? [
+        </>
+      ),
+    },
+    ...(storeActions ? [
             {
               id: 'watch', title: 'Get on Apple Watch', Icon: Watch, device: 'Apple Watch',
               description: 'Read, search and listen to the King James Bible on your wrist.',
@@ -316,38 +319,74 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
                 'Gospel and Resources within the native app.',
               ],
             },
-          ].map(({ id, title, Icon, device, description, features }) => (
-            <OptionCard
-              key={id}
-              id={id}
-              storageScope={wizardMode ? 'setup' : undefined}
-              title={title}
-              icon={<Icon className="w-4 h-4" />}
-              defaultOpen={!wizardMode}
-              className="border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950"
-            >
-              <div className="font-sans text-xs text-sky-800 dark:text-sky-300 space-y-0.5">
-                <p className="font-semibold">Now available on {device}</p>
-                <p>{description}</p>
+          ].map(({ id, Icon, device, description, features }) => ({
+      id, title: device, Icon,
+      content: (
+        <>
+          <div className="font-sans text-xs text-sky-800 dark:text-sky-300 space-y-0.5">
+            <p className="font-semibold">Now available on {device}</p>
+            <p>{description}</p>
+          </div>
+          <div className="w-full rounded-xl border border-sky-200 dark:border-sky-800/60 bg-white/70 dark:bg-sky-950/40 px-3 py-2.5">
+            <p className="font-sans text-xs font-semibold text-sky-900 dark:text-sky-200 mb-2">Features on {device}</p>
+            <ul className="space-y-1.5 font-sans text-xs text-sky-800 dark:text-sky-300 leading-relaxed list-disc pl-4 text-left">
+              {features.map(feature => <li key={feature}>{feature}</li>)}
+            </ul>
+          </div>
+        </>
+      ),
+    })) : []),
+  ];
+
+  const appleCard = (
+    <OptionCard
+      id="apple-platforms"
+      storageScope={wizardMode ? 'setup' : undefined}
+      title="Get on Apple"
+      icon={<AppleIcon className="w-4 h-4" />}
+      defaultOpen={true}
+      className="border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950"
+    >
+      <div className="w-full rounded-xl border border-sky-200 dark:border-sky-800/60 bg-white/50 dark:bg-sky-950/40 divide-y divide-sky-200 dark:divide-sky-800/60 overflow-hidden">
+        {appleRows.map(({ id, title, Icon, content }) => {
+          const expanded = activeAppleRow === id;
+          const panelId = `${appleRowsId}-${id}`;
+          return (
+            <div key={id}>
+              <button
+                type="button"
+                aria-expanded={expanded}
+                aria-controls={panelId}
+                onClick={() => toggleAppleRow(id)}
+                className="w-full min-h-12 flex items-center gap-2 px-3 py-2.5 text-left touch-manipulation hover:bg-sky-100/70 dark:hover:bg-sky-900/40 transition-colors"
+              >
+                <Icon className="w-4 h-4 shrink-0 text-sky-700 dark:text-sky-300" />
+                <span className="flex-1 font-sans text-xs font-semibold text-foreground">{title}</span>
+                <ChevronDown className={`w-4 h-4 shrink-0 text-muted-foreground transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`} />
+              </button>
+              <div id={panelId} hidden={!expanded}>
+                {expanded && (
+                  <div className="px-3 pb-3 flex flex-col items-center text-center gap-3">
+                    {content}
+                  </div>
+                )}
               </div>
-              <div className="w-full flex-1 flex flex-col rounded-xl border border-sky-200 dark:border-sky-800/60 bg-white/70 dark:bg-sky-950/40 px-3 py-2.5">
-                <p className="font-sans text-xs font-semibold text-sky-900 dark:text-sky-200 mb-2">Features on {device}</p>
-                <ul className="space-y-1.5 font-sans text-xs text-sky-800 dark:text-sky-300 leading-relaxed list-disc pl-4 text-left">
-                  {features.map(feature => <li key={feature}>{feature}</li>)}
-                </ul>
-              </div>
-              <StoreLinkRow
-                href={APP_STORE_URL}
-                fullLabel="Download on the App Store"
-                shortLabel="App Store"
-                icon={<AppleIcon className="w-4 h-4" />}
-                buttonClass="bg-black text-white hover:bg-neutral-800"
-                actionClass="border-sky-300 dark:border-sky-700 bg-white/70 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/50"
-                shareText={`KJB Reader for ${device}`}
-                compact={storeActions}
-              />
-            </OptionCard>
-          )) : [];
+            </div>
+          );
+        })}
+      </div>
+      <StoreLinkRow
+        href={APP_STORE_URL}
+        fullLabel="Download on the App Store"
+        shortLabel="App Store"
+        icon={<AppleIcon className="w-4 h-4" />}
+        buttonClass="bg-black text-white hover:bg-neutral-800"
+        actionClass="border-sky-300 dark:border-sky-700 bg-white/70 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/50"
+        shareText="KJB Reader on the App Store"
+        compact={storeActions}
+      />
+    </OptionCard>
+  );
 
   return (
     <div className="space-y-3">
@@ -384,22 +423,8 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
 
       {showStores && (
         <div className={`grid items-start gap-3 ${hideAndroid ? '' : 'sm:grid-cols-2'}`}>
-          {hideAndroid ? (
-            <>{appleCard}{additionalAppleCards}</>
-          ) : (
-            <>
-              {/* Independent columns let lower cards move up when a card collapses.
-                  On small screens, the wrappers disappear and the original order is restored. */}
-              <div className="contents sm:flex sm:min-w-0 sm:flex-col sm:gap-3">
-                <div className="order-1 min-w-0">{androidCard}</div>
-                {additionalAppleCards[0] && <div className="order-3 min-w-0">{additionalAppleCards[0]}</div>}
-              </div>
-              <div className="contents sm:flex sm:min-w-0 sm:flex-col sm:gap-3">
-                <div className="order-2 min-w-0">{appleCard}</div>
-                {additionalAppleCards[1] && <div className="order-4 min-w-0">{additionalAppleCards[1]}</div>}
-              </div>
-            </>
-          )}
+          {androidCard}
+          {appleCard}
         </div>
       )}
     </div>
