@@ -391,6 +391,17 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
           );
         })}
       </div>
+      {!activeAppleRow && (
+        <div className="w-full rounded-xl border border-sky-200 dark:border-sky-800/60 bg-white/70 dark:bg-sky-950/40 px-3 py-2.5">
+          <p className="font-sans text-xs font-semibold text-sky-900 dark:text-sky-200 mb-2">Across Apple devices</p>
+          <ul className="space-y-1.5 font-sans text-xs text-sky-800 dark:text-sky-300 leading-relaxed list-disc pl-4 text-left">
+            <li>Offline access to all 66 books of the Pure Cambridge Edition.</li>
+            <li>Book and chapter navigation, Bible search and listening.</li>
+            <li>Adjustable typography for comfortable reading.</li>
+            <li>Gospel and Resources in each native app.</li>
+          </ul>
+        </div>
+      )}
       <StoreLinkRow
         href={APP_STORE_URL}
         fullLabel="Download on the App Store"
