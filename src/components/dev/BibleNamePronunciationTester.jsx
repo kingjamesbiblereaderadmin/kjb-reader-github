@@ -40,7 +40,7 @@ import { ChevronLeft, ChevronDown, Play, X, Search, SlidersHorizontal, Check, Hi
 import WordAuditHistory, {WordAuditProgress} from '@/components/dev/WordAuditHistory';
 import AuditBookFilters from '@/components/dev/AuditBookFilters';
 import AuditBookProgress from '@/components/dev/AuditBookProgress';
-import {auditBookProgress,filterBookReviewUnits,selectBookReviewUnit,auditChapterKey} from '@/lib/tts/auditBookProgress';
+import {auditBookProgress,auditReviewScopeProgress,filterBookReviewUnits,selectBookReviewUnit,auditChapterKey} from '@/lib/tts/auditBookProgress';
 import './wordAudit.css';
 
 const PAGE_SIZE = 20;
@@ -213,6 +213,7 @@ export default function BibleNamePronunciationTester() {
     const books=new Set(BIBLE_BOOKS.filter(b=>(readBook==='all'||b.abbr===readBook)&&(readFilters.testament==='all'||b.testament===readFilters.testament)).map(b=>b.abbr));
     return units.filter(u=>books.has(u.ref.split(':')[0])&&(readChapter==='all'||u.chapter===Number(readChapter)));
   },[sectionMode,units,readBook,readChapter,readFilters.testament]);
+  const readOverall=useMemo(()=>auditReviewScopeProgress(readInventory,bookProgress,excludedUnitRefs),[readInventory,bookProgress,excludedUnitRefs]);
   const readScope=useMemo(()=>{
     const scope=readInventory.filter(u=>matchesAuditSection(u.ref,readFilters.section)&&matchesAuditReference(u,readFilters.reference,BIBLE_BOOKS));
     const refs=auditWordSearchRefs(readRows,readTerms,readFilters.exact,new Set(scope.map(u=>u.ref)));
@@ -1303,10 +1304,18 @@ export default function BibleNamePronunciationTester() {
         </div>
         <label className="audit-field">Current recording {ready?' ('+auditCounterText(readScopeIndex+1,readScope.length)+')':' (loading…)'}<select className="audit-input" value={readCurrent?.ref||''} disabled={(!readDropdownUnits.length&&!readCurrent)||!!applying||!!regenActive} onChange={e=>{const i=readUnits.findIndex(u=>u.ref===e.target.value);if(i>=0)sectionSelect(i);}}>{!readCurrent&&<option value="">No current recording</option>}{readCurrent&&readIndex<0&&<option value={readCurrent.ref}>{displayRef(readCurrent)} · revisiting</option>}{readDropdownUnits.map(u=><option key={u.ref} value={u.ref}>{displayRef(u)}{heard.has(u.ref)?' · listened':''}{flagged.has(u.ref)?' · needs review':''}{bookProgress.byUnit.get(u.ref)?.remaining===0?' · reviewed':''}</option>)}</select></label>
         {readRevisit&&readCurrent&&readIndex<0&&<p className="text-xs text-muted-foreground">Revisiting a recording outside the current review filter. Next continues with matching recordings.</p>}
-        {!ready?<p role="status" className="text-xs text-muted-foreground">Loading saved decisions…</p>:!readUnits.length&&!readCurrent?<p role="status" className="text-sm">No recordings match these filters.</p>:!readCurrent?<p role="status" className="text-sm">Reached the end of matching recordings. Use Previous or Play from beginning to return.</p>:null}
-        {ready&&<p className="text-xs text-muted-foreground">{readUnits.length.toLocaleString()} matching recordings · {readHeard} listened to completion · {readFlagged} flagged in this filter. Not fully reviewed selects recordings with pending matching words; Completed requires every word in the recording to be reviewed. Approve &amp; next approves all words in the chosen recording. Overall completion is based on saved decisions, not listening alone.</p>}
-        {readUnits.length>1000&&<p className="text-xs text-muted-foreground">The recording selector lists the current chapter; Previous and Next traverse the full filtered scope.</p>}
-        {ready&&<progress className="audit-ipa-progress" max={Math.max(1,readUnits.length)} value={readHeard} aria-label="Filtered listening progress"/>}
+        {!ready?<p role="status" className="text-xs text-muted-foreground">Loading saved decisions…</p>:!readCurrent&&<div role="status" className="space-y-2">
+          {readOverall.complete?<p className="text-sm font-semibold">Review complete — every recording in this selection is fully reviewed.</p>:readOverall.pending>0?<p className="text-sm font-semibold">{readUnits.length?'Reached the end of matching recordings.':'No recordings match these filters.'} Review is not finished: {readOverall.pending.toLocaleString()} recordings still need review, including {readOverall.pendingVerses.toLocaleString()} Bible verses.</p>:<p className="text-sm">No recordings are available in this selection.</p>}
+          {readOverall.pending>0&&<button type="button" className={button} disabled={!!applying||!!regenActive} onClick={()=>resetSection(()=>{setReadFilters(old=>({...DEFAULT_BOOK_FILTERS,testament:old.testament}));setCategory('all');setCustom('');setExcludedCategories([]);})}>Review all remaining recordings</button>}
+        </div>}
+        {ready&&<div className="space-y-1">
+          <p className="text-sm font-semibold">Overall review progress</p>
+          <p className="text-xs tabular-nums">{readOverall.done.toLocaleString()} / {readOverall.total.toLocaleString()} recordings fully reviewed · {readOverall.pending.toLocaleString()} remaining</p>
+          <progress className="audit-ipa-progress" max={Math.max(1,readOverall.total)} value={readOverall.done} aria-label="Overall review progress for selected book or chapter"/>
+          <p className="text-xs text-muted-foreground">{readOverall.pendingVerses.toLocaleString()} verses still need review · {readOverall.later.toLocaleString()} recordings marked for later · {readOverall.excluded.toLocaleString()} pending recordings hidden by exclusions. Later and excluded counts may overlap. Filters do not change completion; every word occurrence must be reviewed.</p>
+        </div>}
+        {ready&&<p className="text-xs text-muted-foreground">{readUnits.length.toLocaleString()} matching recordings · {readHeard} listened to completion · {readFlagged} flagged during this session in the current filter. Listening alone does not approve a recording.</p>}
+        {readUnits.length>1000&&<p className="text-xs text-muted-foreground">The recording selector lists the current chapter; Previous and Next traverse the full filtered scope.</p>
         <button type="button" className={approveButton} disabled={!ready||!!applying||!!regenActive||!readHeard||!!player.state.trial||player.state.phase==='loading'} onClick={()=>{
           const protectedRefs=new Set([...flagged,...draftModesByRef.keys(),...Object.keys(timingDrafts).filter(ref=>timingDrafts[ref]===regenerated[ref]?.url)]);
           const plan=planListenedApproval(wordIndex,readUnits,heard,protectedRefs,marks);
