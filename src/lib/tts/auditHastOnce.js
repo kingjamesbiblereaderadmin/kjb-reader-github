@@ -1,6 +1,7 @@
 import {auditStage} from './auditTrialRequest.js';
 import {buildWordClock} from './wordClock.js';
 import {printedText} from './wordAudit.js';
+import {AuditBatchPaused} from './auditMediaQueue.js';
 
 export const HAST_ONCE={word:'hast',mode:'ipa',value:'hæst'};
 const keyFor=group=>group.ref+'|'+group.targets.map(v=>v.occurrence).join(',');
@@ -20,10 +21,11 @@ const unmappable=e=>/cannot be mapped safely|word timestamps could not be matche
 // signed synthesis/measurement/publication endpoint; no other word is edited.
 // Persist the paid take BEFORE measuring, and the publication receipt BEFORE
 // updating audit marks, so resuming never needlessly buys a second take.
-export async function runHastOnce({plan,invoke,store,record,onProgress=()=>{},shouldPause=()=>false,delay=wait,timeout=60000}){
-  const call=async(payload,label)=>{const reply=await auditStage(()=>invoke(payload),label,timeout);const data=reply?.data??reply;if(data?.error)throw new Error(data.error);return data;};
+export async function runHastOnce({plan,invoke,store,record,onProgress=()=>{},shouldPause=()=>false,delay=wait,timeout=60000,schedule=null}){
+  const call=async(payload,label)=>{const reply=await (schedule?schedule(()=>invoke(payload),payload,label):auditStage(()=>invoke(payload),label,timeout));const data=reply?.data??reply;if(data?.error)throw new Error(data.error);return data;};
   let done=plan.done,recordings=0;
   const notes=await store.loadNotes()||[];
+  const completed=new Set(await store.loadCompleted?.()||[]);
   const skipped=()=>notes.filter(n=>plan.remaining.some(g=>g.ref===n.ref));
   const report=progress=>onProgress({...progress,notes:skipped()});
   const finish=paused=>({done,recordings,paused,notes:skipped()});
@@ -32,6 +34,7 @@ export async function runHastOnce({plan,invoke,store,record,onProgress=()=>{},sh
     const unit=group.targets[0],corrections=group.targets.map(v=>({word:'hast',occurrence:v.occurrence,ipa:'hæst'}));
     const request={ref:group.ref,text:unit.text,corrections},key=keyFor(group);
     let saved=await store.load();
+    if(completed.has(group.ref)){if(saved?.ref===group.ref)await store.clear();done+=group.targets.length;continue;}
     if(notes.some(n=>n.ref===group.ref)){if(saved?.ref===group.ref&&!saved.published)await store.clear();continue;}
     if(saved&&saved.key!==key)throw new Error('A retained hast trial belongs to '+saved.ref+'. Finish or explicitly discard it before continuing.');
     try{
@@ -69,18 +72,21 @@ export async function runHastOnce({plan,invoke,store,record,onProgress=()=>{},sh
     }
     const decisions=group.targets.map(v=>({word:'hast',action:'occurrence',payload:{verse:{ref:v.ref,book:v.book,chapter:v.chapter,verse:v.verse,occurrence:v.occurrence},result:'fix',ipa:'hæst'}}));
     if(!await record(decisions,saved.published))throw new Error('Audio was published but the audit marks could not be saved. Resume to retry saving the marks.');
+    completed.add(group.ref);await store.saveCompleted?.([...completed]);
     await store.clear();
     done+=group.targets.length;recordings++;
     report({done,total:plan.total,ref:group.ref,phase:'Saved'});
     await delay(1200);
     }catch(error){
+      if(error instanceof AuditBatchPaused)return finish(true);
       // Only known word-mapping failures are skipped. Authentication, quota,
       // stale parent, publication and persistence failures still stop safely.
-      if(!unmappable(error)||saved?.published)throw error;
-      notes.push({ref:group.ref,label:unit.label||group.ref,occurrences:group.targets.map(v=>v.occurrence),reason:message(error)});
+      const conflict=statusCode(error)===409;
+      if((!unmappable(error)&&!conflict)||saved?.published)throw error;
+      notes.push({ref:group.ref,label:unit.label||group.ref,occurrences:group.targets.map(v=>v.occurrence),reason:conflict?'A newer manual recording was saved; review this occurrence again. '+message(error):message(error),kind:conflict?'conflict':'mapping'});
       await store.saveNotes(notes);
       if(saved)await store.clear();
-      report({done,total:plan.total,ref:group.ref,phase:'Marked for later · mapping failed'});
+      report({done,total:plan.total,ref:group.ref,phase:conflict?'Marked for later · manual revision changed':'Marked for later · mapping failed'});
       await delay(1200);
     }
   }
@@ -91,5 +97,5 @@ export async function runHastOnce({plan,invoke,store,record,onProgress=()=>{},sh
 export function hastTrialStore(owner){
   const db=()=>new Promise((resolve,reject)=>{const req=indexedDB.open('kjb-hast-once',1);req.onupgradeneeded=()=>req.result.createObjectStore('trial');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
   const op=async(mode,action)=>{const conn=await db();try{return await new Promise((resolve,reject)=>{const tx=conn.transaction('trial',mode),req=action(tx.objectStore('trial'));tx.oncomplete=()=>resolve(req.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Trial storage aborted'));});}finally{conn.close();}};
-  return {load:()=>op('readonly',s=>s.get(owner)),save:value=>op('readwrite',s=>s.put(value,owner)),clear:()=>op('readwrite',s=>s.delete(owner)),loadNotes:()=>op('readonly',s=>s.get(owner+':unmapped')),saveNotes:value=>op('readwrite',s=>s.put(value,owner+':unmapped'))};
+  return {load:()=>op('readonly',s=>s.get(owner)),save:value=>op('readwrite',s=>s.put(value,owner)),clear:()=>op('readwrite',s=>s.delete(owner)),loadNotes:()=>op('readonly',s=>s.get(owner+':unmapped')),saveNotes:value=>op('readwrite',s=>s.put(value,owner+':unmapped')),loadCompleted:()=>op('readonly',s=>s.get(owner+':completed')),saveCompleted:value=>op('readwrite',s=>s.put(value,owner+':completed'))};
 }

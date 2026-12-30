@@ -10,18 +10,19 @@ export async function auditStage(work, label, timeout=45000) {
   } finally {clearTimeout(timer);}
 }
 
-export async function prepareAuditTrial({invoke,request,cached,validate,save,onStage,timeout=45000}) {
+export async function prepareAuditTrial({invoke,request,cached,validate,save,onStage,timeout=45000,schedule=null}) {
+  const call=(payload,label)=>schedule?schedule(()=>invoke(payload),payload,label):auditStage(()=>invoke(payload),label,timeout);
   let trial=cached?.pendingToken?cached:null;
   if(!trial){
     onStage('Generating Ryan Dragon HD audio…');
-    const result=await auditStage(()=>invoke({...request,action:'synthesize'}),'Azure audio generation',timeout);
+    const result=await call({...request,action:'synthesize'},'Azure audio generation');
     trial=save(validate(result));
     // Recognise a fully measured response too, for backward compatibility.
     if(trial.token)return trial;
   }
   onStage('Audio generated · measuring word timestamps…');
   try{
-    const result=await auditStage(()=>invoke({...request,action:'measure',audio:trial.audio,token:trial.pendingToken,parent:trial.parent}),'Word timestamp measurement',timeout);
+    const result=await call({...request,action:'measure',audio:trial.audio,token:trial.pendingToken,parent:trial.parent},'Word timestamp measurement');
     return save(validate(result,trial));
   }catch(error){
     const message=error.response?.data?.error||error.message||'Timestamp measurement failed.';

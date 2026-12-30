@@ -43,6 +43,7 @@ import AuditBookProgress from '@/components/dev/AuditBookProgress';
 import {auditBookProgress,auditReviewScopeProgress,filterBookReviewUnits,selectBookReviewUnit,auditChapterKey} from '@/lib/tts/auditBookProgress';
 import {bulkReadingPlan} from '@/lib/tts/auditBulkReading';
 import {HAST_ONCE,runHastOnce,hastTrialStore} from '@/lib/tts/auditHastOnce';
+import {createAuditMediaQueue} from '@/lib/tts/auditMediaQueue';
 import './wordAudit.css';
 
 const PAGE_SIZE = 20;
@@ -146,6 +147,11 @@ export default function BibleNamePronunciationTester() {
   useEffect(()=>{let alive=true;if(ready)base44.auth.me().then(me=>me?.role==='admin'&&me.id?hastTrialStore(me.id).loadNotes():[]).then(notes=>{if(alive)setHastNotes(notes||[]);}).catch(()=>{});return()=>{alive=false;};},[ready]);
   const hastPause=useRef(false);
   const hastRunning=useRef(false);
+  const [hastBackgroundActive,setHastBackgroundActive]=useState(false);
+  const mediaQueue=useMemo(()=>createAuditMediaQueue(),[]);
+  const protectedAuditRefs=useRef(new Set());
+  useEffect(()=>()=>{hastPause.current=true;},[]);
+  const manualSchedule=work=>mediaQueue.run(work);
   const [bulkReading,setBulkReading]=useState(()=>{try{return JSON.parse(localStorage.getItem('kjb-audit-bulk-reading'))||null;}catch{return null;}});
   const saveBulkReading=reading=>{setBulkReading(reading);try{if(reading)localStorage.setItem('kjb-audit-bulk-reading',JSON.stringify(reading));else localStorage.removeItem('kjb-audit-bulk-reading');}catch{}};
   const [clipSelection,setClipSelection]=useState(null);
@@ -489,6 +495,7 @@ export default function BibleNamePronunciationTester() {
   const playingGroup=selectedUnit?reviewGroups[0]:reviewGroups.find(g=>g.unit.ref===active?.ref&&g.cards.some(c=>c.row.word===active.auditWord))||reviewGroups.find(g=>g.unit.ref===active?.ref);
   const playerReviewUnit=playingGroup?.unit;
   const browseReference=singleWordBrowse?(playingGroup?.unit||reviewGroups.find(g=>g.key===ipaFocus)?.unit||reviewGroups[0]?.unit):null;
+  protectedAuditRefs.current=new Set([active?.ref, ...(selectedUnit?.ref&&draftModesByRef.has(selectedUnit.ref)?[selectedUnit.ref]:[]), ...(browseReference?.ref&&draftModesByRef.has(browseReference.ref)?[browseReference.ref]:[])].filter(Boolean));
   const playbackTakeFor=group=>{
     if(active?.ref!==group.unit.ref)return null;
     if(player.state.trial)return playingGroup?.key===group.key?{trial:true,url:player.state.trialUrl,timing:player.state.timing}:null;
@@ -647,7 +654,7 @@ export default function BibleNamePronunciationTester() {
       };
       const save=trial=>retainTrial(ref,trial);
       try{
-        const trial=await prepareAuditTrial({invoke:payload=>base44.functions.invoke('testPronunciation',payload),request:{ref,text:unit.text,...request},cached,validate,save,onStage:message=>{update('pending',message);setStage(message);}});
+        const trial=await prepareAuditTrial({invoke:payload=>base44.functions.invoke('testPronunciation',payload),request:{ref,text:unit.text,...request},cached,validate,save,schedule:manualSchedule,onStage:message=>{update('pending',message);setStage(message);}});
         update(trial.token?'success':'error',trial.token?(corrections.length?'Combined take ready: '+corrections.length+' corrections. Listen before pushing.':'Regenerated take ready. Listen and compare before pushing.'):(trial.timingError||'Audio ready; retry timestamps before pushing.'));
         return trial;
       }catch(e){
@@ -689,7 +696,7 @@ export default function BibleNamePronunciationTester() {
     update('pending',method==='reference'?'Aligning retained audio to printed text…':'Validating your checked timestamps…');
     try{
       const fields=method==='reference'?{wav:await referenceWavForTrial(trial.audio)}:{manualWords,manualDuration,confirmed:true};
-      const response=await base44.functions.invoke('testPronunciation',{...trial.request,action:'align-'+method,ref,text:unit.text,audio:trial.audio,token,parent:trial.parent,timing:trial.timing,...fields});
+      const response=await manualSchedule(()=>base44.functions.invoke('testPronunciation',{...trial.request,action:'align-'+method,ref,text:unit.text,audio:trial.audio,token,parent:trial.parent,timing:trial.timing,...fields}));
       const data=response.data??response;
       if(data.error)throw new Error(data.error);
       if(data.audio!==trial.audio||data.parent!==trial.parent)throw new Error('Alignment returned a different trial.');
@@ -718,7 +725,7 @@ export default function BibleNamePronunciationTester() {
     if(!trial.timing||!buildWordClock(printedText(unit.text),trial.timing)){update('error','Word timestamps could not be matched reliably. Align to printed text or adjust timestamps manually before pushing.');return;}
     setApplying('regenerate|'+ref);update('pending','Pushing regenerated recording and word timestamps…');
     try{
-      const response=await base44.functions.invoke('testPronunciation',{action:'apply',...trial.request,ref,text:unit.text,audio:trial.audio,timing:trial.timing,token:trial.token,parent:trial.parent});
+      const response=await manualSchedule(()=>base44.functions.invoke('testPronunciation',{action:'apply',...trial.request,ref,text:unit.text,audio:trial.audio,timing:trial.timing,token:trial.token,parent:trial.parent}));
       const data=response.data??response;
       if(!data.url||data.ref!==ref)throw new Error(data.error||'Recording was not published.');
       rememberAuditRecording(ref,data.url);invalidateSavedAuditRecording(ref);setAudioRevisions(old=>({...old,[ref]:data.url}));
@@ -1033,8 +1040,7 @@ export default function BibleNamePronunciationTester() {
     const plan=bulkReadingPlan(wordIndex.get('hast'),marks,HAST_ONCE);
     if(!plan?.remaining.length)return;
     if(!window.confirm('Run the one-time authorized hast /hæst/ correction automatically? '+plan.remaining.length.toLocaleString()+' recordings remain. Previously approved occurrences will be reopened, regenerated with Ryan Dragon HD, measured and published only with valid timings. Azure generation and timestamp usage apply. Unmappable verses will be listed for later; their existing recordings stay unchanged. No individual listening approval is required for this one-time batch.'))return;
-    hastRunning.current=true;hastPause.current=false;setApplying('hast-once');
-    player.stop();wordReplay.stop();
+    hastRunning.current=true;hastPause.current=false;setHastBackgroundActive(true);
     setHastRun({done:plan.done,total:plan.total,phase:'Preparing',ref:''});
     try{
       const me=await base44.auth.me();
@@ -1045,22 +1051,26 @@ export default function BibleNamePronunciationTester() {
         // A previous publication and audit save may have completed just
         // before the browser closed, leaving only the receipt in storage.
         if(retained?.published&&!plan.remaining.some(g=>g.ref===retained.ref))await store.clear();
-        if(!recordBatch(plan.events))throw new Error('Could not reopen the prior decisions; no recording was changed.');
+        const completed=new Set(await store.loadCompleted()||[]);
+        if(!recordBatch(plan.events.filter(event=>!completed.has(event.payload.verse.ref))))throw new Error('Could not reopen the prior decisions; no recording was changed.');
         saveBulkReading(HAST_ONCE);
         const result=await runHastOnce({plan,store,invoke:payload=>base44.functions.invoke('testPronunciation',payload),
+          schedule:(work,payload,label)=>mediaQueue.run(work,{priority:'background',paused:()=>hastPause.current,
+            canRun:()=>!protectedAuditRefs.current.has(payload.ref)&&!regenInFlight.current,
+            onWait:()=>setHastRun(old=>old?.phase==='Waiting for manual review or generation'?old:{...old,ref:payload.ref,phase:'Waiting for manual review or generation'})}).then(result=>{setHastRun(old=>({...old,phase:label,ref:payload.ref}));return result;}),
           record:(decisions,published)=>{
             if(!recordBatch(decisions))return false;
             rememberAuditRecording(published.ref,published.url);invalidateSavedAuditRecording(published.ref);
             setAudioRevisions(old=>({...old,[published.ref]:published.url}));return true;
           },onProgress:progress=>{setHastRun(progress);if(progress.notes)setHastNotes(progress.notes);},shouldPause:()=>hastPause.current});
-        setHastRun({done:result.done,total:plan.total,phase:result.paused?'Paused':result.notes.length?'Batch finished · unmapped verses need review':'Complete · all occurrences fixed',ref:''});
+        setHastRun({done:result.done,total:plan.total,phase:result.paused?'Paused':result.notes.length?'Batch finished · some verses need review':'One-time batch complete',ref:''});
         setHastNotes(result.notes);
-        setStatus(result.paused?'Hast batch paused; resume when ready.':result.notes.length?'Hast batch finished. '+result.notes.length+' unmapped recordings remain marked for later; existing audio is unchanged.':'Hast batch complete. All matching occurrences have been pushed with checked timings.');
+        
       };
       if(navigator.locks?.request)await navigator.locks.request('kjb-hast-once-'+me.id,{ifAvailable:true},async lock=>{if(!lock)throw new Error('The hast batch is already running in another tab.');await work();});
       else await work();
-    }catch(error){setHastRun(old=>({...old,phase:'Stopped · '+(error.response?.data?.error||error.message||'Unknown error')}));setStatus('Hast batch stopped safely. Published recordings remain saved. Resume to retry the retained take.');}
-    finally{hastRunning.current=false;setApplying('');}
+    }catch(error){setHastRun(old=>({...old,phase:'Stopped · '+(error.response?.data?.error||error.message||'Unknown error')}));}
+    finally{hastRunning.current=false;setHastBackgroundActive(false);}
   };
   const renderWordEditor=({row,index,key:rowKey,extra,temporaryScope,temporaryKey},anchorKey,recordingEvidence,recordingPhase,acoustic,trialActive)=>{
     const verse=row.refs[index],draftKey=row.word+'|'+occurrenceKey(verse);
@@ -1359,17 +1369,18 @@ export default function BibleNamePronunciationTester() {
           <p className="text-sm font-medium">One-time automatic hast /hæst/ correction</p>
           {hastRun&&<div role="status" className="space-y-1 text-xs">
             <p>{hastRun.phase}{hastRun.ref?' · '+hastRun.ref:''}</p>
-            <p className="tabular-nums">{hastRun.done.toLocaleString()} / {hastRun.total.toLocaleString()} occurrences pushed</p>
+            <p className="tabular-nums">{hastRun.done.toLocaleString()} / {hastRun.total.toLocaleString()} occurrences processed successfully</p>
             <progress className="audit-ipa-progress" max={Math.max(1,hastRun.total)} value={hastRun.done} aria-label="One-time hast recording progress"/>
           </div>}
           {hastNotes.length>0&&<details className="rounded-md border border-border p-2 text-xs">
-            <summary className="cursor-pointer font-medium">{hastNotes.length.toLocaleString()} unmapped recordings · review later</summary>
+            <summary className="cursor-pointer font-medium">{hastNotes.length.toLocaleString()} recordings to review later</summary>
             <p className="my-2 text-muted-foreground">Not published or counted as fixed. The existing audio is still available.</p>
             <div className="max-h-64 overflow-auto space-y-2">{hastNotes.map(note=><div key={note.ref} className="border-b border-border pb-2"><p className="font-medium">{note.label} · hast {note.occurrences.map(n=>'#'+n).join(', ')}</p><p>{note.reason}</p></div>)}</div>
             <button type="button" className={button} onClick={()=>navigator.clipboard.writeText(hastNotes.map(n=>n.label+' ('+n.ref+') · hast '+n.occurrences.join(', ')+': '+n.reason).join('\n')).then(()=>setStatus('Unmapped references copied.')).catch(()=>setStatus('Could not copy. Select the references manually.'))}>Copy review list</button>
           </details>}
-          {applying==='hast-once'?<button type="button" className={button} onClick={()=>{hastPause.current=true;setStatus('Pausing after the current safe step…');}}>Pause batch</button>:<button type="button" className={primaryButton} disabled={!!applying||!!regenActive||(bulkReading?.word==='hast'&&bulkPlan?.remaining.length===0)} onClick={runAutomaticHast}>Start / resume one-time automatic batch</button>}
-          <p className="text-xs text-muted-foreground">Keep this tab open while the finite batch runs. Published verses are saved immediately. Unmappable verses are skipped and noted for later; resume after interruption. No ongoing automatic job is created.</p>
+          {hastBackgroundActive?<button type="button" className={button} onClick={()=>{hastPause.current=true;setHastRun(old=>({...old,phase:'Pausing after the current safe step…'}));}}>Pause batch</button>:<button type="button" className={primaryButton} disabled={!!applying||!!regenActive||(bulkReading?.word==='hast'&&bulkPlan?.remaining.length===0)} onClick={runAutomaticHast}>Start / resume one-time automatic batch</button>}
+          <button type="button" className={button} disabled={!!applying||!!regenActive} onClick={()=>changeView(()=>{setAuditTab('review');setAfter('');setStartDraft('');setWordCursor({word:'',index:0});setFind('hast');setMatchWord(true);setReference('');setSection('all');setSectionText('');setPickedRef('');setCategory('all');setExcludedCategories([]);setShow('fix');setPage(0);})}>Review / edit completed hast occurrences</button>
+          <p className="text-xs text-muted-foreground">Continue reviewing and generating in this tab while the batch runs. Manual requests take priority; the batch waits on the verse you are reviewing. Completed occurrences can be edited again and the batch will not overwrite them on resume. Keep Word Audit open; closing it pauses future work. Unmappable verses are listed for later.</p>
         </div>}
       </div>}
       <AuditBookProgress progress={bookProgress} ready={ready} book={sectionMode?readBookInfo:null} chapter={readChapter}/>
