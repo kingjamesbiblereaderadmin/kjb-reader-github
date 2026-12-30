@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Smartphone, Globe, CheckCircle2, ExternalLink, ChevronDown, Copy, Check, Share2 } from 'lucide-react';
+import { Smartphone, Globe, CheckCircle2, ExternalLink, ChevronDown, Copy, Check, Share2, Watch, Glasses } from 'lucide-react';
 import { useInstallPrompt, PLAY_STORE_URL, isNativeAndroidApp } from '@/hooks/useInstallPrompt';
 import { isNativeAndroid } from '@/lib/isNativeAndroid';
 import { isNativeIos } from '@/lib/isNativeIos';
@@ -323,13 +323,41 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
               compact={storeActions}
             />
           </OptionCard>
+          {storeActions && [
+            { id: 'watch', title: 'Get on Apple Watch', Icon: Watch, device: 'Apple Watch', description: 'Read, search and listen to the King James Bible on your wrist.' },
+            { id: 'vision', title: 'Get on Apple Vision Pro', Icon: Glasses, device: 'Apple Vision Pro', description: 'Read, search and listen to the King James Bible in visionOS.' },
+          ].map(({ id, title, Icon, device, description }) => (
+            <OptionCard
+              key={id}
+              id={id}
+              title={title}
+              icon={<Icon className="w-4 h-4" />}
+              defaultOpen={true}
+              className="border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950"
+            >
+              <div className="font-sans text-xs text-sky-800 dark:text-sky-300 space-y-0.5">
+                <p className="font-semibold">Now available on {device}</p>
+                <p>{description}</p>
+              </div>
+              <StoreLinkRow
+                href={APP_STORE_URL}
+                fullLabel="Download on the App Store"
+                shortLabel="App Store"
+                icon={<AppleIcon className="w-4 h-4" />}
+                buttonClass="bg-black text-white hover:bg-neutral-800"
+                actionClass="border-sky-300 dark:border-sky-700 bg-white/70 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/50"
+                shareText={`KJB Reader for ${device}`}
+                compact={storeActions}
+              />
+            </OptionCard>
+          ))}
         </div>
       )}
     </div>
   );
 }
 
-// Verified live iOS listing — used everywhere the App Store option appears.
+// Shared Apple App Store listing — used everywhere the App Store option appears.
 export const APP_STORE_URL = 'https://apps.apple.com/us/app/kjb-reader/id6813352869';
 
 export function AppleIcon({ className = '' }) {
