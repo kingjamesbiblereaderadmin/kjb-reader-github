@@ -110,3 +110,22 @@ test('whole-verse approval increments completion immediately, but a later flag o
   assert.deepEqual(filterBookReviewUnits([unit],words,initial,{status:'unmarked',byUnit:pending.byUnit}),[unit]);
   assert.equal(auditBookProgress(books,units,words,initial).overall.verses.done,1);
 });
+test('pass verse increases the passed count for other words even when the selected word remains flagged',async()=>{
+  const {planUnitApproval,unitReviewProgress}=await import('./wordAudit.js');
+  const {applyReviewEvent}=await import('./wordAuditEvents.js');
+  const unit=units.find(u=>u.ref===ref);
+  const selected=index.get('a').refs[0];
+  let marks=applyReviewEvent({}, {word:'a',action:'later',verse:selected,later:true});
+  marks=applyReviewEvent(marks,{word:'love',action:'occurrence',verse:love.refs[0],result:'fix',ipa:'lʌv'});
+  const pass=planUnitApproval(index,unit,marks,false);
+  marks=pass.events.reduce((state,event)=>applyReviewEvent(state,{word:event.word,action:event.action,...event.payload}),marks);
+  const result=unitReviewProgress(unit,marks);
+  assert.equal(result.passed,1);
+  assert.equal(result.fixes,1);
+  assert.equal(result.remaining,1);
+  assert.equal(auditBookProgress(books,units,words,marks).overall.verses.done,0);
+  assert.equal(result.decisions.get('a#1'),'unmarked');
+  const final=planUnitApproval(index,unit,marks,true);
+  marks=final.events.reduce((state,event)=>applyReviewEvent(state,{word:event.word,action:event.action,...event.payload}),marks);
+  assert.equal(auditBookProgress(books,units,words,marks).overall.verses.done,1);
+});

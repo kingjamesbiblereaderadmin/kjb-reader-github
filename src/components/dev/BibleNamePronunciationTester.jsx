@@ -577,9 +577,9 @@ export default function BibleNamePronunciationTester() {
     return true;
   };
 
-  const approveVerse=(row,verse)=>{
+  const passWordInVerse=(row,verse)=>{
     if(rejectPendingEdit(verse.ref))return;
-    if(pendingEdits(verse).rows.length||timingDirty(verse)){setStatus('Finish the combined edits before approving this recording.');return;}
+    if(pendingEdits(verse).rows.length||timingDirty(verse)||regenerated[verse.ref]){setStatus('Finish the combined edits before approving this recording.');return;}
     if(!record(row.word,'versePass',{verse:{ref:verse.ref,book:verse.book,chapter:verse.chapter,verse:verse.verse}}))return;
     setStatus('Passed all occurrences of '+row.word+' in '+displayRef(verse)+'; saved fixes retained.');
     advanceAfterReview(verse,row,verse,true,true,applyReviewEvent(marks,{word:row.word,action:'versePass',verse}));
@@ -970,30 +970,34 @@ export default function BibleNamePronunciationTester() {
     }
     player.stop();setRevisit(null);
   };
+  // A verse pass is scoped to every canonical printed occurrence, rather
+  // than the word that happened to bring the reviewer to this verse.
+  const saveWholeUnitApproval=(unit,plan)=>{
+    if(rejectPendingEdit(unit.ref))return null;
+    if(pendingEdits(unit).rows.length||timingDirty(unit)||regenerated[unit.ref]){setStatus('Push or discard the retained trial before approving this recording.');return null;}
+    if(!plan){setStatus('Inventory mismatch; no approval saved.');return null;}
+    if(!canApproveAuditUnit({ready,applying,regenerating:regenActive,unit,plan,playback:player.state}))return null;
+    if(!recordBatch(plan.events))return null;
+    const nextMarks=plan.events.reduce((state,event)=>applyReviewEvent(state,{word:event.word,action:event.action,...event.payload}),marks);
+    const after=unitReviewProgress(unit,nextMarks);
+    const approvalNotice=displayRef(unit)+' · '+after.passed+' passed · '+after.fixes+' fixed · '+after.remaining+' pending. '+(after.remaining?'Recording still needs verification.':'Whole recording reviewed.');
+    setFlagged(old=>{const next=new Set(old);next.delete(unit.ref);return next;});
+    setStatus(approvalNotice);
+    return {nextMarks,approvalNotice};
+  };
   const continueQueue=approve=>{
     if(!player.queue?.awaitingReview||!active?.auditWord||applying||approve&&(!ready||player.queue.unavailable))return;
-    if(approve){
-      if(rejectPendingEdit(active.ref))return;
-      if(pendingEdits(active).rows.length||timingDirty(active)){setStatus('Finish the combined edits before approving this recording.');return;}
-      const row=words.find(w=>w.word===active.auditWord);
-      if(!row||!record(row.word,'versePass',{verse:{ref:active.ref,book:active.book,chapter:active.chapter,verse:active.verse}}))return;
-      setStatus('Passed '+row.word+' in '+displayRef(active)+'; existing fixes retained.');
-    }
+    if(approve&&!saveWholeUnitApproval(active,planUnitApproval(wordIndex,active,marks,false)))return;
     dismissPush('combined|'+active.ref);
     requestFocus({active:true,kind:'header'});
     player.continueAfterReview();
   };
-  const approveWholeUnit=(unit,plan,anchor)=>{
-    if(rejectPendingEdit(unit.ref))return;
-    if(pendingEdits(unit).rows.length||timingDirty(unit)||regenerated[unit.ref]){setStatus('Push or discard the retained trial before approving this recording.');return;}
-    if(!canApproveAuditUnit({ready,applying,regenerating:regenActive,unit,plan,playback:player.state}))return;
-    if(sectionMode&&(player.state.row?.ref!==unit.ref||player.state.phase!=='ready'||!player.state.recording||pendingCorrections(unit).length))return;
-    if(!recordBatch(plan.events))return;
-    const nextMarks=plan.events.reduce((state,event)=>applyReviewEvent(state,{word:event.word,action:event.action,...event.payload}),marks);
-    const after=unitReviewProgress(unit,nextMarks);
-    const approvalNotice=displayRef(unit)+' · '+plan.remaining+' word '+(plan.remaining===1?'occurrence':'occurrences')+' approved. '+(after.remaining?after.remaining+' still need verification; recording is not complete.':regenerated[unit.ref]?'Word decisions saved, but an unpushed trial still needs verification.':'Whole recording reviewed; prior fixes retained.');
+  const approveWholeUnit=(unit,plan,anchor,requirePlayback=true)=>{
+    if(requirePlayback&&sectionMode&&(player.state.row?.ref!==unit.ref||player.state.phase!=='ready'||!player.state.recording||pendingCorrections(unit).length>0))return;
+    const saved=saveWholeUnitApproval(unit,plan);
+    if(!saved)return;
+    const {nextMarks,approvalNotice}=saved;
     if(sectionMode){
-      setFlagged(old=>{const next=new Set(old);next.delete(unit.ref);return next;});
       setStatus(approvalNotice);
       // Use the filtered sequence as it was before approving this recording.
       // Only the current unit's marks changed, so the next entry remains valid.
@@ -1217,7 +1221,7 @@ export default function BibleNamePronunciationTester() {
         <div className="mt-2 space-y-2">
           <p>{row.count.toLocaleString()} {row.count===1?'occurrence':'occurrences'} in {row.verseCount.toLocaleString()} {row.verseCount===1?'recording':'recordings'}{verseStatus(row,marks[row.word],verse.ref)?' · '+verseStatus(row,marks[row.word],verse.ref):''}</p>
           <div className="flex flex-wrap items-center gap-1.5 text-foreground">
-            {(rowKey!==anchorKey)&&<button type="button" className={passButton} disabled={!ready} onClick={()=>approveVerse(row,verse)}>Pass this word in verse</button>}
+            <button type="button" className={passButton} disabled={!ready} onClick={()=>passWordInVerse(row,verse)}>Pass this word in verse</button>
             {!extra&&<button type="button" className={passButton} disabled={!ready||hastBackgroundActive&&row.refs.some(v=>batchLocked(v.ref))} title="Pass this word throughout the Bible, including occurrences outside the current filters" onClick={()=>approveAll(row)}>Pass all verses (Bible-wide)</button>}
 
             <button type="button" className={mode==='original'?primaryButton:button} aria-pressed={mode==='original'} onClick={()=>setMode('original')}>Original spelling</button>
@@ -1318,6 +1322,7 @@ export default function BibleNamePronunciationTester() {
     const headerControls=<>
       {batchLocked(unit.ref)&&<span className="audit-count-chip audit-count-left">Awaiting batch regeneration</span>}
       {ready&&unitProgress.total>0&&<span className={'audit-count-chip audit-unit-review-status '+unitStatusClass} title={unitProgress.passed+' passed, '+unitProgress.fixes+' fixed, '+unitProgress.remaining+' not reviewed out of '+unitProgress.total+' printed word occurrences in this '+unitName.toLowerCase()}>{!pendingVerification&&unitDone===unitProgress.total&&<Check className="h-3 w-3" aria-hidden="true"/>}{unitLabel}{!pendingVerification&&unitProgress.fixes>0&&unitDone===unitProgress.total?' · '+unitProgress.fixes+' fixed':''}</span>}
+      {ready&&unitProgress.total>0&&<div className="flex flex-wrap items-center gap-1.5 text-xs tabular-nums" aria-label="Whole recording review counts"><span className="font-medium">{unitName}:</span><span className="audit-count-chip audit-count-pass">{unitProgress.passed.toLocaleString()} passed</span><span className="audit-count-chip audit-count-fix">{unitProgress.fixes.toLocaleString()} fixed</span><span className="audit-count-chip audit-count-left">{unitProgress.remaining.toLocaleString()} pending</span></div>}
       {anchor&&<span className="audit-summary-word" title="Current review word; its occurrence and Bible-wide totals are word-specific">{anchor.row.word}</span>}
       {sectionMode?<div className="audit-section-navigation" aria-label="Reading-order recording navigation">{recordingNavigation}</div>:navigation}
       {summary}
@@ -1329,11 +1334,11 @@ export default function BibleNamePronunciationTester() {
       {savedTrial?.url&&matchesCombinedTrial(savedTrial,pendingEdits(unit))&&<button type="button" className={playButton} disabled={!!regenActive||!!applying} title="Replay the existing trial from the beginning without generating audio or timestamps again" onClick={()=>replayTrial(unit,savedTrial)}><Play className="h-3.5 w-3.5"/>Replay trial</button>}
       {canPlayAllAuditVerses(queueUnits)&&<button type="button" className={playButton+' audit-action-play-all'} title={queueLabel+'; pause for review after each'} aria-label={queueLabel} onClick={()=>{requestFocus({ref:queueUnits[0]?.ref,word:anchor?.row.word,kind:'play'});player.playAll(queueUnits);}}><Play className="h-3.5 w-3.5"/>Play all {queueUnits.length}</button>}
       {ready&&unitProgress.total>0&&<button type="button" className={button+' audit-mark-later'} disabled={batchLocked(unit.ref)||!!applying||!!regenActive} aria-pressed={bookProgress.laterByUnit.get(unit.ref)===unitProgress.total} onClick={()=>toggleUnitLater(unit,unitProgress.total)}>{bookProgress.laterByUnit.get(unit.ref)===unitProgress.total?'Remove '+unitName.toLowerCase()+' later flags':'Review '+unitName.toLowerCase()+' later'}</button>}
-      {anchor&&!gate&&<button type="button" title={'Pass only '+anchor.row.word+' in this verse; other words unchanged'} className={passButton} disabled={batchLocked(unit.ref)||!ready||!!applying||pendingEdits(unit).rows.length>0||timingDirty(unit)} onClick={()=>approveVerse(anchor.row,anchor.row.refs[anchor.index])}><Check className="w-4 h-4"/>Pass {unit.verse>0?'verse':'section'}{cards.length>1?' ('+anchor.row.word+')':''}</button>}
+      {anchor&&!gate&&<button type="button" title="Pass all eligible words in this recording; preserve existing fixes and later-review flags" className={passButton} disabled={batchLocked(unit.ref)||!ready||!!applying||!!regenActive||!!regenerated[unit.ref]||pendingEdits(unit).rows.length>0||timingDirty(unit)||isPlaying&&player.state.trial} onClick={()=>approveWholeUnit(unit,planUnitApproval(wordIndex,unit,marks,false),anchor,false)}><Check className="w-4 h-4"/>Pass {unit.verse>0?'verse':'section'}</button>}
       {currentApproval?.flagged>0&&<span className="text-xs text-muted-foreground">{currentApproval.flagged} marked for later — not completed until verified.</span>}
       {currentApproval&&<button type="button" onClick={()=>approveWholeUnit(unit,currentApproval,anchor)} disabled={approvalDisabled||(!sectionMode&&!currentApproval.remaining)} className={approveButton} title={currentApproval.flagged?'Approve unflagged words and advance; marked words remain pending':currentApproval.total===1?'Approve word and advance':'Approve all words in this section and advance'} aria-label={currentApproval.remaining?(currentApproval.flagged?'Approve unflagged words':(sectionMode?readFilters.status==='later':show==='later')?'Approve flagged recording':currentApproval.total===1?'Approve word':'Approve all words'):(currentApproval.flagged?'Marked for later':currentApproval.total===1?'Word reviewed':'All words reviewed')}><Check className="w-4 h-4"/>{sectionMode?(currentApproval.remaining?(currentApproval.flagged?'Approve unflagged & next':'Approve & next'):currentApproval.flagged?'Leave flagged · next':'Reviewed · next'):currentApproval.remaining?(currentApproval.flagged?'Approve unflagged ('+currentApproval.remaining+')':currentApproval.total===1?'Approve word':'Approve all ('+currentApproval.remaining+')'):(currentApproval.flagged?'Marked for later':currentApproval.total===1?'Word reviewed':'All reviewed')}</button>}
           {gate&&<>
-            <button type="button" disabled={batchLocked(unit.ref)||!ready||!!applying||!!player.queue.unavailable||pendingEdits(unit).rows.length>0||timingDirty(unit)} className={passButton} onClick={()=>continueQueue(true)}>Pass this verse &amp; {player.queue.index+1===player.queue.total?'finish':'continue'}</button>
+            <button type="button" disabled={batchLocked(unit.ref)||!ready||!!applying||!!player.queue.unavailable||!!regenActive||!!regenerated[unit.ref]||pendingEdits(unit).rows.length>0||timingDirty(unit)} className={passButton} onClick={()=>continueQueue(true)}>Pass this verse &amp; {player.queue.index+1===player.queue.total?'finish':'continue'}</button>
             <button type="button" disabled={!!applying} className={button} onClick={()=>continueQueue(false)}>Continue without approval</button>
           </>}
     </div>;
