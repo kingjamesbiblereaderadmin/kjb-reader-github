@@ -200,10 +200,10 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
             stretchOpen
             className="border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950"
           >
-            <div className="font-sans text-xs text-emerald-800 dark:text-emerald-300 space-y-0.5">
+            <div className="font-sans text-xs text-emerald-800 dark:text-emerald-300 space-y-0.5 sm:min-h-[4.5rem]">
               <InstalledHereBadge show={current === 'android'} />
               <p className="font-semibold">Now available on Android</p>
-              <p>The full KJB with offline reading, straight from Google Play.</p>
+              <p>The full KJB for Android phones and tablets, with offline reading, straight from Google Play.</p>
             </div>
             <StoreLinkRow
               href={PLAY_STORE_URL}
@@ -374,9 +374,9 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
       stretchOpen
       className="border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950"
     >
-      <div className="font-sans text-xs text-sky-800 dark:text-sky-300 space-y-0.5">
-        <p className="font-semibold">Available on Apple devices</p>
-        <p>Read and listen to the full Pure Cambridge Edition offline, with native apps for iPhone, iPad, Mac, Apple Watch and Apple Vision Pro. All Apple versions are available from the same App Store listing.</p>
+      <div className="font-sans text-xs text-sky-800 dark:text-sky-300 space-y-0.5 sm:min-h-[4.5rem]">
+        <p className="font-semibold">Now available on Apple devices</p>
+        <p>The full KJB offline on iPhone, iPad, Mac, Apple Watch and Apple Vision Pro.</p>
       </div>
       <StoreLinkRow
         href={APP_STORE_URL}
@@ -388,6 +388,9 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
         shareText="KJB Reader on the App Store"
         compact={storeActions}
       />
+      <p className="font-sans text-xs leading-relaxed text-sky-800 dark:text-sky-300">
+        All Apple versions use the same App Store listing. Choose your device below to see its specific reading, listening and search features.
+      </p>
       <div className="w-full rounded-xl border border-sky-200 dark:border-sky-800/60 bg-white/50 dark:bg-sky-950/40 divide-y divide-sky-200 dark:divide-sky-800/60 overflow-hidden">
         {appleRows.map(({ id, title, Icon, content }) => {
           const expanded = activeAppleRow === id;
