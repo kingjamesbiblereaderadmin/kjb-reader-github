@@ -10,15 +10,15 @@
 .kjb-android-spare .kjb-android-tip {
   display: none;
 }
-@container kjb-android-spare (min-width: 11rem) and (min-height: 5.5rem) {
+@container kjb-android-spare ((min-width: 14rem) and (min-height: 5.5rem)) or ((min-width: 11rem) and (min-height: 7rem)) {
   .kjb-android-tip:nth-child(1) { display: block; }
 }
-@container kjb-android-spare (min-width: 11rem) and (min-height: 10rem) {
+@container kjb-android-spare ((min-width: 14rem) and (min-height: 11rem)) or ((min-width: 11rem) and (min-height: 14rem)) {
   .kjb-android-tip:nth-child(2) { display: block; }
 }
-@container kjb-android-spare (min-width: 11rem) and (min-height: 14.5rem) {
+@container kjb-android-spare ((min-width: 14rem) and (min-height: 16.5rem)) or ((min-width: 11rem) and (min-height: 21rem)) {
   .kjb-android-tip:nth-child(3) { display: block; }
 }
-@container kjb-android-spare (min-width: 11rem) and (min-height: 19rem) {
+@container kjb-android-spare ((min-width: 14rem) and (min-height: 22rem)) or ((min-width: 11rem) and (min-height: 28rem)) {
   .kjb-android-tip:nth-child(4) { display: block; }
 }
