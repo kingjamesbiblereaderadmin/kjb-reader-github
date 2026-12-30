@@ -59,6 +59,22 @@ export function auditBookProgress(books,units,words,marks={}){
   return {overall,byBook,byChapter,byUnit,laterByUnit};
 }
 
+// Completion for the selected book/chapter uses the full inventory, never the
+// filtered playback queue or the session's heard set. Exclusions and later
+// marks are diagnostics only and may overlap.
+export function auditReviewScopeProgress(inventory,progress,excludedRefs=new Set()){
+  const result={total:0,done:0,pending:0,pendingVerses:0,later:0,excluded:0};
+  for(const unit of inventory){
+    result.total++;
+    if(complete(progress.byUnit.get(unit.ref))){result.done++;continue;}
+    result.pending++;
+    if(unit.verse>0)result.pendingVerses++;
+    if(progress.laterByUnit?.get(unit.ref)>0)result.later++;
+    if(excludedRefs.has(unit.ref))result.excluded++;
+  }
+  return {...result,complete:result.total>0&&result.pending===0};
+}
+
 // Filter the playback inventory, not the global completion statistics.
 // Inclusion selects matching word occurrences; exclusions hide the entire
 // recording, even when an excluded word is already reviewed.
