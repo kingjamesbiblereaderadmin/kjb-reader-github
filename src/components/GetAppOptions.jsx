@@ -270,7 +270,7 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
       Icon: AppleIcon,
       content: (
         <>
-          <div className="font-sans text-xs text-sky-800 dark:text-sky-300 space-y-0.5">
+          <div className="font-sans text-xs text-sky-800 dark:text-sky-300 space-y-2 leading-relaxed">
               <InstalledHereBadge show={current === 'ios' || current === 'mac'} />
               <p className="font-semibold">Now available on iPhone, iPad &amp; Mac</p>
               <p>
@@ -282,7 +282,7 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
             </div>
             <div className="w-full rounded-xl border border-sky-200 dark:border-sky-800/60 bg-white/70 dark:bg-sky-950/40 px-3 py-2.5">
               <p className="font-sans text-xs font-semibold text-sky-900 dark:text-sky-200 mb-2">Features on iPhone, iPad &amp; Mac</p>
-              <ul className="space-y-1.5 font-sans text-xs text-sky-800 dark:text-sky-300 leading-relaxed list-disc pl-4 text-left">
+              <ul className="space-y-2.5 font-sans text-xs text-sky-800 dark:text-sky-300 leading-relaxed list-disc pl-4 text-left">
                 <li>Read the full Pure Cambridge Edition offline, search by keyword or reference, and listen to the Bible.</li>
                 <li>Save verses with highlights and customise fonts, text size and reading layout.</li>
                 <li>Share, copy and print passages; export the Bible to PDF, Word, RTF or plain text.</li>
@@ -347,13 +347,13 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
       id, title: device, Icon,
       content: (
         <>
-          <div className="font-sans text-xs text-sky-800 dark:text-sky-300 space-y-0.5">
+          <div className="font-sans text-xs text-sky-800 dark:text-sky-300 space-y-2 leading-relaxed">
             <p className="font-semibold">Now available on {device}</p>
             <p>{description}</p>
           </div>
           <div className="w-full rounded-xl border border-sky-200 dark:border-sky-800/60 bg-white/70 dark:bg-sky-950/40 px-3 py-2.5">
             <p className="font-sans text-xs font-semibold text-sky-900 dark:text-sky-200 mb-2">Features on {device}</p>
-            <ul className="space-y-1.5 font-sans text-xs text-sky-800 dark:text-sky-300 leading-relaxed list-disc pl-4 text-left">
+            <ul className="space-y-2.5 font-sans text-xs text-sky-800 dark:text-sky-300 leading-relaxed list-disc pl-4 text-left">
               {features.map(feature => <li key={feature}>{feature}</li>)}
             </ul>
           </div>
@@ -395,7 +395,7 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
               </button>
               <div id={panelId} hidden={!expanded}>
                 {expanded && (
-                  <div className="px-3 pb-3 flex flex-col items-center text-center gap-3">
+                  <div className="px-3 pt-3 pb-4 flex flex-col items-center text-center gap-4">
                     {content}
                   </div>
                 )}
