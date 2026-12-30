@@ -1,0 +1,24 @@
+/* The Android card can be stretched by the taller Apple accordion. Only show
+   supplementary tips that fit in its existing spare space; never increase the
+   natural height of either card or force tips onto a stacked mobile layout. */
+.kjb-android-spare {
+  container: kjb-android-spare / size;
+  flex: 1 1 0%;
+  min-height: 0;
+  width: 100%;
+}
+.kjb-android-spare .kjb-android-tip {
+  display: none;
+}
+@container kjb-android-spare (min-width: 11rem) and (min-height: 5.5rem) {
+  .kjb-android-tip:nth-child(1) { display: block; }
+}
+@container kjb-android-spare (min-width: 11rem) and (min-height: 10rem) {
+  .kjb-android-tip:nth-child(2) { display: block; }
+}
+@container kjb-android-spare (min-width: 11rem) and (min-height: 14.5rem) {
+  .kjb-android-tip:nth-child(3) { display: block; }
+}
+@container kjb-android-spare (min-width: 11rem) and (min-height: 19rem) {
+  .kjb-android-tip:nth-child(4) { display: block; }
+}
