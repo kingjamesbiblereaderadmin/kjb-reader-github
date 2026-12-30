@@ -90,3 +90,45 @@ test('an exception allows exactly that word in one category but not another over
  assert.deepEqual([...auditExcludedUnitRefs(words,['contextual'],matcher)],['B']);
  assert.deepEqual([...auditExcludedUnitRefs(words,['contextual','rare'],matcher)],['A','B']);
 });
+
+test('PCE name categories reject ordinary words and preserve actual name homographs',async()=>{
+  const {readFileSync}=await import('node:fs');
+  const {buildWordList}=await import('./wordAudit.js');
+  const {auditRowsForCategory}=await import('./auditCategoryFilters.js');
+  const source=JSON.parse(readFileSync(new URL('./auditCategories.json',import.meta.url)));
+  const classify=createAuditCategoryMatcher(source);
+  const occurrenceMatch=(row,category,exclude=[],list=new Set(),v)=>classify(row,category,exclude,list,{},v);
+  for(const word of ['are','he','his','good','first','shew','doth','ephah','mammon','names','god','lord','spirit','father','chapter','musician']){
+    assert.equal(classify({word,count:10},'names'),false,word);
+    assert.equal(classify({word,count:10},'candidates'),false,word);
+    assert.equal(classify({word,count:10},'ordinary'),true,word);
+  }
+  const units=[
+    {ref:'GEN:1:1',book:'Genesis',chapter:1,verse:1,text:'God created the heaven and the earth.'},
+    {ref:'GEN:13:5',book:'Genesis',chapter:13,verse:5,text:'And Lot cast a lot.'},
+    {ref:'GEN:13:6',book:'Genesis',chapter:13,verse:6,text:'They cast the lot.'},
+    {ref:'GEN:41:45',book:'Genesis',chapter:41,verse:45,text:'The priest of On.'},
+    {ref:'GEN:32:19',book:'Genesis',chapter:32,verse:19,text:'On this manner shall ye speak.'},
+    {ref:'GEN:1:chapter',book:'Genesis',chapter:1,verse:0,text:'Chapter 1'},
+    {ref:'2SA:13:28',book:'2 Samuel',chapter:13,verse:28,text:'Mark ye now.'},
+    {ref:'ACT:12:12',book:'Acts',chapter:12,verse:12,text:'John, whose surname was Mark.'},
+  ];
+  const rows=buildWordList([],{},null,units);
+  const row=rows.find(r=>r.word==='lot');
+  const nameLot=auditRowsForCategory(rows,'candidates',occurrenceMatch).find(r=>r.word==='lot');
+  const ordinaryLot=auditRowsForCategory(rows,'ordinary',occurrenceMatch).find(r=>r.word==='lot');
+  assert.deepEqual(nameLot.refs.map(v=>[v.ref,v.occurrence]),[['GEN:13:5',1]]);
+  assert.deepEqual(ordinaryLot.refs.map(v=>[v.ref,v.occurrence]),[['GEN:13:5',2],['GEN:13:6',1]]);
+  assert.equal(row.count,3);
+  const excluded=auditExcludedUnitRefs(rows,['names','candidates'],occurrenceMatch);
+  assert.deepEqual([...excluded].sort(),['ACT:12:12','GEN:13:5','GEN:41:45'].sort());
+});
+
+test('category preview projection preserves canonical occurrence numbers and unit mask respects category exceptions',async()=>{
+  const {readFileSync}=await import('node:fs');
+  const source=JSON.parse(readFileSync(new URL('./auditCategories.json',import.meta.url)));
+  const classify=createAuditCategoryMatcher(source);
+  const words=[{word:'lot',count:2,refs:[{ref:'A',text:'Lot',start:0,end:3,occurrence:1},{ref:'B',text:'lot',start:0,end:3,occurrence:1}]}];
+  const matcher=(row,include,exclude=[],list=new Set(),v)=>classify(row,include,exclude,list,{candidates:new Set(['lot'])},v);
+  assert.deepEqual([...auditExcludedUnitRefs(words,['candidates'],matcher)],[]);
+});

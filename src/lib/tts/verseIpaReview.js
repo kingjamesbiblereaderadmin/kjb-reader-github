@@ -90,7 +90,7 @@ export function auditReviewRefs(rows,scope,matches,terms=[],exact=true){
 // Paginate individual printed occurrences, not a list of unique word types.
 // A repeated word must appear at every printed position in reading-order
 // mode. Only materialize the current page even for a full-Bible selection.
-export function readingAuditPage(rows,units,{refs=null,marks={},counts=new Map(),show='all',page=0,pageSize=20,keepUnitsTogether=false,reviewReadingOrder=true}={}){
+export function readingAuditPage(rows,units,{refs=null,marks={},counts=new Map(),show='all',page=0,pageSize=20,keepUnitsTogether=false,reviewReadingOrder=true,matchOccurrence=()=>true}={}){
   const byWord=new Map(rows.map(w=>[w.word,w]));
   const matchesReview=createAuditReviewMatcher(marks,counts,show,reviewReadingOrder);
   let total=0,unitPage=0,unitPageSize=0;
@@ -103,7 +103,7 @@ export function readingAuditPage(rows,units,{refs=null,marks={},counts=new Map()
       const n=(seen.get(token.word)||0)+1;seen.set(token.word,n);
       const row=byWord.get(token.word);
       if(!row)continue;
-      if(!matchesReview(row,{ref:unit.ref,occurrence:n}))continue;
+      if(!matchOccurrence(row,{...unit,occurrence:n,start:token.start,end:token.end})||!matchesReview(row,{ref:unit.ref,occurrence:n}))continue;
       if(keepUnitsTogether)unitMatches.push({row,n,start:token.start});
       else if(total>=first&&total<last){
         const index=row.refs.findIndex(v=>v.ref===unit.ref&&v.occurrence===n&&v.start===token.start);
@@ -121,7 +121,7 @@ export function readingAuditPage(rows,units,{refs=null,marks={},counts=new Map()
     }
   }
   const pageCount=keepUnitsTogether?unitPage+1:Math.max(1,Math.ceil(total/pageSize));
-  if(page>=pageCount)return readingAuditPage(rows,units,{refs,marks,counts,show,page:pageCount-1,pageSize,keepUnitsTogether,reviewReadingOrder});
+  if(page>=pageCount)return readingAuditPage(rows,units,{refs,marks,counts,show,page:pageCount-1,pageSize,keepUnitsTogether,reviewReadingOrder,matchOccurrence});
   return {total,visible,page,pageCount};
 }
 
@@ -221,3 +221,21 @@ export function auditFilteredTotals(rows,scope,matches){
   return {words,occurrences,recordings:recordings.size};
 }
 
+
+// Show actual reductions, not a generic list of filters to try. Evaluate the
+// active filters in the same order as the search. Also surface later filters
+// that independently block every original match when an earlier one hit zero.
+export function diagnoseAuditFilters(initial,stages){
+  let scope=new Set(initial);
+  const reductions=[];
+  for(const {label,apply} of stages){
+    const before=scope.size;
+    if(before){
+      scope=apply(scope);
+      if(scope.size<before)reductions.push({label,before,after:scope.size});
+    }else if(initial.size&&!apply(new Set(initial)).size){
+      reductions.push({label,before:initial.size,after:0,independent:true});
+    }
+  }
+  return {initial:initial.size,remaining:scope.size,reductions};
+}

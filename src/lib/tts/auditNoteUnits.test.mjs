@@ -30,3 +30,25 @@ test('audit includes resolved reader notes including edited end markers',async()
   const units=auditNoteUnits(books,{Genesis:{1:[{verse:1,text:'The beginning'}]}},null,{subscript:()=> 'New superscription',colophon:()=> 'New colophon',end:()=> 'New closing words'});
   for(const [suffix,text] of [['sub','New superscription'],['col','New colophon'],['end','New closing words']])assert.equal(units.find(u=>u.ref==='GEN:1:'+suffix).text,text);
 });
+
+test('Genesis retains ordinary verses when name exclusions are enabled',async()=>{
+  const {parsePceText}=await localImport('../biblePceParser.js');
+  const {auditNoteUnits}=await localImport('./auditNoteUnits.js');
+  const {createAuditCategoryMatcher,auditExcludedUnitRefs}=await import('./auditCategoryFilters.js');
+  const {collectAuditUnits}=await import('./verseIpaReview.js');
+  const categories=JSON.parse(readFileSync(new URL('./auditCategories.json',import.meta.url)));
+  const bible=parsePceText(new TextDecoder('windows-1252').decode(readFileSync(new URL('../../../public/pce-bible.txt',import.meta.url))));
+  const rows=buildWordList(BIBLE_BOOKS,bible,null,auditNoteUnits(BIBLE_BOOKS,bible));
+  const inventory=collectAuditUnits(rows,BIBLE_BOOKS);
+  const verses=inventory.filter(u=>u.ref.startsWith('GEN:')&&u.verse>0);
+  assert.equal(verses.length,1533);
+  assert.equal(inventory.filter(u=>u.ref.startsWith('GEN:')&&u.ref.endsWith(':chapter')).length,50);
+  const match=createAuditCategoryMatcher(categories);
+  const occurrenceMatch=(row,category,exclude=[],list=new Set(),v)=>match(row,category,exclude,list,{},v);
+  const candidates=auditExcludedUnitRefs(rows,['candidates'],occurrenceMatch);
+  const both=auditExcludedUnitRefs(rows,['names','candidates'],occurrenceMatch);
+  assert.ok(verses.filter(u=>!candidates.has(u.ref)).length>=1400,'Possible names must not remove ordinary Genesis prose');
+  assert.ok(verses.filter(u=>!both.has(u.ref)).length>=450,'both name filters must retain genuinely name-free verses');
+  assert.ok(!both.has('GEN:1:1'),'God / ordinary words should not exclude Genesis 1:1');
+  assert.ok(both.has('GEN:13:5'),'the actual personal name Lot should still exclude its verse');
+});

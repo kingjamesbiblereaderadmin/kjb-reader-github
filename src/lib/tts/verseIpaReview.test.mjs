@@ -188,3 +188,23 @@ test('opening a particular recording preserves the word-level Fully passed searc
  // Explicit reading-order searches still permit individual passed occurrences.
  assert.equal(readingAuditPage([row],units,{refs:new Set(['PHM:1:1']),marks,show:'passed'}).total,2);
 });
+
+
+test('empty search diagnoses actual blocking filters rather than listing every active filter',async()=>{
+  const {diagnoseAuditFilters}=await import('./verseIpaReview.js');
+  const keep=(scope,allowed)=>new Set([...scope].filter(x=>allowed.includes(x)));
+  const d=diagnoseAuditFilters(new Set(['A','B','C']),[
+    {label:'Reference',apply:scope=>keep(scope,['A','B'])},
+    {label:'Exclude names',apply:scope=>keep(scope,['B','C'])},
+    {label:'Not reviewed',apply:scope=>keep(scope,['A'])},
+    {label:'Exclude rare',apply:scope=>new Set()},
+  ]);
+  assert.equal(d.initial,3);
+  assert.equal(d.remaining,0);
+  assert.deepEqual(d.reductions,[
+    {label:'Reference',before:3,after:2},
+    {label:'Exclude names',before:2,after:1},
+    {label:'Not reviewed',before:1,after:0},
+    {label:'Exclude rare',before:3,after:0,independent:true},
+  ]);
+});

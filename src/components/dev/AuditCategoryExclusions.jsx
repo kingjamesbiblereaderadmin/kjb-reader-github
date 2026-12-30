@@ -1,5 +1,5 @@
 import React,{useMemo,useState} from 'react';
-import {exclusionOptions} from '@/lib/tts/auditCategoryFilters';
+import {exclusionOptions,auditRowsForCategory} from '@/lib/tts/auditCategoryFilters';
 
 export default function AuditCategoryExclusions({value,onChange,words=[],matchCategory,exceptions={},onExceptionsChange}){
   const [open,setOpen]=useState(false);
@@ -8,13 +8,17 @@ export default function AuditCategoryExclusions({value,onChange,words=[],matchCa
   const [page,setPage]=useState(0);
   const category=selected||value[0]||exclusionOptions[0][0];
   const allowed=new Set(exceptions[category]||[]);
-  const members=useMemo(()=>open&&matchCategory?words.filter(row=>matchCategory(row,category)):[],[open,words,category,matchCategory]);
+  const members=useMemo(()=>open&&matchCategory?auditRowsForCategory(words,category,matchCategory):[],[open,words,category,matchCategory]);
   const matching=members.filter(row=>row.word.toLowerCase().includes(query.trim().toLowerCase()));
   const current=Math.min(page,Math.max(0,Math.ceil(matching.length/50)-1));
   const toggle=(word,excluded)=>{
     const next=new Set(allowed);
     if(excluded)next.delete(word);else next.add(word);
     onExceptionsChange?.({...exceptions,[category]:[...next]});
+  };
+  const toggleAll=excluded=>{
+    // Apply to the complete category, not just the current page or search.
+    onExceptionsChange?.({...exceptions,[category]:excluded?[]:members.map(row=>row.word)});
   };
   return <details className="audit-category-exclusions relative text-xs" open={open} onToggle={e=>setOpen(e.currentTarget.open)}>
     <summary className="cursor-pointer rounded-lg border border-border bg-background px-3 py-2">
@@ -36,6 +40,11 @@ export default function AuditCategoryExclusions({value,onChange,words=[],matchCa
         <span>{members.length.toLocaleString()} words · {allowed.size.toLocaleString()} exceptions</span>
         <input aria-label="Search category words" className="audit-input" type="search" value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}} placeholder="Find a word"/>
         <p className="text-muted-foreground">{value.includes(category)?'Uncheck a word to allow it through this exclusion.':'Preview this category; enable its exclusion to apply these settings.'}</p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="audit-button" disabled={!members.length||!onExceptionsChange} onClick={()=>toggleAll(true)}>Check all</button>
+          <button type="button" className="audit-button" disabled={!members.length||!onExceptionsChange} onClick={()=>toggleAll(false)}>Uncheck all</button>
+        </div>
+        <p className="text-muted-foreground">Check all and Uncheck all apply to the entire category.</p>
         <div className="audit-exclusion-words">
           {matching.slice(current*50,(current+1)*50).map(row=><label key={row.word} className="audit-exclusion-word">
             <input type="checkbox" checked={!allowed.has(row.word)} disabled={!onExceptionsChange} onChange={e=>toggle(row.word,e.target.checked)} aria-label={'Exclude '+row.word+' from this category'}/>
@@ -50,7 +59,7 @@ export default function AuditCategoryExclusions({value,onChange,words=[],matchCa
         </div>
         {allowed.size>0&&<button type="button" className="audit-button" onClick={()=>onExceptionsChange?.({...exceptions,[category]:[]})}>Reset exceptions</button>}
       </div>
-      <p className="audit-exclusion-note text-muted-foreground">A recording containing any still-excluded word stays hidden, even if reviewed. Words in multiple categories must be allowed in every applicable exclusion.</p>
+      <p className="audit-exclusion-note text-muted-foreground">A recording containing any still-excluded occurrence stays hidden, even if reviewed. Ordinary uses of name homographs remain ordinary. Words in multiple categories must be allowed in every applicable exclusion.</p>
     </div>}
   </details>;
 }

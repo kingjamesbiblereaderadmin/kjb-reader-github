@@ -1,6 +1,6 @@
 import React,{useMemo,useState} from 'react';
 import {auditProgress,savedReviewRows,unmatchedReviewRows,sortReviewOccurrences} from '@/lib/tts/wordAuditHistory';
-import {auditRowsWithoutExcludedUnits} from '@/lib/tts/auditCategoryFilters';
+import {auditRowsWithoutExcludedUnits,auditRowsForCategory} from '@/lib/tts/auditCategoryFilters';
 import AuditCategoryExclusions from '@/components/dev/AuditCategoryExclusions';
 import {occurrenceLabel,occurrenceKey,printedText} from '@/lib/tts/wordAudit';
 import {validReviewTime} from '@/lib/tts/auditReviewTime';
@@ -87,7 +87,7 @@ export default function WordAuditHistory({words,marks,ready,categoryOptions,sele
   const [scope,setScope]=useState('all'),[query,setQuery]=useState(''),[filter,setFilter]=useState('all'),[page,setPage]=useState(0);
   const [sort,setSort]=useState('recent'),[method,setMethod]=useState('all'),[dateStatus,setDateStatus]=useState('all'),[from,setFrom]=useState(''),[to,setTo]=useState(''),[layout,setLayout]=useState('words');
   const change=(setter,value)=>{setter(value);setPage(0);};
-  const scoped=useMemo(()=>auditRowsWithoutExcludedUnits(words.filter(w=>selectCategory(w,scope)),excludedUnitRefs),[words,scope,selectCategory,excludedUnitRefs]);
+  const scoped=useMemo(()=>auditRowsWithoutExcludedUnits(auditRowsForCategory(words,scope,selectCategory),excludedUnitRefs),[words,scope,selectCategory,excludedUnitRefs]);
   const rows=useMemo(()=>savedReviewRows(scoped,marks,query,filter,{sort,method,dateStatus,from,to}),[scoped,marks,query,filter,sort,method,dateStatus,from,to]);
   const unmatched=useMemo(()=>unmatchedReviewRows(words,marks),[words,marks]);
   const occurrences=useMemo(()=>layout==='occurrences'?sortReviewOccurrences(rows.flatMap(row=>row.refs.map(v=>({...v,word:row.word}))),sort):null,[layout,rows,sort]);
