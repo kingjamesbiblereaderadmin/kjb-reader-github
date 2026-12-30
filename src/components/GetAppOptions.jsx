@@ -66,7 +66,7 @@ function OptionCard({ id, title, icon, defaultOpen, className, children, storage
   };
 
   return (
-    <div className={`rounded-xl border overflow-hidden flex flex-col ${stretchOpen && open ? 'sm:self-stretch' : ''} ${className}`}>
+    <div className={`rounded-xl border overflow-hidden flex flex-col ${stretchOpen && open ? 'self-stretch' : ''} ${className}`}>
       <button
         type="button"
         onClick={toggle}
@@ -219,7 +219,7 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
               <p className="font-sans text-xs font-semibold text-emerald-900 dark:text-emerald-200 mb-2">
                 Look up verses from any app
               </p>
-              <ul className="flex-1 grid grid-rows-3 gap-y-1 font-sans text-xs text-emerald-800 dark:text-emerald-300 leading-relaxed list-disc pl-4">
+              <ul className="space-y-2 font-sans text-xs text-emerald-800 dark:text-emerald-300 leading-relaxed list-disc pl-4 text-left">
                 <li>
                   Highlight any word, phrase or verse in another app and{' '}
                   <span className="notranslate" translate="no">KJB Reader</span> can appear right in the selection
@@ -293,7 +293,7 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
               <p className="font-sans text-xs font-semibold text-sky-900 dark:text-sky-200 mb-2">
                 Look up verses from any app
               </p>
-              <ul className="flex-1 grid grid-rows-3 gap-y-1 font-sans text-xs text-sky-800 dark:text-sky-300 leading-relaxed list-disc pl-4">
+              <ul className="space-y-2 font-sans text-xs text-sky-800 dark:text-sky-300 leading-relaxed list-disc pl-4 text-left">
                 <li>
                   Highlight a verse reference (like{' '}
                   <span className="notranslate" translate="no">Romans 3:25</span>) or any word in another app,
@@ -405,15 +405,28 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
         })}
       </div>
       {!activeAppleRow && (
-        <div className="w-full rounded-xl border border-sky-200 dark:border-sky-800/60 bg-white/70 dark:bg-sky-950/40 px-3 py-2.5">
-          <p className="font-sans text-xs font-semibold text-sky-900 dark:text-sky-200 mb-2">Across Apple devices</p>
-          <ul className="space-y-1.5 font-sans text-xs text-sky-800 dark:text-sky-300 leading-relaxed list-disc pl-4 text-left">
-            <li>Offline access to all 66 books of the Pure Cambridge Edition.</li>
-            <li>Book and chapter navigation, Bible search and listening.</li>
-            <li>Adjustable typography for comfortable reading.</li>
-            <li>Gospel and Resources in each native app.</li>
-          </ul>
-        </div>
+        <>
+          <div className="w-full rounded-xl border border-sky-200 dark:border-sky-800/60 bg-white/70 dark:bg-sky-950/40 px-3 py-2.5">
+            <p className="font-sans text-xs font-semibold text-sky-900 dark:text-sky-200 mb-2">Across Apple devices</p>
+            <ul className="space-y-1.5 font-sans text-xs text-sky-800 dark:text-sky-300 leading-relaxed list-disc pl-4 text-left">
+              <li>Offline access to all 66 books of the Pure Cambridge Edition.</li>
+              <li>Book and chapter navigation, Bible search and listening.</li>
+              <li>Adjustable typography for comfortable reading.</li>
+              <li>Gospel and Resources in each native app.</li>
+            </ul>
+          </div>
+          {storeActions && (
+            <div className="w-full rounded-xl border border-sky-200 dark:border-sky-800/60 bg-white/70 dark:bg-sky-950/40 px-3 py-2.5">
+              <p className="font-sans text-xs font-semibold text-sky-900 dark:text-sky-200 mb-2">Choose your Apple device</p>
+              <ul className="space-y-2 font-sans text-xs text-sky-800 dark:text-sky-300 leading-relaxed list-disc pl-4 text-left">
+                <li><strong>iPhone, iPad &amp; Mac:</strong> full reading and study tools, passage sharing, printing and Bible export.</li>
+                <li><strong>Apple Watch:</strong> quick verse lookup, saved highlights and on-wrist listening.</li>
+                <li><strong>Apple Vision Pro:</strong> spatial reading, a built-in search keyboard and adjustable listening controls.</li>
+              </ul>
+              <p className="mt-2 font-sans text-xs text-sky-800 dark:text-sky-300 leading-relaxed">Expand a device above for its full features. All three versions are available through the same App Store listing.</p>
+            </div>
+          )}
+        </>
       )}
       <StoreLinkRow
         href={APP_STORE_URL}
@@ -462,7 +475,7 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
       )}
 
       {showStores && (
-        <div className={`grid items-start gap-3 ${hideAndroid ? '' : 'sm:grid-cols-2'}`}>
+        <div className={`grid items-start gap-3 ${hideAndroid ? '' : 'grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))]'}`}>
           {androidCard}
           {appleCard}
         </div>
