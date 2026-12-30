@@ -116,7 +116,7 @@ export default function DownloadPage() {
             Download <span className="notranslate" translate="no">KJB Reader</span>
           </h1>
           <p className="font-sans text-sm text-muted-foreground">
-            Read the King James Bible on your phone, tablet, computer or browser.
+            Read the King James Bible on your phone, tablet, computer, Apple Watch, Apple Vision Pro or browser.
           </p>
         </header>
 
@@ -130,7 +130,7 @@ export default function DownloadPage() {
             <div>
               <h2 className="font-serif text-xl font-semibold leading-tight">Apps</h2>
               <p className="font-sans text-xs text-muted-foreground">
-                {isAppleStoreApp() ? 'iOS and the web app' : 'Android, iOS and the web app'}
+                {isAppleStoreApp() ? 'Apple devices and the web app' : 'Android, Apple devices and the web app'}
               </p>
             </div>
           </div>
