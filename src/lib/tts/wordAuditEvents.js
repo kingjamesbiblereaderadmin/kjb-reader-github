@@ -23,16 +23,20 @@ export function applyReviewEvent(marks,event,mutable=false) {
   if(mutable){marks[event.word]=next;return marks;}
   return {...marks,[event.word]:next};
 }
-export function replayReviewEvents(events) {
+// Decisions apply in the order they were made, so one that reached the account
+// late (queued offline) cannot override a newer decision.
+const madeAt=event=>Date.parse(event.reviewedAt||event.accountSavedAt||'')||0;
+export function replayReviewEvents(events,upgrade=event=>[event]) {
   let marks={};
   const seen=new Set();
   // Import older browser marks before explicit account events regardless of
   // arrival order. An existing explicit decision always takes precedence.
-  for(const event of [...events.filter(e=>e.action==='import'),...events.filter(e=>e.action!=='import')]){
+  const imports=events.filter(e=>e.action==='import');
+  const decisions=events.filter(e=>e.action!=='import').sort((a,b)=>madeAt(a)-madeAt(b));
+  for(const event of [...imports,...decisions]){
     if(!event.id||seen.has(event.id))continue;
     seen.add(event.id);
-    marks=applyReviewEvent(marks,event,true);
+    for(const current of upgrade(event))marks=applyReviewEvent(marks,current,true);
   }
   return {marks,seen};
 }
-

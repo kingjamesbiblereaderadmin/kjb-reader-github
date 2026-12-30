@@ -5,7 +5,7 @@ import { BIBLE_BOOKS } from '@/lib/bibleData';
 import { fetchChapterSync, resolveSubscript, resolveColophon, resolveEndMarker } from '@/lib/bibleApi';
 import { loadOverrides } from '@/lib/bibleTextOverrides';
 import { AUDIT_SECTIONS, matchesAuditReference, collectAuditUnits, readingAuditPage, matchesAuditSection, sectionTextMatches, orderedAuditMatches, matchesAuditPhrase, auditWordSearchTerms, matchesAuditWord, auditWordSearchRefs, selectedAuditUnit, createAuditReviewMatcher, auditReviewRefs, longestAuditUnits, auditSearchTermCounts, auditFilteredTotals } from '@/lib/tts/verseIpaReview';
-import { buildWordList, displayRef, occurrenceLabel, occurrenceKey, printedText, auditDisplayText, auditNotePilcrow, printedWordRoot, verseMark, verseStatus, reviewCounts, fixLines, planUnitApproval, planUnitReopen, planUnitLater, planListenedApproval, unitReviewCandidates, unitReviewProgress } from '@/lib/tts/wordAudit';
+import { buildWordList, displayRef, occurrenceLabel, occurrenceKey, printedText, auditDisplayText, auditNotePilcrow, printedWordRoot, verseMark, verseStatus, reviewCounts, fixLines, planUnitApproval, planUnitReopen, planUnitLater, planListenedApproval, unitReviewCandidates, isPendingOccurrence, unitReviewProgress } from '@/lib/tts/wordAudit';
 import { auditNoteUnits } from '@/lib/tts/auditNoteUnits';
 import useRecordedVersePlayer from '@/hooks/useRecordedVersePlayer';
 import useSavedWordReplay from '@/hooks/useSavedWordReplay';
@@ -272,7 +272,7 @@ export default function BibleNamePronunciationTester() {
   const matchedUnitPositions=useMemo(()=>new Map(matchedUnits.map((u,i)=>[u.ref,i+1])),[matchedUnits]);
   const feedbackScope=JSON.stringify([auditTab,reference,section,sectionText,find,pickedRef,page,show,category,excludedCategories,exclusionExceptions,custom,after,sort,wordLayout,wordCursor.word,wordCursor.index,matchWord,multiMode,readBook,readChapter,readFilters,temporaryEpoch]);
   const heldPublications=useMemo(()=>Object.values(pushFeedback).filter(f=>f.scope===feedbackScope&&(f.phase==='pending'||f.phase==='success')),[pushFeedback,feedbackScope]);
-  const heldSelectedUnit=heldPublications.find(f=>f.wasSelectedUnit)?.unit;
+  const heldSelectedUnit=heldPublications.find(f=>f.wasSelectedUnit&&(show!=='unmarked'||matchedUnits.some(u=>u.ref===f.unit?.ref)))?.unit;
   const revisitedUnit=revisit?.ref?scopeUnits.find(u=>u.ref===revisit.ref):null;
   const selectedUnit=!ready?null:sectionMode?readCurrent:revisitedUnit||heldSelectedUnit||(filteredRefs&&!singleWordBrowse&&!(wordLayout==='word'&&!readingOrder&&!pickedRef)?selectedAuditUnit(matchedUnits,pickedRef):null);
   const includeReviewedUnit=!!(revisitedUnit&&revisit.includeReviewed);
@@ -383,7 +383,13 @@ export default function BibleNamePronunciationTester() {
   if(ready&&!selectedUnit&&player.state.row?.ref){
     for(const scope of Object.keys(temporary))if(scope.endsWith('|'+player.state.row.ref)&&!baseCards.some(c=>scope===scopeKey(c.row.refs[c.index],c.key)))rawRenderCards.push(...temporaryCards(scope));
   }
-  const allRenderCards=!ready?[]:sectionMode?rawRenderCards.filter(c=>c.row.refs[c.index]?.ref===readCurrent?.ref):retainPushCards(rawRenderCards,pushFeedback,feedbackScope);
+  const heldRenderCards=!ready?[]:sectionMode?rawRenderCards.filter(c=>c.row.refs[c.index]?.ref===readCurrent?.ref):retainPushCards(rawRenderCards,pushFeedback,feedbackScope);
+  // One final gate for queued, added and publication-confirmation cards: under
+  // Not reviewed none may show a reviewed occurrence, unless the reviewer went
+  // back to that one with Previous.
+  const pendingOnly=(sectionMode?readFilters.status:show)==='unmarked';
+  const revisiting=c=>sectionMode?readRevisit:!!revisit&&((revisit.includeReviewed&&revisit.ref===c.row.refs[c.index]?.ref)||(revisit.word===c.row.word&&revisit.index===c.index));
+  const allRenderCards=pendingOnly?heldRenderCards.filter(c=>isPendingOccurrence(marks,c.row,c.index)||revisiting(c)):heldRenderCards;
   // Keep the active gated recording or a freshly pushed confirmation visible
   // rather than displaying two different inventory words at once.
   const heldWordCard=wordByWord?(allRenderCards.find(c=>!c.extra&&player.queue?.active&&c.row.word===active?.auditWord)||allRenderCards.find(c=>!c.extra&&c.retainedPush)):null;
@@ -428,7 +434,13 @@ export default function BibleNamePronunciationTester() {
   },[ready,auditTab,active?.ref,player.state.trial,player.state.recording?.url,audioRevisions[active?.ref]]);
 
 
-  useEffect(()=>{if(active?.ref&&!playingGroup)player.stop();},[active?.ref,playingGroup?.key,player.stop]);
+  // A publication can clear the recording a gated queue is waiting on from
+  // Not reviewed: move the queue on rather than ending it.
+  useEffect(()=>{
+    if(!active?.ref||playingGroup)return;
+    if(ready&&pendingOnly&&player.queue?.active&&player.queue.awaitingReview)player.finishReview();
+    else player.stop();
+  },[active?.ref,playingGroup?.key,player.stop]);
   const playerReviewCandidates=useMemo(()=>unitReviewCandidates(wordIndex,playerReviewUnit),[wordIndex,playerReviewUnit?.ref,playerReviewUnit?.text]);
   const pendingEdits=(unit,preferred=null)=>combinedUnitEdits(unit,drafts,respells,draftModesByRef.get(unit.ref)||{},preferred);
   const pendingCorrections=(unit,preferred=null)=>pendingEdits(unit,preferred).corrections;
@@ -441,6 +453,10 @@ export default function BibleNamePronunciationTester() {
   const removeTemporary=(scope,key)=>setTemporary(old=>({...old,[scope]:(old[scope]||[]).filter(x=>x.key!==key)}));
   const addReviewWord=(group,card)=>{
     if(!group||card.row.refs[card.index]?.ref!==group.unit.ref||existingReviewKeys(group.unit.ref).has(card.key))return;
+    if((sectionMode?readFilters.status:show)==='unmarked'&&!isPendingOccurrence(marks,card.row,card.index)){
+      setStatus(card.row.word+' is already reviewed here. Choose All words to reopen it.');
+      return;
+    }
     if(sectionMode){player.audioRef.current?.pause();setFlagged(old=>new Set([...old,group.unit.ref]));}
     addTemporary(group.key,card);
   };
@@ -641,7 +657,7 @@ export default function BibleNamePronunciationTester() {
       clearEntered(trial.corrections.map(c=>c.word+'|'+ref+'#'+c.occurrence));
       clearRetainedTrials(ref);
       const message=trial.corrections.length?'Pushed to reader. '+trial.corrections.length+' corrections and checked timestamps saved together.'+(marked?'':' Audit marks could not be queued; retry sync.'):'Pushed to reader. Regenerated Dragon HD recording and checked word timestamps saved; prior overrides retained.';
-      update('success',message);if(sectionMode)setStatus(message);
+      update('success',message);setStatus(message);
     }catch(e){
       if(e.response?.status===409){clearRetainedTrials(ref);}
       update('error',e.response?.data?.error||e.message||'Could not push regenerated recording. The trial is retained for retry.');

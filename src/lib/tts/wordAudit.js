@@ -83,6 +83,11 @@ export function markReviewLater(mark,verse,later){
   else delete next.laterReviews[occurrenceKey(verse)];
   return next;
 }
+// Passed, approved and fixed occurrences are reviewed; a cleared one is not.
+export const isPendingOccurrence=(marks,row,index)=>{
+  const verse=row.refs[index];
+  return !!verse&&!['pass','fix'].includes(verseMark(marks[row.word],verse.ref,verse.occurrence)?.result);
+};
 // A verse is Passed only once every occurrence of the word in it has passed.
 export function verseStatus(row,mark,ref){
   const results=row.refs.filter(v=>v.ref===ref).map(v=>verseMark(mark,ref,v.occurrence)?.result);
