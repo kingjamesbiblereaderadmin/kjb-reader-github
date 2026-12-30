@@ -337,7 +337,7 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
                 'Native spatial reading interface with book and chapter navigation.',
                 'Read Testament title pages, Psalm superscriptions, stanza headings and Pauline colophons.',
                 'Bible search with a built-in keyboard, dedicated Search key, testament and whole-word filters.',
-                'View search results and open matching passages in the reader.',
+                'View-only search results, with matching passages available to open in the reader.',
                 'Listen using the device’s built-in voice, with playback highlighting and automatic scrolling.',
                 'Adjust playback speed and choose whether to continue automatically to the next chapter.',
                 'Adjust app size and typefaces, preview reading settings, and access Gospel and Resources.',
