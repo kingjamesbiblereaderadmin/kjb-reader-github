@@ -74,3 +74,20 @@ test('reapproval of an imported all-pass does not invent dates for older approve
  assert.equal(verseMark(marks.a,verse.ref).reviewedAt,undefined);
  assert.equal(verseMark(marks.a,other.ref).reviewedAt,undefined);
 });
+test('approval plans exist for every displayed verse, even inactive cards with saved IPA',async()=>{
+  const {buildWordList,planVisibleUnitApprovals,unitReviewProgress}=await import('./wordAudit.js');
+  const {collectAuditUnits}=await import('./verseIpaReview.js');
+  const books=[{abbr:'GEN',apiName:'Genesis',shortName:'Genesis'}];
+  const words=buildWordList(books,{Genesis:{1:[{verse:1,text:'A bow'},{verse:2,text:'Bow and bow'},{verse:3,text:'Bow'}]}});
+  const units=collectAuditUnits(words,books),wordIndex=new Map(words.map(row=>[row.word,row])),unitIndex=new Map(units.map(unit=>[unit.ref,unit]));
+  const saved={bow:{occurrences:{'GEN:1:1#1':{result:'fix',ipa:'baʊ'},'GEN:1:2#1':{result:'fix',ipa:'bəʊ'}}}};
+  const plans=planVisibleUnitApprovals(wordIndex,unitIndex,['GEN:1:1','GEN:1:2','GEN:1:2'],saved);
+  assert.equal(plans.size,2);
+  assert.equal(plans.get('GEN:1:1').remaining,1);
+  assert.equal(plans.get('GEN:1:2').remaining,2);
+  const events=plans.get('GEN:1:2').events;
+  const updated=events.reduce((state,event)=>applyReviewEvent(state,{word:event.word,action:event.action,...event.payload}),saved);
+  assert.equal(unitReviewProgress(unitIndex.get('GEN:1:2'),updated).remaining,0);
+  assert.equal(updated.bow.occurrences['GEN:1:2#1'].ipa,'bəʊ');
+  assert.equal(unitReviewProgress(unitIndex.get('GEN:1:1'),updated).remaining,1);
+});

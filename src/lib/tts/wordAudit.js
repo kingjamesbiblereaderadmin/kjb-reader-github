@@ -193,6 +193,12 @@ export function planUnitApproval(words,unit,marks={},includeLater=false){
   return {total,remaining,events,...(flagged?{flagged}:{})};
 }
 
+// Every visible recording gets a full-inventory plan, even if no audio
+// is playing and the selected search word already has a saved correction.
+export function planVisibleUnitApprovals(wordIndex,unitIndex,refs,marks={},includeLater=false){
+  return new Map([...new Set(refs)].map(ref=>[ref,planUnitApproval(wordIndex,unitIndex.get(ref),marks,includeLater)]));
+}
+
 // Batch approval is scoped to recordings that actually ended and are not
 // awaiting a correction. Index the matching occurrences once for long books.
 export function planListenedApproval(words,units,heard,flagged,marks={}){
