@@ -324,9 +324,31 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
             />
           </OptionCard>
           {storeActions && [
-            { id: 'watch', title: 'Get on Apple Watch', Icon: Watch, device: 'Apple Watch', description: 'Read, search and listen to the King James Bible on your wrist.' },
-            { id: 'vision', title: 'Get on Apple Vision Pro', Icon: Glasses, device: 'Apple Vision Pro', description: 'Read, search and listen to the King James Bible in visionOS.' },
-          ].map(({ id, title, Icon, device, description }) => (
+            {
+              id: 'watch', title: 'Get on Apple Watch', Icon: Watch, device: 'Apple Watch',
+              description: 'Read, search and listen to the King James Bible on your wrist.',
+              features: [
+                'All 66 books of the Pure Cambridge Edition, available offline.',
+                'Book and chapter navigation, with a saved reading position.',
+                'Bible search with testament and whole-word filters.',
+                'Save verses with coloured highlights and return to them later.',
+                'Listen using the watch’s built-in voice, with playback highlighting, speed and chapter controls.',
+                'Adjustable app size and typefaces, Gospel and Resources.',
+              ],
+            },
+            {
+              id: 'vision', title: 'Get on Apple Vision Pro', Icon: Glasses, device: 'Apple Vision Pro',
+              description: 'Read, search and listen to the King James Bible in visionOS.',
+              features: [
+                'All 66 books of the Pure Cambridge Edition, available offline.',
+                'Native spatial reading interface with book and chapter navigation.',
+                'Bible search with a built-in keyboard, testament and whole-word filters, and view-only results.',
+                'Listen using the device’s built-in voice, with playback highlighting, adjustable speed and automatic chapter continuation.',
+                'Adjustable app size and typefaces for comfortable reading.',
+                'Gospel and Resources within the native app.',
+              ],
+            },
+          ].map(({ id, title, Icon, device, description, features }) => (
             <OptionCard
               key={id}
               id={id}
@@ -338,6 +360,12 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
               <div className="font-sans text-xs text-sky-800 dark:text-sky-300 space-y-0.5">
                 <p className="font-semibold">Now available on {device}</p>
                 <p>{description}</p>
+              </div>
+              <div className="w-full flex-1 flex flex-col rounded-xl border border-sky-200 dark:border-sky-800/60 bg-white/70 dark:bg-sky-950/40 px-3 py-2.5">
+                <p className="font-sans text-xs font-semibold text-sky-900 dark:text-sky-200 mb-2">Features on {device}</p>
+                <ul className="space-y-1.5 font-sans text-xs text-sky-800 dark:text-sky-300 leading-relaxed list-disc pl-4 text-left">
+                  {features.map(feature => <li key={feature}>{feature}</li>)}
+                </ul>
               </div>
               <StoreLinkRow
                 href={APP_STORE_URL}
