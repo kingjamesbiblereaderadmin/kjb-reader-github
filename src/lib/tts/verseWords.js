@@ -1,3 +1,5 @@
+import { auditHighlightParts } from './auditWordHighlight.js';
+
 // Map only spoken scripture to DOM ranges: no verse numbers, stanza labels,
 // popover controls, soft hyphens or pilcrows. A verse box can span two columns,
 // so its bounding rectangle is not a reliable location for its opening words.
@@ -34,7 +36,11 @@ export default function verseWords(element) {
   const words = [];
   // Word indices are matched to recorded timestamps. Character shares remain
   // only as the compatibility fallback until a recording has been aligned.
-  for (const match of text.matchAll(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu)) {
+  const matches = [...text.matchAll(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu)];
+  // The same punctuation rule as the audit player, so both highlight alike.
+  const { result: parts } = auditHighlightParts(text, matches.map((m) => ({ start: m.index, end: m.index + m[0].length })));
+  let cursor = 0;
+  for (const [position, match] of matches.entries()) {
     const start = chars[match.index];
     const end = chars[match.index + match[0].length - 1];
     const range = document.createRange();
@@ -42,9 +48,12 @@ export default function verseWords(element) {
     range.setEnd(end.node, end.offset + 1);
     // A word can cross a floated drop cap or italic markup. Paint a separate
     // range per text node, rather than one range crossing layout contexts.
+    // The painted ranges include the word's attached punctuation.
+    const paintedStart = cursor + parts[position].before.length;
+    cursor = paintedStart + parts[position].word.length;
     const ranges = [];
     let fragment = null;
-    for (const char of chars.slice(match.index, match.index + match[0].length)) {
+    for (const char of chars.slice(paintedStart, cursor).filter(Boolean)) {
       if (!fragment || fragment.startContainer !== char.node) {
         fragment = document.createRange();
         fragment.setStart(char.node, char.offset);
