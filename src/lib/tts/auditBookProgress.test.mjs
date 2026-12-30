@@ -4,7 +4,7 @@ import {BIBLE_BOOKS} from '../bibleData.js';
 import {buildWordList} from './wordAudit.js';
 import {collectAuditUnits} from './verseIpaReview.js';
 import {replayReviewEvents} from './wordAuditEvents.js';
-import {auditBookProgress,filterBookReviewUnits,selectBookReviewUnit} from './auditBookProgress.js';
+import {auditBookProgress,auditReviewScopeProgress,filterBookReviewUnits,selectBookReviewUnit} from './auditBookProgress.js';
 
 const books=[{abbr:'GEN',apiName:'Genesis',shortName:'Genesis',chapters:1},{abbr:'JUD',apiName:'Jude',shortName:'Jude',chapters:1}];
 const note=(abbr,chapter,part,text)=>({ref:abbr+':'+chapter+':'+part,book:books.find(b=>b.abbr===abbr).shortName,chapter,verse:0,text});
@@ -50,6 +50,21 @@ test('saved passes and fixes survive replay, and a completed matching word does 
 test('excluded recordings never enter playback even when matching and pending',()=>{
   assert.deepEqual(ids(filter([love],{},'unmarked',{excludedRefs:new Set([ref])})),[]);
   assert.equal(auditBookProgress(books,units,words,{}).overall.verses.total,3);
+});
+test('selected chapter progress stays incomplete when the filtered queue is empty but excluded or deferred words remain',()=>{
+  const inventory=units.filter(u=>u.ref.startsWith('GEN:1:'));
+  const all=Object.fromEntries(words.map(row=>[row.word,{allPassed:true}]));
+  const marks={...all,love:{...all.love,laterReviews:{[ref+'#1']:true}},name:{}};
+  const excluded=new Set([ref,'GEN:1:2']);
+  const p=auditBookProgress(books,units,words,marks);
+  assert.deepEqual(ids(filterBookReviewUnits(inventory,words,marks,{status:'unmarked',excludedRefs:excluded,byUnit:p.byUnit})),[]);
+  const without=auditReviewScopeProgress(inventory,p);
+  const withExclusions=auditReviewScopeProgress(inventory,p,excluded);
+  assert.deepEqual(without,{total:3,done:1,pending:2,pendingVerses:2,later:1,excluded:0,complete:false});
+  assert.deepEqual(withExclusions,{...without,excluded:2});
+  assert.equal(p.byBook.get('GEN').chapters.done,0);
+  assert.deepEqual(auditReviewScopeProgress(inventory,auditBookProgress(books,units,words,all),excluded),{total:3,done:3,pending:0,pendingVerses:0,later:0,excluded:0,complete:true});
+  assert.equal(auditReviewScopeProgress([],p).complete,false);
 });
 test('entire book completion requires title, announcement, verse and closing notes',()=>{
   const all=Object.fromEntries(words.map(row=>[row.word,{allPassed:true}]));
