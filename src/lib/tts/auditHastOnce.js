@@ -14,6 +14,7 @@ function validate(data,group){
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const statusCode=e=>e?.response?.status||e?.status;
 const message=e=>e?.response?.data?.error||e?.message||String(e);
+const unmappable=e=>/cannot be mapped safely|word timestamps could not be matched reliably|recognised words do not match the printed text|could not establish every word boundary/i.test(message(e));
 
 // One finite, explicitly authorized batch. Each verse uses the existing
 // signed synthesis/measurement/publication endpoint; no other word is edited.
@@ -22,13 +23,19 @@ const message=e=>e?.response?.data?.error||e?.message||String(e);
 export async function runHastOnce({plan,invoke,store,record,onProgress=()=>{},shouldPause=()=>false,delay=wait,timeout=60000}){
   const call=async(payload,label)=>{const reply=await auditStage(()=>invoke(payload),label,timeout);const data=reply?.data??reply;if(data?.error)throw new Error(data.error);return data;};
   let done=plan.done,recordings=0;
+  const notes=await store.loadNotes()||[];
+  const skipped=()=>notes.filter(n=>plan.remaining.some(g=>g.ref===n.ref));
+  const report=progress=>onProgress({...progress,notes:skipped()});
+  const finish=paused=>({done,recordings,paused,notes:skipped()});
   for(const group of plan.remaining){
-    if(shouldPause())return {done,recordings,paused:true};
+    if(shouldPause())return finish(true);
     const unit=group.targets[0],corrections=group.targets.map(v=>({word:'hast',occurrence:v.occurrence,ipa:'hæst'}));
     const request={ref:group.ref,text:unit.text,corrections},key=keyFor(group);
     let saved=await store.load();
+    if(notes.some(n=>n.ref===group.ref)){if(saved?.ref===group.ref&&!saved.published)await store.clear();continue;}
     if(saved&&saved.key!==key)throw new Error('A retained hast trial belongs to '+saved.ref+'. Finish or explicitly discard it before continuing.');
-    onProgress({done,total:plan.total,ref:group.ref,phase:'Generating Ryan Dragon HD'});
+    try{
+    report({done,total:plan.total,ref:group.ref,phase:'Generating Ryan Dragon HD'});
     if(!saved){
       // A lost response may have incurred a charge. Never auto-retry synthesis.
       const trial=validate(await call({...request,action:'synthesize'},'Azure synthesis'),group);
@@ -38,9 +45,9 @@ export async function runHastOnce({plan,invoke,store,record,onProgress=()=>{},sh
     if(!saved.published){
       let trial=validate(saved.trial,group);
       if(!trial.token){
-        onProgress({done,total:plan.total,ref:group.ref,phase:'Measuring word timestamps'});
+        report({done,total:plan.total,ref:group.ref,phase:'Measuring word timestamps'});
         for(let attempt=0;attempt<3;attempt++){
-          if(shouldPause())return {done,recordings,paused:true};
+          if(shouldPause())return finish(true);
           try{
             const measured=validate(await call({...request,action:'measure',audio:trial.audio,token:trial.pendingToken,parent:trial.parent},'Timestamp measurement'),group);
             if(measured.audio!==trial.audio||measured.parent!==trial.parent)throw new Error('Measurement returned a different take.');
@@ -53,9 +60,9 @@ export async function runHastOnce({plan,invoke,store,record,onProgress=()=>{},sh
           await delay(15000*(attempt+1));
         }
       }
-      if(!trial.token||!buildWordClock(printedText(unit.text),trial.timing))throw new Error('Word timestamps could not be matched reliably at '+group.ref+'. The trial is retained; no audio was published.');
-      if(shouldPause())return {done,recordings,paused:true};
-      onProgress({done,total:plan.total,ref:group.ref,phase:'Publishing checked recording'});
+      if(!trial.token||!buildWordClock(printedText(unit.text),trial.timing))throw new Error('Word timestamps could not be matched reliably at '+group.ref+'. No audio was published.');
+      if(shouldPause())return finish(true);
+      report({done,total:plan.total,ref:group.ref,phase:'Publishing checked recording'});
       const published=await call({...request,action:'apply',audio:trial.audio,timing:trial.timing,token:trial.token,parent:trial.parent},'Publication');
       if(published.ref!==group.ref||!published.url||group.targets.some(v=>published.overrides?.['hast#'+v.occurrence]!=='hæst'))throw new Error('The reader did not confirm every requested correction.');
       saved={...saved,published};await store.save(saved);
@@ -64,15 +71,25 @@ export async function runHastOnce({plan,invoke,store,record,onProgress=()=>{},sh
     if(!await record(decisions,saved.published))throw new Error('Audio was published but the audit marks could not be saved. Resume to retry saving the marks.');
     await store.clear();
     done+=group.targets.length;recordings++;
-    onProgress({done,total:plan.total,ref:group.ref,phase:'Saved'});
+    report({done,total:plan.total,ref:group.ref,phase:'Saved'});
     await delay(1200);
+    }catch(error){
+      // Only known word-mapping failures are skipped. Authentication, quota,
+      // stale parent, publication and persistence failures still stop safely.
+      if(!unmappable(error)||saved?.published)throw error;
+      notes.push({ref:group.ref,label:unit.label||group.ref,occurrences:group.targets.map(v=>v.occurrence),reason:message(error)});
+      await store.saveNotes(notes);
+      if(saved)await store.clear();
+      report({done,total:plan.total,ref:group.ref,phase:'Marked for later · mapping failed'});
+      await delay(1200);
+    }
   }
-  return {done,recordings,paused:false};
+  return finish(false);
 }
 
 // Separate IndexedDB slot: large MP3s must not displace the review outbox.
 export function hastTrialStore(owner){
   const db=()=>new Promise((resolve,reject)=>{const req=indexedDB.open('kjb-hast-once',1);req.onupgradeneeded=()=>req.result.createObjectStore('trial');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
   const op=async(mode,action)=>{const conn=await db();try{return await new Promise((resolve,reject)=>{const tx=conn.transaction('trial',mode),req=action(tx.objectStore('trial'));tx.oncomplete=()=>resolve(req.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Trial storage aborted'));});}finally{conn.close();}};
-  return {load:()=>op('readonly',s=>s.get(owner)),save:value=>op('readwrite',s=>s.put(value,owner)),clear:()=>op('readwrite',s=>s.delete(owner))};
+  return {load:()=>op('readonly',s=>s.get(owner)),save:value=>op('readwrite',s=>s.put(value,owner)),clear:()=>op('readwrite',s=>s.delete(owner)),loadNotes:()=>op('readonly',s=>s.get(owner+':unmapped')),saveNotes:value=>op('readwrite',s=>s.put(value,owner+':unmapped'))};
 }

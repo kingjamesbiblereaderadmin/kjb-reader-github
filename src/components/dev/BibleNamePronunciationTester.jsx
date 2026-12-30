@@ -142,6 +142,8 @@ export default function BibleNamePronunciationTester() {
   },[readingModes]);
   const [copiedReading,setCopiedReading]=useState(null);
   const [hastRun,setHastRun]=useState(null);
+  const [hastNotes,setHastNotes]=useState([]);
+  useEffect(()=>{let alive=true;if(ready)base44.auth.me().then(me=>me?.role==='admin'&&me.id?hastTrialStore(me.id).loadNotes():[]).then(notes=>{if(alive)setHastNotes(notes||[]);}).catch(()=>{});return()=>{alive=false;};},[ready]);
   const hastPause=useRef(false);
   const hastRunning=useRef(false);
   const [bulkReading,setBulkReading]=useState(()=>{try{return JSON.parse(localStorage.getItem('kjb-audit-bulk-reading'))||null;}catch{return null;}});
@@ -1030,7 +1032,7 @@ export default function BibleNamePronunciationTester() {
     if(!ready||applying||regenActive||hastRunning.current)return;
     const plan=bulkReadingPlan(wordIndex.get('hast'),marks,HAST_ONCE);
     if(!plan?.remaining.length)return;
-    if(!window.confirm('Run the one-time authorized hast /hæst/ correction automatically? '+plan.remaining.length.toLocaleString()+' recordings remain. Previously approved occurrences will be reopened, regenerated with Ryan Dragon HD, measured and published only with valid timings. Azure generation and timestamp usage apply. No individual listening approval is required for this one-time batch.'))return;
+    if(!window.confirm('Run the one-time authorized hast /hæst/ correction automatically? '+plan.remaining.length.toLocaleString()+' recordings remain. Previously approved occurrences will be reopened, regenerated with Ryan Dragon HD, measured and published only with valid timings. Azure generation and timestamp usage apply. Unmappable verses will be listed for later; their existing recordings stay unchanged. No individual listening approval is required for this one-time batch.'))return;
     hastRunning.current=true;hastPause.current=false;setApplying('hast-once');
     player.stop();wordReplay.stop();
     setHastRun({done:plan.done,total:plan.total,phase:'Preparing',ref:''});
@@ -1050,9 +1052,10 @@ export default function BibleNamePronunciationTester() {
             if(!recordBatch(decisions))return false;
             rememberAuditRecording(published.ref,published.url);invalidateSavedAuditRecording(published.ref);
             setAudioRevisions(old=>({...old,[published.ref]:published.url}));return true;
-          },onProgress:progress=>setHastRun(progress),shouldPause:()=>hastPause.current});
-        setHastRun({done:result.done,total:plan.total,phase:result.paused?'Paused':'Complete · all occurrences fixed',ref:''});
-        setStatus(result.paused?'Hast batch paused; resume when ready.':'Hast batch complete. All matching occurrences have been pushed with checked timings.');
+          },onProgress:progress=>{setHastRun(progress);if(progress.notes)setHastNotes(progress.notes);},shouldPause:()=>hastPause.current});
+        setHastRun({done:result.done,total:plan.total,phase:result.paused?'Paused':result.notes.length?'Batch finished · unmapped verses need review':'Complete · all occurrences fixed',ref:''});
+        setHastNotes(result.notes);
+        setStatus(result.paused?'Hast batch paused; resume when ready.':result.notes.length?'Hast batch finished. '+result.notes.length+' unmapped recordings remain marked for later; existing audio is unchanged.':'Hast batch complete. All matching occurrences have been pushed with checked timings.');
       };
       if(navigator.locks?.request)await navigator.locks.request('kjb-hast-once-'+me.id,{ifAvailable:true},async lock=>{if(!lock)throw new Error('The hast batch is already running in another tab.');await work();});
       else await work();
@@ -1359,8 +1362,14 @@ export default function BibleNamePronunciationTester() {
             <p className="tabular-nums">{hastRun.done.toLocaleString()} / {hastRun.total.toLocaleString()} occurrences pushed</p>
             <progress className="audit-ipa-progress" max={Math.max(1,hastRun.total)} value={hastRun.done} aria-label="One-time hast recording progress"/>
           </div>}
+          {hastNotes.length>0&&<details className="rounded-md border border-border p-2 text-xs">
+            <summary className="cursor-pointer font-medium">{hastNotes.length.toLocaleString()} unmapped recordings · review later</summary>
+            <p className="my-2 text-muted-foreground">Not published or counted as fixed. The existing audio is still available.</p>
+            <div className="max-h-64 overflow-auto space-y-2">{hastNotes.map(note=><div key={note.ref} className="border-b border-border pb-2"><p className="font-medium">{note.label} · hast {note.occurrences.map(n=>'#'+n).join(', ')}</p><p>{note.reason}</p></div>)}</div>
+            <button type="button" className={button} onClick={()=>navigator.clipboard.writeText(hastNotes.map(n=>n.label+' ('+n.ref+') · hast '+n.occurrences.join(', ')+': '+n.reason).join('\n')).then(()=>setStatus('Unmapped references copied.')).catch(()=>setStatus('Could not copy. Select the references manually.'))}>Copy review list</button>
+          </details>}
           {applying==='hast-once'?<button type="button" className={button} onClick={()=>{hastPause.current=true;setStatus('Pausing after the current safe step…');}}>Pause batch</button>:<button type="button" className={primaryButton} disabled={!!applying||!!regenActive||(bulkReading?.word==='hast'&&bulkPlan?.remaining.length===0)} onClick={runAutomaticHast}>Start / resume one-time automatic batch</button>}
-          <p className="text-xs text-muted-foreground">Keep this tab open while the finite batch runs. Published verses are saved immediately; resume after interruption. No ongoing automatic job is created.</p>
+          <p className="text-xs text-muted-foreground">Keep this tab open while the finite batch runs. Published verses are saved immediately. Unmappable verses are skipped and noted for later; resume after interruption. No ongoing automatic job is created.</p>
         </div>}
       </div>}
       <AuditBookProgress progress={bookProgress} ready={ready} book={sectionMode?readBookInfo:null} chapter={readChapter}/>
