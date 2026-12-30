@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {replayReviewEvents} from './wordAuditEvents.js';
+import {replayReviewEvents,applyReviewEvent} from './wordAuditEvents.js';
 import {verseMark} from './wordAudit.js';
 const verse={ref:'GEN:1:1',book:'Genesis',chapter:1,verse:1};
 const other={...verse,ref:'GEN:1:2',verse:2};
