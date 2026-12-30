@@ -50,8 +50,8 @@ function InstalledHereBadge({ show, label = 'Installed on this device' }) {
 }
 
 // Collapsible card. Open/closed state is remembered per card.
-function OptionCard({ id, title, icon, defaultOpen, className, children }) {
-  const storageKey = `kjb-getapp-${id}-open`;
+function OptionCard({ id, title, icon, defaultOpen, className, children, storageScope }) {
+  const storageKey = `kjb-getapp-${storageScope ? `${storageScope}-` : ''}${id}-open`;
   const [open, setOpen] = useState(() => {
     try {
       const v = localStorage.getItem(storageKey);
@@ -66,12 +66,12 @@ function OptionCard({ id, title, icon, defaultOpen, className, children }) {
   };
 
   return (
-    <div className={`rounded-xl border overflow-hidden h-full flex flex-col ${className}`}>
+    <div className={`rounded-xl border overflow-hidden flex flex-col ${className}`}>
       <button
         type="button"
         onClick={toggle}
         aria-expanded={open}
-        className="w-full grid grid-cols-[1rem_1fr_1rem] items-center gap-2 px-4 py-3 touch-manipulation"
+        className="w-full min-h-14 grid grid-cols-[1rem_1fr_1rem] items-center gap-2 px-4 py-3 touch-manipulation"
       >
         <span />
         <span className="flex items-center justify-center gap-2">
@@ -170,7 +170,7 @@ function StoreLinkRow({ href, fullLabel, shortLabel, icon, buttonClass, actionCl
 // Web App (PWA) + Android (Google Play) + iOS (App Store, live) + macOS (coming soon).
 // Used by the landing wizard (playOnly = store cards only) and Settings → Install App.
 // `storeActions` (used on /download) shortens the store buttons and adds copy/share.
-export function InstallOptionCards({ onWebInstallFallback, playOnly = false, storeActions = false }) {
+export function InstallOptionCards({ onWebInstallFallback, playOnly = false, storeActions = false, wizardMode = false }) {
   const { isInstalled, promptInstall } = useInstallPrompt();
   const current = getCurrentPlatform();
   // Every platform is always listed (owner 2026-11-03). Inside the Mac, iOS or
@@ -190,48 +190,13 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
     }
   };
 
-  return (
-    <div className="space-y-3">
-      {/* Web App (PWA) */}
-      {!playOnly && (
-        <OptionCard
-          id="web"
-          title="Web App"
-          icon={<Globe className="w-4 h-4 text-primary" />}
-          defaultOpen={true}
-          className="border-border bg-card"
-        >
-          {current === 'web' && isInstalled ? (
-            <div className="flex items-center gap-1.5 font-sans text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-              <CheckCircle2 className="w-4 h-4" />
-              Installed
-            </div>
-          ) : current === 'web' ? (
-            <button
-              onClick={handleWebInstall}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground font-sans text-sm font-medium hover:opacity-90 transition-opacity"
-            >
-              <Smartphone className="w-4 h-4" />
-              Add to Home Screen
-            </button>
-          ) : (
-            <p className="font-sans text-xs text-muted-foreground">
-              Open <strong>kingjamesbiblereader.com</strong> in Chrome, Edge or Safari on a computer to install the
-              web app as a separate desktop app.
-            </p>
-          )}
-        </OptionCard>
-      )}
-
-      {showStores && (
-        <div className={`grid gap-3 ${hideAndroid ? '' : 'sm:grid-cols-2'}`}>
-          {/* Android — Google Play (hidden inside Apple builds) */}
-          {!hideAndroid && (
-          <OptionCard
+  const androidCard = !hideAndroid && (
+    <OptionCard
             id="android"
+            storageScope={wizardMode ? 'setup' : undefined}
             title="Get on Android"
             icon={<PlayIcon className="w-4 h-4" />}
-            defaultOpen={true}
+            defaultOpen={!wizardMode}
             className="border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950"
           >
             <div className="font-sans text-xs text-emerald-800 dark:text-emerald-300 space-y-0.5">
@@ -270,14 +235,15 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
               compact={storeActions}
             />
           </OptionCard>
-          )}
+  );
 
-          {/* Apple — iPhone, iPad and Mac share one App Store listing */}
-          <OptionCard
+  const appleCard = (
+    <OptionCard
             id="apple"
+            storageScope={wizardMode ? 'setup' : undefined}
             title="Get on iOS or macOS"
             icon={<AppleIcon className="w-4 h-4" />}
-            defaultOpen={true}
+            defaultOpen={!wizardMode}
             className="border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950"
           >
             <div className="font-sans text-xs text-sky-800 dark:text-sky-300 space-y-0.5">
@@ -323,7 +289,9 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
               compact={storeActions}
             />
           </OptionCard>
-          {storeActions && [
+  );
+
+  const additionalAppleCards = storeActions ? [
             {
               id: 'watch', title: 'Get on Apple Watch', Icon: Watch, device: 'Apple Watch',
               description: 'Read, search and listen to the King James Bible on your wrist.',
@@ -352,9 +320,10 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
             <OptionCard
               key={id}
               id={id}
+              storageScope={wizardMode ? 'setup' : undefined}
               title={title}
               icon={<Icon className="w-4 h-4" />}
-              defaultOpen={true}
+              defaultOpen={!wizardMode}
               className="border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950"
             >
               <div className="font-sans text-xs text-sky-800 dark:text-sky-300 space-y-0.5">
@@ -378,7 +347,59 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
                 compact={storeActions}
               />
             </OptionCard>
-          ))}
+          )) : [];
+
+  return (
+    <div className="space-y-3">
+      {/* Web App (PWA) */}
+      {!playOnly && (
+        <OptionCard
+          id="web"
+          title="Web App"
+          icon={<Globe className="w-4 h-4 text-primary" />}
+          defaultOpen={true}
+          className="border-border bg-card"
+        >
+          {current === 'web' && isInstalled ? (
+            <div className="flex items-center gap-1.5 font-sans text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+              <CheckCircle2 className="w-4 h-4" />
+              Installed
+            </div>
+          ) : current === 'web' ? (
+            <button
+              onClick={handleWebInstall}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground font-sans text-sm font-medium hover:opacity-90 transition-opacity"
+            >
+              <Smartphone className="w-4 h-4" />
+              Add to Home Screen
+            </button>
+          ) : (
+            <p className="font-sans text-xs text-muted-foreground">
+              Open <strong>kingjamesbiblereader.com</strong> in Chrome, Edge or Safari on a computer to install the
+              web app as a separate desktop app.
+            </p>
+          )}
+        </OptionCard>
+      )}
+
+      {showStores && (
+        <div className={`grid items-start gap-3 ${hideAndroid ? '' : 'sm:grid-cols-2'}`}>
+          {hideAndroid ? (
+            <>{appleCard}{additionalAppleCards}</>
+          ) : (
+            <>
+              {/* Independent columns let lower cards move up when a card collapses.
+                  On small screens, the wrappers disappear and the original order is restored. */}
+              <div className="contents sm:flex sm:min-w-0 sm:flex-col sm:gap-3">
+                <div className="order-1 min-w-0">{androidCard}</div>
+                {additionalAppleCards[0] && <div className="order-3 min-w-0">{additionalAppleCards[0]}</div>}
+              </div>
+              <div className="contents sm:flex sm:min-w-0 sm:flex-col sm:gap-3">
+                <div className="order-2 min-w-0">{appleCard}</div>
+                {additionalAppleCards[1] && <div className="order-4 min-w-0">{additionalAppleCards[1]}</div>}
+              </div>
+            </>
+          )}
         </div>
       )}
     </div>
