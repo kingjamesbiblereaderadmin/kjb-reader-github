@@ -1315,7 +1315,7 @@ export default function BibleNamePronunciationTester() {
           <p className="text-xs text-muted-foreground">{readOverall.pendingVerses.toLocaleString()} verses still need review · {readOverall.later.toLocaleString()} recordings marked for later · {readOverall.excluded.toLocaleString()} pending recordings hidden by exclusions. Later and excluded counts may overlap. Filters do not change completion; every word occurrence must be reviewed.</p>
         </div>}
         {ready&&<p className="text-xs text-muted-foreground">{readUnits.length.toLocaleString()} matching recordings · {readHeard} listened to completion · {readFlagged} flagged during this session in the current filter. Listening alone does not approve a recording.</p>}
-        {readUnits.length>1000&&<p className="text-xs text-muted-foreground">The recording selector lists the current chapter; Previous and Next traverse the full filtered scope.</p>
+        {readUnits.length>1000&&<p className="text-xs text-muted-foreground">The recording selector lists the current chapter; Previous and Next traverse the full filtered scope.</p>}
         <button type="button" className={approveButton} disabled={!ready||!!applying||!!regenActive||!readHeard||!!player.state.trial||player.state.phase==='loading'} onClick={()=>{
           const protectedRefs=new Set([...flagged,...draftModesByRef.keys(),...Object.keys(timingDrafts).filter(ref=>timingDrafts[ref]===regenerated[ref]?.url)]);
           const plan=planListenedApproval(wordIndex,readUnits,heard,protectedRefs,marks);
