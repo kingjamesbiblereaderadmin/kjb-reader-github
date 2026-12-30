@@ -28,7 +28,7 @@ export default function AuditBookProgress({progress,ready,book,chapter}){
       <Bar label="Verses completed" {...overall.verses}/>
       <Bar label="All recordings completed (including notes)" {...overall.recordings}/>
     </div>
-    <p className="text-xs text-muted-foreground">Completion uses every saved word occurrence, including book names, chapter announcements, headings, title pages, colophons and closing lines. Filters never change these totals.</p>
+    <p className="text-xs text-muted-foreground">Completion uses every saved word occurrence, including book names, chapter announcements, headings, title pages, colophons and closing lines. Filters never change these totals. Recordings with pending verification, later-review flags or unpushed edits are not completed.</p>
     {selected&&<div className="space-y-2 border-t border-border pt-3">
       <h4 className="text-sm font-semibold">{book.shortName} progress</h4>
       <div className="audit-progress-grid audit-completion-grid">

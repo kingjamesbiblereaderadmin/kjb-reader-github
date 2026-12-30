@@ -224,7 +224,7 @@ export default function BibleNamePronunciationTester() {
   const wordIndex=useMemo(()=>new Map(words.map(w=>[w.word,w])),[words]);
   const bulkPlan=useMemo(()=>bulkReading&&ready?bulkReadingPlan(wordIndex.get(bulkReading.word),marks,bulkReading):null,[bulkReading,wordIndex,marks,ready]);
   const laterCount=useMemo(()=>Object.values(marks).reduce((n,mark)=>n+Object.values(mark?.laterReviews||{}).filter(Boolean).length,0),[marks]);
-  const verificationRefs=useMemo(()=>new Set([...flagged,...draftModesByRef.keys(),...Object.keys(regenerated),...Object.keys(timingDrafts),...hastPendingRefs]),[flagged,draftModesByRef,regenerated,timingDrafts,hastPendingRefs]);
+  const verificationRefs=useMemo(()=>new Set([...flagged,...draftModesByRef.keys(),...Object.keys(regenerated),...Object.keys(timingDrafts).filter(ref=>timingDrafts[ref]===regenerated[ref]?.url),...hastPendingRefs]),[flagged,draftModesByRef,regenerated,timingDrafts,hastPendingRefs]);
   const bookProgress=useMemo(()=>auditBookProgress(BIBLE_BOOKS,units,words,marks,verificationRefs),[units,words,marks,verificationRefs]);
   const readBookInfo=BIBLE_BOOKS.find(b=>b.abbr===readBook);
   const readTerms=useMemo(()=>auditWordSearchTerms(readFilters.find),[readFilters.find]);
@@ -1457,7 +1457,7 @@ export default function BibleNamePronunciationTester() {
           <p className="text-sm font-semibold">Overall review progress</p>
           <p className="text-xs tabular-nums">{readOverall.done.toLocaleString()} / {readOverall.total.toLocaleString()} recordings fully reviewed · {readOverall.pending.toLocaleString()} remaining</p>
           <progress className="audit-ipa-progress" max={Math.max(1,readOverall.total)} value={readOverall.done} aria-label="Overall review progress for selected book or chapter"/>
-          <p className="text-xs text-muted-foreground">{readOverall.pendingVerses.toLocaleString()} verses still need review · {readOverall.later.toLocaleString()} recordings marked for later · {readOverall.excluded.toLocaleString()} pending recordings hidden by exclusions. Later and excluded counts may overlap. Filters do not change completion; every word occurrence must be reviewed.</p>
+          <p className="text-xs text-muted-foreground">{readOverall.pendingVerses.toLocaleString()} verses still need review · {readOverall.later.toLocaleString()} recordings marked for later · {readOverall.excluded.toLocaleString()} pending recordings hidden by exclusions. Later and excluded counts may overlap. Filters do not change completion; every word occurrence must be reviewed and any pending verification resolved.</p>
         </div>}
         {ready&&<p className="text-xs text-muted-foreground">{readUnits.length.toLocaleString()} matching recordings · {readHeard} listened to completion · {readFlagged} flagged during this session in the current filter. Listening alone does not approve a recording.</p>}
         {readUnits.length>1000&&<p className="text-xs text-muted-foreground">The recording selector lists the current chapter; Previous and Next traverse the full filtered scope.</p>}
