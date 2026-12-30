@@ -108,7 +108,7 @@ function StoreLinkRow({ href, fullLabel, shortLabel, icon, buttonClass, actionCl
   );
 
   if (!compact) {
-    return <div className="flex flex-wrap justify-center gap-2">{link}</div>;
+    return <div className="flex flex-wrap justify-center gap-2 mt-auto">{link}</div>;
   }
 
   const copy = async () => {
@@ -143,7 +143,7 @@ function StoreLinkRow({ href, fullLabel, shortLabel, icon, buttonClass, actionCl
   };
 
   return (
-    <div className="flex items-center justify-center gap-2">
+    <div className="flex items-center justify-center gap-2 mt-auto">
       {link}
       <button
         type="button"
@@ -200,21 +200,11 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
             stretchOpen
             className="border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950"
           >
-            <div className="font-sans text-xs text-emerald-800 dark:text-emerald-300 space-y-0.5 sm:min-h-[4.5rem]">
+            <div className="font-sans text-xs text-emerald-800 dark:text-emerald-300 space-y-0.5">
               <InstalledHereBadge show={current === 'android'} />
               <p className="font-semibold">Now available on Android</p>
-              <p>The full KJB for Android phones and tablets, with offline reading, straight from Google Play.</p>
+              <p>The full KJB with offline reading, straight from Google Play.</p>
             </div>
-            <StoreLinkRow
-              href={PLAY_STORE_URL}
-              fullLabel="Get it on Google Play"
-              shortLabel="Google Play"
-              icon={<ExternalLink className="w-4 h-4" />}
-              buttonClass="bg-emerald-600 text-white hover:bg-emerald-700"
-              actionClass="border-emerald-300 dark:border-emerald-700 bg-white/70 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50"
-              shareText="KJB Reader on Google Play"
-              compact={storeActions}
-            />
             <div className="w-full rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-white/70 dark:bg-emerald-950/40 px-3 py-2.5">
               <p className="font-sans text-xs font-semibold text-emerald-900 dark:text-emerald-200 mb-2">Features on Android</p>
               <ul className="space-y-1.5 font-sans text-xs text-emerald-800 dark:text-emerald-300 leading-relaxed list-disc pl-4 text-left">
@@ -245,6 +235,16 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
                 </li>
               </ul>
             </div>
+            <StoreLinkRow
+              href={PLAY_STORE_URL}
+              fullLabel="Get it on Google Play"
+              shortLabel="Google Play"
+              icon={<ExternalLink className="w-4 h-4" />}
+              buttonClass="bg-emerald-600 text-white hover:bg-emerald-700"
+              actionClass="border-emerald-300 dark:border-emerald-700 bg-white/70 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50"
+              shareText="KJB Reader on Google Play"
+              compact={storeActions}
+            />
           </OptionCard>
   );
 
@@ -283,15 +283,13 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
             <div className="w-full rounded-xl border border-sky-200 dark:border-sky-800/60 bg-white/70 dark:bg-sky-950/40 px-3 py-2.5">
               <p className="font-sans text-xs font-semibold text-sky-900 dark:text-sky-200 mb-2">Features on iPhone, iPad &amp; Mac</p>
               <ul className="space-y-1.5 font-sans text-xs text-sky-800 dark:text-sky-300 leading-relaxed list-disc pl-4 text-left">
-                <li>Read the complete 66-book Pure Cambridge Edition offline, with italics, paragraph marks and printed Bible headings preserved.</li>
-                <li>Search by keyword or Bible reference, including advanced search filters and whole-word matching.</li>
-                <li>Listen to the Bible, adjust playback speed and follow the highlighted text as it is read.</li>
-                <li>Save and highlight verses; adjust typeface, text size, colours and single- or multiple-column reading layouts.</li>
-                <li>Share, copy or print Bible passages and export the Bible to PDF, Word, RTF or plain text.</li>
-                <li>Open Gospel and Resources for salvation, Bible defence and study materials.</li>
+                <li>Read the full Pure Cambridge Edition offline, search by keyword or reference, and listen to the Bible.</li>
+                <li>Save verses with highlights and customise fonts, text size and reading layout.</li>
+                <li>Share, copy and print passages; export the Bible to PDF, Word, RTF or plain text.</li>
+                <li>Access Gospel, Resources and Bible defence materials.</li>
               </ul>
             </div>
-            <div className="w-full rounded-xl border border-sky-200 dark:border-sky-800/60 bg-white/70 dark:bg-sky-950/40 px-3 py-2.5">
+            <div className="w-full flex-1 flex flex-col rounded-xl border border-sky-200 dark:border-sky-800/60 bg-white/70 dark:bg-sky-950/40 px-3 py-2.5">
               <p className="font-sans text-xs font-semibold text-sky-900 dark:text-sky-200 mb-2">
                 Look up verses from any app
               </p>
@@ -321,28 +319,28 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
               id: 'watch', title: 'Get on Apple Watch', Icon: Watch, device: 'Apple Watch',
               description: 'Read, search and listen to the King James Bible on your wrist.',
               features: [
-                'Read all 66 books of the Pure Cambridge Edition offline, with title pages, Psalm superscriptions, stanza headings and Pauline colophons.',
-                'Browse the Old and New Testament, choose a book or chapter, and continue from your last saved reading position.',
-                'Search the Bible on your watch with whole-word and testament filters. Tap a result to open the matching verse.',
-                'Press and hold a verse or use the bookmark action to save it with a highlight colour. Reopen it from the Saved Verses list.',
-                'Listen from a selected verse using Apple Watch’s built-in voice, with playback highlighting to follow the text.',
-                'Use play, pause, previous and next chapter controls; adjust the reading speed or turn automatic chapter continuation on or off.',
-                'Access reader settings from the More menu, adjust app size and typeface, or return to the book selector and main menu.',
-                'Read the Gospel and Resources pages directly on your wrist, with links and reference material for further study.',
+                'All 66 books of the Pure Cambridge Edition, available offline.',
+                'Book and chapter navigation, with a saved reading position.',
+                'Read title pages, Psalm superscriptions, stanza headings and Pauline colophons.',
+                'Bible search with testament and whole-word filters; tap a result to read the passage.',
+                'Save verses with coloured highlights and return to them from Saved Verses.',
+                'Listen from a selected verse using the watch’s built-in voice, with playback highlighting.',
+                'Play, pause, change speed, navigate chapters or enable automatic chapter continuation.',
+                'Adjust app size and typeface, access the reader’s More menu, Gospel and Resources.',
               ],
             },
             {
               id: 'vision', title: 'Get on Apple Vision Pro', Icon: Glasses, device: 'Apple Vision Pro',
               description: 'Read, search and listen to the King James Bible in visionOS.',
               features: [
-                'Read all 66 books of the Pure Cambridge Edition offline in a native spatial reading interface, with printed Bible headings and title pages preserved.',
-                'Use the menu to browse the Old and New Testaments, open a book and choose a chapter without leaving the reader.',
-                'Search by word or reference using the built-in visionOS keyboard, with Shift, numbers, Delete, Clear and a dedicated Search key.',
-                'Filter search results by testament or whole words. Open a matching passage in the reader; results are view-only.',
-                'Listen using Apple Vision Pro’s built-in voice, with playback highlighting and automatic scrolling as the narration progresses.',
-                'Adjust reading speed, pause or resume, navigate chapters, and choose whether to continue automatically to the next chapter.',
-                'Change app size and typeface for comfortable reading, with a preview in Settings and direct size controls in the reader.',
-                'Read Gospel and Resources inside the native app, including Bible study materials and verified preacher information.',
+                'All 66 books of the Pure Cambridge Edition, available offline.',
+                'Native spatial reading interface with book and chapter navigation.',
+                'Read Testament title pages, Psalm superscriptions, stanza headings and Pauline colophons.',
+                'Bible search with a built-in keyboard, dedicated Search key, testament and whole-word filters.',
+                'View search results and open matching passages in the reader.',
+                'Listen using the device’s built-in voice, with playback highlighting and automatic scrolling.',
+                'Adjust playback speed and choose whether to continue automatically to the next chapter.',
+                'Adjust app size and typefaces, preview reading settings, and access Gospel and Resources.',
               ],
             },
           ].map(({ id, Icon, device, description, features }) => ({
@@ -374,23 +372,10 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
       stretchOpen
       className="border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950"
     >
-      <div className="font-sans text-xs text-sky-800 dark:text-sky-300 space-y-0.5 sm:min-h-[4.5rem]">
-        <p className="font-semibold">Now available on Apple devices</p>
-        <p>The full KJB offline on iPhone, iPad, Mac, Apple Watch and Apple Vision Pro.</p>
+      <div className="font-sans text-xs text-sky-800 dark:text-sky-300 space-y-0.5">
+        <p className="font-semibold">Available on Apple devices</p>
+        <p>Read the full Pure Cambridge Edition offline. Choose your device to see the features available in its version of KJB Reader.</p>
       </div>
-      <StoreLinkRow
-        href={APP_STORE_URL}
-        fullLabel="Download on the App Store"
-        shortLabel="App Store"
-        icon={<AppleIcon className="w-4 h-4" />}
-        buttonClass="bg-black text-white hover:bg-neutral-800"
-        actionClass="border-sky-300 dark:border-sky-700 bg-white/70 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/50"
-        shareText="KJB Reader on the App Store"
-        compact={storeActions}
-      />
-      <p className="font-sans text-xs leading-relaxed text-sky-800 dark:text-sky-300">
-        All Apple versions use the same App Store listing. Choose your device below to see its specific reading, listening and search features.
-      </p>
       <div className="w-full rounded-xl border border-sky-200 dark:border-sky-800/60 bg-white/50 dark:bg-sky-950/40 divide-y divide-sky-200 dark:divide-sky-800/60 overflow-hidden">
         {appleRows.map(({ id, title, Icon, content }) => {
           const expanded = activeAppleRow === id;
@@ -430,6 +415,16 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
           </ul>
         </div>
       )}
+      <StoreLinkRow
+        href={APP_STORE_URL}
+        fullLabel="Download on the App Store"
+        shortLabel="App Store"
+        icon={<AppleIcon className="w-4 h-4" />}
+        buttonClass="bg-black text-white hover:bg-neutral-800"
+        actionClass="border-sky-300 dark:border-sky-700 bg-white/70 dark:bg-sky-950/40 text-sky-800 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/50"
+        shareText="KJB Reader on the App Store"
+        compact={storeActions}
+      />
     </OptionCard>
   );
 
