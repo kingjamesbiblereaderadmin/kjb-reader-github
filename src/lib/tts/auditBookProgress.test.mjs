@@ -90,3 +90,23 @@ test('approved current recording disappears and navigation continues forward, ne
   assert.equal(selectBookReviewUnit(units,eligible.slice(0,1),'JUD:1:col'),undefined);
   assert.equal(selectBookReviewUnit(units,eligible,'').ref,eligible[0].ref);
 });
+test('whole-verse approval increments completion immediately, but a later flag or pending verification prevents completion',async()=>{
+  const {planUnitApproval,planUnitLater}=await import('./wordAudit.js');
+  const {applyReviewEvent}=await import('./wordAuditEvents.js');
+  const unit=units.find(u=>u.ref===ref);
+  const apply=(marks,events)=>events.reduce((state,event)=>applyReviewEvent(state,{word:event.word,action:event.action,...event.payload}),marks);
+  const initial=apply({},planUnitApproval(index,unit,{}).events);
+  const completed=auditBookProgress(books,units,words,initial);
+  assert.equal(completed.overall.verses.done,1);
+  assert.equal(completed.byUnit.get(ref).remaining,0);
+  const flagged=apply(initial,planUnitLater(index,unit,initial,true));
+  const attempted=apply(flagged,planUnitApproval(index,unit,flagged).events);
+  assert.equal(auditBookProgress(books,units,words,attempted).overall.verses.done,0);
+  const pending=auditBookProgress(books,units,words,initial,new Set([ref]));
+  assert.equal(pending.overall.verses.done,0);
+  assert.equal(pending.byUnit.get(ref).verificationPending,true);
+  assert.equal(auditReviewScopeProgress([unit],pending).done,0);
+  assert.deepEqual(filterBookReviewUnits([unit],words,initial,{status:'completed',byUnit:pending.byUnit}),[]);
+  assert.deepEqual(filterBookReviewUnits([unit],words,initial,{status:'unmarked',byUnit:pending.byUnit}),[unit]);
+  assert.equal(auditBookProgress(books,units,words,initial).overall.verses.done,1);
+});

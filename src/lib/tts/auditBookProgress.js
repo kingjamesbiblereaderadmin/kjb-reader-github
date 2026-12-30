@@ -3,10 +3,12 @@ import {auditReviewRefs} from './verseIpaReview.js';
 
 const tally=()=>({total:0,passed:0,fixes:0,remaining:0});
 const add=(a,b)=>{for(const key of ['total','passed','fixes','remaining'])a[key]+=b[key];};
-const complete=p=>!!p?.total&&!p.remaining;
+export const auditRecordingComplete=p=>!!p?.total&&!p.remaining&&!p.verificationPending;
+const complete=auditRecordingComplete;
 const summary=()=>({...tally(),books:{done:0,total:0},chapters:{done:0,total:0},verses:{done:0,total:0},recordings:{done:0,total:0}});
 const record=(p,u,t)=>{
   add(p,t);
+  if(t.verificationPending)p.verificationPending=(p.verificationPending||0)+1;
   p.recordings.total++;if(complete(t))p.recordings.done++;
   if(u.verse>0){p.verses.total++;if(complete(t))p.verses.done++;}
 };
@@ -15,7 +17,7 @@ export const auditChapterKey=unit=>bookKey(unit)+':'+unit.chapter;
 
 // All denominators come from the unfiltered inventory. Iterate the printed
 // occurrence index once; a fix (including a respell) counts just like a pass.
-export function auditBookProgress(books,units,words,marks={}){
+export function auditBookProgress(books,units,words,marks={},verificationRefs=new Set()){
   const byUnit=new Map(units.map(u=>[u.ref,tally()])),laterByUnit=new Map();
   for(const row of words){
     const mark=marks[row.word];
@@ -27,6 +29,7 @@ export function auditBookProgress(books,units,words,marks={}){
       p[result==='pass'?'passed':result==='fix'?'fixes':'remaining']++;
     }
   }
+  for(const ref of verificationRefs){const p=byUnit.get(ref);if(p)p.verificationPending=true;}
   const overall=summary(),byBook=new Map(),byChapter=new Map();
   for(const book of books){
     const p=summary();p.books.total=1;p.chapters.total=book.chapters;
@@ -99,9 +102,9 @@ export function filterBookReviewUnits(units,rows,marks,{status='all',excludedRef
     if(matchingTerms&&!matchingTerms.has(u.ref))return false;
     const p=candidates.get(u.ref);if(!p?.total)return false;
     if(status==='later')return laterRefs.has(u.ref);
-    if(status==='unmarked')return p.remaining>0;
     const full=byUnit?.get(u.ref)||p;
-    if(status==='partial')return p.remaining>0&&full.remaining<full.total;
+    if(status==='unmarked')return p.remaining>0||!!full.verificationPending;
+    if(status==='partial')return (p.remaining>0||full.verificationPending)&&full.remaining<full.total;
     if(status==='completed')return complete(full);
     if(status==='fix')return p.fixes>0;
     return true;
