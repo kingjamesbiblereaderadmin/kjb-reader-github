@@ -1055,9 +1055,9 @@ export default function BibleNamePronunciationTester() {
         if(!recordBatch(plan.events.filter(event=>!completed.has(event.payload.verse.ref))))throw new Error('Could not reopen the prior decisions; no recording was changed.');
         saveBulkReading(HAST_ONCE);
         const result=await runHastOnce({plan,store,invoke:payload=>base44.functions.invoke('testPronunciation',payload),
-          schedule:(work,payload,label)=>mediaQueue.run(work,{priority:'background',paused:()=>hastPause.current,
+          schedule:(work,payload,label)=>mediaQueue.run(()=>{setHastRun(old=>({...old,phase:label,ref:payload.ref}));return work();},{priority:'background',paused:()=>hastPause.current,
             canRun:()=>!protectedAuditRefs.current.has(payload.ref)&&!regenInFlight.current,
-            onWait:()=>setHastRun(old=>old?.phase==='Waiting for manual review or generation'?old:{...old,ref:payload.ref,phase:'Waiting for manual review or generation'})}).then(result=>{setHastRun(old=>({...old,phase:label,ref:payload.ref}));return result;}),
+            onWait:()=>setHastRun(old=>old?.phase==='Waiting for manual review or generation'?old:{...old,ref:payload.ref,phase:'Waiting for manual review or generation'})}),
           record:(decisions,published)=>{
             if(!recordBatch(decisions))return false;
             rememberAuditRecording(published.ref,published.url);invalidateSavedAuditRecording(published.ref);

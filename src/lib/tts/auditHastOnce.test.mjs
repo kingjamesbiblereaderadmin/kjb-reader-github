@@ -36,3 +36,19 @@ test('publication receipt survives review save failure; retry saves marks withou
   const result=await runHastOnce({plan,store,invoke,delay:async()=>{},record:()=>true});
   assert.equal(result.done,1);assert.deepEqual(calls,['synthesize','measure','apply']);
 });
+test('manual edits to completed verses are not overwritten on a resumed one-time batch',async()=>{
+  const store=memory();let ledger=[];
+  store.loadCompleted=async()=>ledger;
+  store.saveCompleted=async data=>{ledger=data;};
+  const invoke=async p=>p.action==='synthesize'?base:p.action==='measure'?{...base,token:'signed',timing}:receipt;
+  const result=await runHastOnce({plan,store,invoke,delay:async()=>{},record:()=>true});
+  assert.equal(result.done,1);assert.deepEqual(ledger,[v.ref]);
+  let called=false;
+  const resumed=await runHastOnce({plan,store,delay:async()=>{},invoke:()=>{called=true;throw Error('must not replace manual edit');},record:()=>false});
+  assert.equal(resumed.done,1);assert.equal(called,false);
+});
+test('a newer manual publication causes a deferred conflict rather than replacing its audio',async()=>{
+  const store=memory();
+  const result=await runHastOnce({plan,store,delay:async()=>{},invoke:p=>{if(p.action==='synthesize')return base;if(p.action==='measure')return {...base,token:'signed',timing};throw Object.assign(Error('Verse changed'),{response:{status:409}});},record:()=>false});
+  assert.equal(result.done,0);assert.equal(result.notes[0].kind,'conflict');assert.equal(await store.load(),undefined);
+});
