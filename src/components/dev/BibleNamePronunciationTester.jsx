@@ -42,6 +42,7 @@ import AuditBookFilters from '@/components/dev/AuditBookFilters';
 import AuditBookProgress from '@/components/dev/AuditBookProgress';
 import {auditBookProgress,auditReviewScopeProgress,filterBookReviewUnits,selectBookReviewUnit,auditChapterKey} from '@/lib/tts/auditBookProgress';
 import {bulkReadingPlan} from '@/lib/tts/auditBulkReading';
+import {HAST_ONCE,runHastOnce,hastTrialStore} from '@/lib/tts/auditHastOnce';
 import './wordAudit.css';
 
 const PAGE_SIZE = 20;
@@ -140,6 +141,9 @@ export default function BibleNamePronunciationTester() {
     return grouped;
   },[readingModes]);
   const [copiedReading,setCopiedReading]=useState(null);
+  const [hastRun,setHastRun]=useState(null);
+  const hastPause=useRef(false);
+  const hastRunning=useRef(false);
   const [bulkReading,setBulkReading]=useState(()=>{try{return JSON.parse(localStorage.getItem('kjb-audit-bulk-reading'))||null;}catch{return null;}});
   const saveBulkReading=reading=>{setBulkReading(reading);try{if(reading)localStorage.setItem('kjb-audit-bulk-reading',JSON.stringify(reading));else localStorage.removeItem('kjb-audit-bulk-reading');}catch{}};
   const [clipSelection,setClipSelection]=useState(null);
@@ -1022,6 +1026,39 @@ export default function BibleNamePronunciationTester() {
     if(plan.remaining.length)openBulkTarget(plan,plan.remaining[0]);
     else setStatus('All occurrences already have this reading saved.');
   };
+  const runAutomaticHast=async()=>{
+    if(!ready||applying||regenActive||hastRunning.current)return;
+    const plan=bulkReadingPlan(wordIndex.get('hast'),marks,HAST_ONCE);
+    if(!plan?.remaining.length)return;
+    if(!window.confirm('Run the one-time authorized hast /hæst/ correction automatically? '+plan.remaining.length.toLocaleString()+' recordings remain. Previously approved occurrences will be reopened, regenerated with Ryan Dragon HD, measured and published only with valid timings. Azure generation and timestamp usage apply. No individual listening approval is required for this one-time batch.'))return;
+    hastRunning.current=true;hastPause.current=false;setApplying('hast-once');
+    player.stop();wordReplay.stop();
+    setHastRun({done:plan.done,total:plan.total,phase:'Preparing',ref:''});
+    try{
+      const me=await base44.auth.me();
+      if(me?.role!=='admin'||!me.id)throw new Error('Admin sign-in required.');
+      const work=async()=>{
+        const store=hastTrialStore(me.id);
+        const retained=await store.load();
+        // A previous publication and audit save may have completed just
+        // before the browser closed, leaving only the receipt in storage.
+        if(retained?.published&&!plan.remaining.some(g=>g.ref===retained.ref))await store.clear();
+        if(!recordBatch(plan.events))throw new Error('Could not reopen the prior decisions; no recording was changed.');
+        saveBulkReading(HAST_ONCE);
+        const result=await runHastOnce({plan,store,invoke:payload=>base44.functions.invoke('testPronunciation',payload),
+          record:(decisions,published)=>{
+            if(!recordBatch(decisions))return false;
+            rememberAuditRecording(published.ref,published.url);invalidateSavedAuditRecording(published.ref);
+            setAudioRevisions(old=>({...old,[published.ref]:published.url}));return true;
+          },onProgress:progress=>setHastRun(progress),shouldPause:()=>hastPause.current});
+        setHastRun({done:result.done,total:plan.total,phase:result.paused?'Paused':'Complete · all occurrences fixed',ref:''});
+        setStatus(result.paused?'Hast batch paused; resume when ready.':'Hast batch complete. All matching occurrences have been pushed with checked timings.');
+      };
+      if(navigator.locks?.request)await navigator.locks.request('kjb-hast-once-'+me.id,{ifAvailable:true},async lock=>{if(!lock)throw new Error('The hast batch is already running in another tab.');await work();});
+      else await work();
+    }catch(error){setHastRun(old=>({...old,phase:'Stopped · '+(error.response?.data?.error||error.message||'Unknown error')}));setStatus('Hast batch stopped safely. Published recordings remain saved. Resume to retry the retained take.');}
+    finally{hastRunning.current=false;setApplying('');}
+  };
   const renderWordEditor=({row,index,key:rowKey,extra,temporaryScope,temporaryKey},anchorKey,recordingEvidence,recordingPhase,acoustic,trialActive)=>{
     const verse=row.refs[index],draftKey=row.word+'|'+occurrenceKey(verse);
     const replayKey=draftKey+'|'+(audioRevisions[verse.ref]||'');
@@ -1315,7 +1352,16 @@ export default function BibleNamePronunciationTester() {
           <div className="flex flex-wrap gap-2">{bulkPlan.remaining.length>0&&<button type="button" className={primaryButton} disabled={!!applying||!!regenActive} onClick={()=>openBulkTarget(bulkPlan,bulkPlan.remaining[0])}>Open next pending recording</button>}
           <button type="button" className={button} disabled={!!applying||!!regenActive} onClick={()=>saveBulkReading(null)}>Close batch view</button></div>
           <p className="text-xs text-muted-foreground">Every occurrence is included, even outside filters. The same word in one recording is tried together; each recording needs listening and checked timestamps before publishing.</p></>:<p className="text-xs text-muted-foreground">Enter IPA or a respelling in any word editor and choose Apply Bible-wide. Previous approvals can be reopened without replacing saved audio until the new take is pushed.</p>}
-        {(!bulkReading||bulkReading.word!=='hast')&&wordIndex.has('hast')&&<button type="button" className={primaryButton} disabled={!!applying||!!regenActive} onClick={()=>startBulkReading(wordIndex.get('hast'),{mode:'ipa',value:'hæst'})}>Prepare hast /hæst/ · all occurrences</button>}
+        {wordIndex.has('hast')&&<div className="space-y-2 border-t border-border pt-2">
+          <p className="text-sm font-medium">One-time automatic hast /hæst/ correction</p>
+          {hastRun&&<div role="status" className="space-y-1 text-xs">
+            <p>{hastRun.phase}{hastRun.ref?' · '+hastRun.ref:''}</p>
+            <p className="tabular-nums">{hastRun.done.toLocaleString()} / {hastRun.total.toLocaleString()} occurrences pushed</p>
+            <progress className="audit-ipa-progress" max={Math.max(1,hastRun.total)} value={hastRun.done} aria-label="One-time hast recording progress"/>
+          </div>}
+          {applying==='hast-once'?<button type="button" className={button} onClick={()=>{hastPause.current=true;setStatus('Pausing after the current safe step…');}}>Pause batch</button>:<button type="button" className={primaryButton} disabled={!!applying||!!regenActive||(bulkReading?.word==='hast'&&bulkPlan?.remaining.length===0)} onClick={runAutomaticHast}>Start / resume one-time automatic batch</button>}
+          <p className="text-xs text-muted-foreground">Keep this tab open while the finite batch runs. Published verses are saved immediately; resume after interruption. No ongoing automatic job is created.</p>
+        </div>}
       </div>}
       <AuditBookProgress progress={bookProgress} ready={ready} book={sectionMode?readBookInfo:null} chapter={readChapter}/>
       <button type="button" className={button+' audit-mark-later'} disabled={!ready||!!applying||!!regenActive} onClick={()=>changeView(()=>{setAuditTab('review');setShow('later');setCategory('all');setExcludedCategories([]);setFind('');setReference('');setSection('all');setSectionText('');setPickedRef('');setAfter('');setWordCursor({word:'',index:0});setPage(0);})}>Marked for later ({laterCount.toLocaleString()})</button>
