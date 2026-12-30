@@ -4,6 +4,7 @@ import { useInstallPrompt, PLAY_STORE_URL, isNativeAndroidApp } from '@/hooks/us
 import { isNativeAndroid } from '@/lib/isNativeAndroid';
 import { isNativeIos } from '@/lib/isNativeIos';
 import { isAppleStoreApp } from '@/lib/isAppleStoreApp';
+import './GetAppOptions.css';
 
 const TWA_FLAG_KEY = 'kjb-twa-app';
 
@@ -234,6 +235,26 @@ export function InstallOptionCards({ onWebInstallFallback, playOnly = false, sto
                   Don't see that option? It may already work automatically. Play Store version only.
                 </li>
               </ul>
+              <div className="kjb-android-spare">
+                <div className="h-full flex flex-col justify-evenly text-left font-sans text-xs leading-relaxed text-emerald-800 dark:text-emerald-300">
+                  <div className="kjb-android-tip border-t border-emerald-200 dark:border-emerald-800/60 pt-2">
+                    <p className="font-semibold">Find a passage quickly</p>
+                    <p>Try a reference such as John 3:16, or search for a word when you cannot remember where it appears.</p>
+                  </div>
+                  <div className="kjb-android-tip border-t border-emerald-200 dark:border-emerald-800/60 pt-2">
+                    <p className="font-semibold">Keep verses close at hand</p>
+                    <p>Save and highlight passages you want to revisit during personal study or church services.</p>
+                  </div>
+                  <div className="kjb-android-tip border-t border-emerald-200 dark:border-emerald-800/60 pt-2">
+                    <p className="font-semibold">Read comfortably</p>
+                    <p>Adjust the typeface, text size and reading layout to suit smaller phones or larger tablets.</p>
+                  </div>
+                  <div className="kjb-android-tip border-t border-emerald-200 dark:border-emerald-800/60 pt-2">
+                    <p className="font-semibold">Take the Bible with you</p>
+                    <p>Read all 66 books offline, whether travelling, studying or away from an internet connection.</p>
+                  </div>
+                </div>
+              </div>
             </div>
             <StoreLinkRow
               href={PLAY_STORE_URL}
