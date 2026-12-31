@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {buildWordList,verseMark,savedVerseMark,isReviewLater} from './wordAudit.js';
+import {planPceNameReview} from './auditNameReview.js';
+import {replayReviewEvents} from './wordAuditEvents.js';
+import {readFileSync} from 'node:fs';
+const categories=JSON.parse(readFileSync(new URL('./auditCategories.json',import.meta.url)));
+test('contextual names include only actual name occurrences and retain prior corrections',()=>{
+ const examples=[
+ ['ACT:12:12','John whose surname was Mark; mark the words.'],
+ ['2SA:13:28','Mark ye now.'],
+ ['GEN:13:5','Lot cast a lot.'],
+ ['1CH:2:46','Ephah and an ephah.'],
+ ['JOS:19:38','Iron and iron.'],
+ ['JOB:28:2','Iron is taken out of the earth.'],
+ ['2KI:14:7','Selah was taken.'],
+ ['PSA:3:2','Selah.'],
+ ['PSA:119:h121','AIN'],
+ ['NUM:34:11','Ain'],
+ ];
+ const rows=buildWordList([],{},null,examples.map(([ref,text])=>({ref,text,book:'Test',chapter:1,verse:1})));
+ const {entries,occurrences}=planPceNameReview(rows,categories);
+ assert.deepEqual(entries.mark,['ACT:12:12#1']);
+ assert.deepEqual(entries.lot,['GEN:13:5#1']);
+ assert.deepEqual(entries.ephah,['1CH:2:46#1']);
+ assert.deepEqual(entries.iron,['JOS:19:38#1']);
+ assert.deepEqual(entries.selah,['2KI:14:7#1']);
+ assert.deepEqual(entries.ain,['NUM:34:11#1']);
+ assert.equal(occurrences,7);
+ const earlier={id:'one',word:'mark',action:'occurrence',verse:{ref:'ACT:12:12',occurrence:1,label:'Acts 12:12'},result:'fix',ipa:'mɑːk',reviewedAt:'2026-12-30T00:00:00Z'};
+ const batch={id:'two',word:'__pce_names__',action:'nameLaterBatch',entries,reviewedAt:'2026-12-31T00:00:00Z'};
+ const later={id:'three',word:'mark',action:'versePass',verse:{ref:'ACT:12:12'},reviewedAt:'2026-12-31T01:00:00Z'};
+ const {marks}=replayReviewEvents([batch,earlier,later,batch]);
+ assert.equal(savedVerseMark(marks.mark,'ACT:12:12',1).ipa,'mɑːk');
+ assert.equal(verseMark(marks.mark,'ACT:12:12',1).result,'unmarked');
+ assert.equal(isReviewLater(marks.mark,'ACT:12:12',2),false);
+ assert.equal(verseMark(marks.mark,'ACT:12:12',2).result,'pass');
+ assert.equal(isReviewLater(marks.mark,'2SA:13:28',1),false);
+ const resolved=replayReviewEvents([earlier,batch,later,{id:'four',word:'mark',action:'later',later:false,verse:{ref:'ACT:12:12',occurrence:1},reviewedAt:'2026-12-31T02:00:00Z'}]).marks;
+ assert.equal(isReviewLater(resolved.mark,'ACT:12:12',1),false);
+ assert.equal(verseMark(resolved.mark,'ACT:12:12',1).ipa,'mɑːk');
+});
