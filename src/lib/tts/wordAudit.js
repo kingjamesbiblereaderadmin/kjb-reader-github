@@ -178,13 +178,14 @@ export function planUnitApproval(words,unit,marks={},includeLater=false){
   const byWord=words instanceof Map?words:new Map(words.map(w=>[w.word,w]));
   const events=[];
   let total=0,remaining=0,flagged=0;
+  const onlyLater=includeLater==='flagged-only';
   for(const [word,count] of counts){
     const occurrences=byWord.get(word)?.refs.filter(v=>v.ref===unit.ref)||[];
     if(occurrences.length!==count||occurrences.some((v,i)=>v.occurrence!==i+1))return null;
     total+=count;
     const later=occurrences.filter(v=>isReviewLater(marks[word],unit.ref,v.occurrence));
     flagged+=includeLater?0:later.length;
-    const pending=occurrences.filter(v=>!['pass','fix'].includes(verseMark(marks[word],unit.ref,v.occurrence)?.result)&&(includeLater||!isReviewLater(marks[word],unit.ref,v.occurrence)));
+    const pending=occurrences.filter(v=>!['pass','fix'].includes(verseMark(marks[word],unit.ref,v.occurrence)?.result)&&(onlyLater?isReviewLater(marks[word],unit.ref,v.occurrence):includeLater||!isReviewLater(marks[word],unit.ref,v.occurrence)));
     remaining+=pending.length;
     if(later.length){
       for(const v of pending)events.push({word,action:'occurrence',payload:{verse:{ref:v.ref,label:v.label,book:v.book,chapter:v.chapter,verse:v.verse,occurrence:v.occurrence,occurrenceCount:v.occurrenceCount},result:'pass',ipa:''}});

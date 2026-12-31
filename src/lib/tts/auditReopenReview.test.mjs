@@ -62,3 +62,21 @@ test('unreviewed flagged token is not silently approved by pass all or pass vers
  assert.equal(verseMark(marks.love,unit.ref,1).result,'unmarked');
  assert.equal(verseMark(marks.love,unit.ref,2).result,'pass');
 });
+test('approve all except flagged works on a mixed verse even when reviewing later flags',()=>{
+ const marks=applyReviewEvent({love:{occurrences:{'GEN:1:1#1':{result:'fix',ipa:'lʌv'}}}},{word:'love',action:'later',verse:love.refs[0],later:true});
+ const normal=planUnitApproval(index,unit,marks);
+ assert.equal(normal.remaining,2);
+ assert.equal(normal.flagged,1);
+ const reviewed=apply(marks,normal.events);
+ assert.equal(verseMark(reviewed.a,unit.ref,1).result,'pass');
+ assert.equal(verseMark(reviewed.love,unit.ref,2).result,'pass');
+ assert.equal(verseMark(reviewed.love,unit.ref,1).later,true);
+ assert.equal(savedVerseMark(reviewed.love,unit.ref,1).ipa,'lʌv');
+ const flaggedOnly=planUnitApproval(index,unit,marks,'flagged-only');
+ assert.equal(flaggedOnly.remaining,1);
+ const explicit=apply(marks,flaggedOnly.events);
+ assert.equal(verseMark(explicit.love,unit.ref,1).result,'fix');
+ assert.equal(verseMark(explicit.love,unit.ref,1).later,undefined);
+ assert.equal(verseMark(explicit.a,unit.ref,1),undefined);
+ assert.equal(verseMark(explicit.love,unit.ref,2),undefined);
+});
