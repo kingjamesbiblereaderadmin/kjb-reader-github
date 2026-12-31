@@ -40,3 +40,10 @@ test('contextual names include only actual name occurrences and retain prior cor
  assert.equal(isReviewLater(resolved.mark,'ACT:12:12',1),false);
  assert.equal(verseMark(resolved.mark,'ACT:12:12',1).ipa,'mɑːk');
 });
+test('server UTC timestamps make the backtrack follow old approvals even on non-UTC devices',async()=>{
+ const {withAccountReviewTime}=await import('./auditReviewTime.js');
+ const event=withAccountReviewTime({id:'batch',action:'nameLaterBatch',word:'__pce_names__',entries:{mark:['ACT:12:12#1']}},'2026-12-31T21:21:44.546000');
+ assert.equal(event.accountSavedAt,'2026-12-31T21:21:44.546Z');
+ const old={id:'old',action:'occurrence',word:'mark',result:'pass',verse:{ref:'ACT:12:12',occurrence:1},reviewedAt:'2026-12-31T21:15:40Z'};
+ assert.equal(isReviewLater(replayReviewEvents([event,old]).marks.mark,'ACT:12:12',1),true);
+});
