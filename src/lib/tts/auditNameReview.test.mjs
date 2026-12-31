@@ -47,3 +47,15 @@ test('server UTC timestamps make the backtrack follow old approvals even on non-
  const old={id:'old',action:'occurrence',word:'mark',result:'pass',verse:{ref:'ACT:12:12',occurrence:1},reviewedAt:'2026-12-31T21:15:40Z'};
  assert.equal(isReviewLater(replayReviewEvents([event,old]).marks.mark,'ACT:12:12',1),true);
 });
+
+test('heteronym backtrack reopens exact occurrences without erasing earlier IPA or passing neighbours',async()=>{
+ const {withAccountReviewTime}=await import('./auditReviewTime.js');
+ const old={id:'old-h',word:'cursed',action:'occurrence',verse:{ref:'GEN:3:14',occurrence:1},result:'fix',ipa:'kɜːst',reviewedAt:'2026-12-30T00:00:00Z'};
+ const h=withAccountReviewTime({id:'new-h',word:'__pce_heteronyms__',action:'heteronymLaterBatch',entries:{cursed:['GEN:3:14#1','GEN:4:11#1'],blessed:['GEN:1:22#1']},tokens:2},'2026-12-31T22:00:00');
+ const {marks}=replayReviewEvents([h,old,{id:'pass-h',word:'cursed',action:'versePass',verse:{ref:'GEN:3:14'},reviewedAt:'2026-12-31T22:01:00Z'}]);
+ assert.equal(isReviewLater(marks.cursed,'GEN:3:14',1),true);
+ assert.equal(savedVerseMark(marks.cursed,'GEN:3:14',1).ipa,'kɜːst');
+ assert.equal(verseMark(marks.cursed,'GEN:3:14',1).result,'unmarked');
+ assert.equal(isReviewLater(marks.blessed,'GEN:1:22',1),true);
+ assert.equal(isReviewLater(marks.cursed,'GEN:3:14',2),false);
+});

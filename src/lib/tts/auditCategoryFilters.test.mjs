@@ -132,3 +132,12 @@ test('category preview projection preserves canonical occurrence numbers and uni
   const matcher=(row,include,exclude=[],list=new Set(),v)=>classify(row,include,exclude,list,{candidates:new Set(['lot'])},v);
   assert.deepEqual([...auditExcludedUnitRefs(words,['candidates'],matcher)],[]);
 });
+
+test('dedicated heteronym and syllable variant category includes requested words without sweeping every short word',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const source=JSON.parse(readFileSync(new URL('./auditCategories.json',import.meta.url)));
+ const matches=createAuditCategoryMatcher(source);
+ for(const term of ['liveth','cursed','blessed','accursed','learned','aged','bow','wind','wound','read','lead','hour','fire'])assert.equal(matches(word(term),'heteronyms'),true,term);
+ for(const term of ['a','the','and','mark','i','table'])assert.equal(matches(word(term),'heteronyms'),false,term);
+ assert.deepEqual(validExcludedCategories(['heteronyms']),['heteronyms']);
+});
