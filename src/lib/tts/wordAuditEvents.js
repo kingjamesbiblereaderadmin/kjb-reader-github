@@ -4,6 +4,19 @@ import {auditEventTime} from './auditReviewTime.js';
 // Append-only events: retries of the same operation and simultaneous browser
 // tabs cannot overwrite an older word-wide record with a stale snapshot.
 export function applyReviewEvent(marks,event,mutable=false) {
+  // Narrow an earlier automated review batch, without rewriting history or
+  // changing previous approvals. Later individual flags still replay normally.
+  if(event?.action==='clearLaterBatch'&&event.word==='__pce_later_clear__'){
+    const next=mutable?marks:{...marks};
+    for(const [word,keys] of Object.entries(event.entries||{})){
+      const old=next[word];
+      if(!old?.laterReviews||!Array.isArray(keys))continue;
+      const laterReviews={...old.laterReviews};
+      for(const key of keys)if(typeof key==='string')delete laterReviews[key];
+      next[word]={...old,laterReviews};
+    }
+    return next;
+  }
   // One compact append-only event can defer many exact printed occurrences.
   // It never converts, deletes or overwrites an existing pronunciation fix.
   if((event?.action==='nameLaterBatch' && event.word==='__pce_names__')||(event?.action==='heteronymLaterBatch' && event.word==='__pce_heteronyms__')){

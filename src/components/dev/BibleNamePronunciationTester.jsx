@@ -1411,8 +1411,8 @@ export default function BibleNamePronunciationTester() {
           {[['review','Review',Headphones],['readthrough','Chapter / book',Play],['history','History & progress',History]].map(([value,label,Icon])=><button type="button" key={value} aria-pressed={auditTab===value} onClick={()=>{if(value===auditTab)return;changeView(()=>{setAuditTab(value);setHeard(new Set());setFlagged(new Set());setReadCursor('');setReadRevisit(false);});}} className={'audit-tab '+(auditTab===value?'audit-tab-selected':'')}><Icon className="h-4 w-4"/>{label}</button>)}
         </div>
       </header>
-      <WordAuditProgress words={words} marks={marks} ready={ready}/>
-      {ready&&<div className="audit-progress-card space-y-2">
+      <WordAuditProgress words={words} marks={marks} ready={ready}><AuditBookProgress progress={bookProgress} ready={ready} book={sectionMode?readBookInfo:null} chapter={readChapter} embedded/></WordAuditProgress>
+      {ready&&bulkPlan&&<div className="audit-progress-card space-y-2">
         <h3 className="text-sm font-semibold">Bible-wide pronunciation batch</h3>
         {bulkPlan?<><p className="text-sm font-medium">{bulkReading.word} → {bulkReading.mode==='ipa'?'/'+bulkReading.value+'/':bulkReading.value}</p>
           <p className="text-xs tabular-nums">{bulkPlan.done.toLocaleString()} / {bulkPlan.total.toLocaleString()} occurrences fixed · {bulkPlan.remaining.length.toLocaleString()} recordings remaining</p>
@@ -1420,25 +1420,7 @@ export default function BibleNamePronunciationTester() {
           <div className="flex flex-wrap gap-2">{bulkPlan.remaining.length>0&&<button type="button" className={primaryButton} disabled={hastBackgroundActive||!!applying||!!regenActive} onClick={()=>openBulkTarget(bulkPlan,bulkPlan.remaining[0])}>Open next pending recording</button>}
           <button type="button" className={button} disabled={!!applying||!!regenActive} onClick={()=>saveBulkReading(null)}>Close batch view</button></div>
           <p className="text-xs text-muted-foreground">Every occurrence is included, even outside filters. The same word in one recording is tried together; each recording needs listening and checked timestamps before publishing.</p></>:<p className="text-xs text-muted-foreground">Enter IPA or a respelling in any word editor and choose Apply Bible-wide. Previous approvals can be reopened without replacing saved audio until the new take is pushed.</p>}
-        {wordIndex.has('hast')&&<div className="space-y-2 border-t border-border pt-2">
-          <p className="text-sm font-medium">One-time automatic hast /hæst/ correction</p>
-          {hastRun&&<div role="status" className="space-y-1 text-xs">
-            <p>{hastRun.phase}{hastRun.ref?' · '+hastRun.ref:''}</p>
-            <p className="tabular-nums">{hastRun.done.toLocaleString()} / {hastRun.total.toLocaleString()} occurrences processed successfully</p>
-            <progress className="audit-ipa-progress" max={Math.max(1,hastRun.total)} value={hastRun.done} aria-label="One-time hast recording progress"/>
-          </div>}
-          {hastNotes.length>0&&<details className="rounded-md border border-border p-2 text-xs">
-            <summary className="cursor-pointer font-medium">{hastNotes.length.toLocaleString()} recordings to review later</summary>
-            <p className="my-2 text-muted-foreground">Not published or counted as fixed. The existing audio is still available.</p>
-            <div className="max-h-64 overflow-auto space-y-2">{hastNotes.map(note=><div key={note.ref} className="border-b border-border pb-2"><p className="font-medium">{note.label} · hast {note.occurrences.map(n=>'#'+n).join(', ')}</p><p>{note.reason}</p></div>)}</div>
-            <button type="button" className={button} onClick={()=>navigator.clipboard.writeText(hastNotes.map(n=>n.label+' ('+n.ref+') · hast '+n.occurrences.join(', ')+': '+n.reason).join('\n')).then(()=>setStatus('Unmapped references copied.')).catch(()=>setStatus('Could not copy. Select the references manually.'))}>Copy review list</button>
-          </details>}
-          {hastBackgroundActive?<button type="button" className={button} onClick={()=>{hastPause.current=true;setHastRun(old=>({...old,phase:'Pausing after the current safe step…'}));}}>Pause batch</button>:<button type="button" className={primaryButton} disabled={!!applying||!!regenActive||(bulkReading?.word==='hast'&&bulkPlan?.remaining.length===0)} onClick={runAutomaticHast}>Start / resume one-time automatic batch</button>}
-          <button type="button" className={button} disabled={!!applying||!!regenActive} onClick={()=>changeView(()=>{setAuditTab('review');setAfter('');setStartDraft('');setWordCursor({word:'',index:0});setFind('hast');setMatchWord(true);setReference('');setSection('all');setSectionText('');setPickedRef('');setCategory('all');setExcludedCategories([]);setShow('fix');setPage(0);})}>Review / edit completed hast occurrences</button>
-          <p className="text-xs text-muted-foreground">Continue reviewing and generating in this tab while the batch runs. Manual requests for other verses take priority. Verses awaiting the batch are read-only until regenerated and pushed; skipped verses can be corrected after the batch finishes. Completed occurrences can be edited again and the batch will not overwrite them on resume. Keep Word Audit open; closing it pauses future work. Unmappable verses are listed for later.</p>
-        </div>}
       </div>}
-      <AuditBookProgress progress={bookProgress} ready={ready} book={sectionMode?readBookInfo:null} chapter={readChapter}/>
       <button type="button" className={button+' audit-mark-later'} disabled={!ready||!!applying||!!regenActive} onClick={()=>changeView(()=>{setAuditTab('review');setShow('later');setCategory('all');setExcludedCategories([]);setFind('');setReference('');setSection('all');setSectionText('');setPickedRef('');setAfter('');setWordCursor({word:'',index:0});setPage(0);})}>Marked for later ({laterCount.toLocaleString()})</button>
       <div className="audit-sync"><span role="status">{syncStatus}</span><button type="button" className={button} onClick={retry}><RefreshCw className="w-3.5 h-3.5"/>Retry sync</button></div>
   </>;

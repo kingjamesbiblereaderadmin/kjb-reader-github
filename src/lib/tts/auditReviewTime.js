@@ -15,7 +15,7 @@ export function auditEventTime(event){
 export function withAccountReviewTime(event,createdDate){
   // Base44's UTC entity timestamps may omit the zone. The backtrack must
   // replay after earlier approvals on every device, regardless of locale.
-  const source=['nameLaterBatch','heteronymLaterBatch'].includes(event.action)&&typeof createdDate==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(createdDate)?createdDate+'Z':createdDate;
+  const source=['nameLaterBatch','heteronymLaterBatch','clearLaterBatch'].includes(event.action)&&typeof createdDate==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?$/.test(createdDate)?createdDate+'Z':createdDate;
   const accountSavedAt=validReviewTime(source);
   return accountSavedAt&&event.action!=='import'?{...event,accountSavedAt}:event;
 }

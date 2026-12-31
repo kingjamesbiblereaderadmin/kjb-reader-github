@@ -22,7 +22,7 @@ function Progress({label,total,segments,description}){
     <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">{segments.map(s=><span key={s.label} className="inline-flex items-center gap-1.5"><span className={'h-2 w-2 rounded-full '+s.colour}/>{fmt(s.count)} {s.label}</span>)}<span>{description}</span></div>
   </div>;
 }
-export function WordAuditProgress({words,marks,ready,title='Overall audit progress'}){
+export function WordAuditProgress({words,marks,ready,title='Overall audit progress',children}){
   const p=useMemo(()=>auditProgress(words,marks),[words,marks]);
   return <div className="audit-progress-card">
     <h3 className="text-sm font-semibold">{title}</h3>
@@ -31,6 +31,7 @@ export function WordAuditProgress({words,marks,ready,title='Overall audit progre
       <Progress label="Individual occurrences" total={p.occurrences} segments={[{label:'passed',count:p.passed,colour:'bg-emerald-600'},{label:'fix saved',count:p.fixes,colour:'bg-blue-500'}]} description={fmt(p.remaining)+' remaining'}/>
       <p className="text-xs text-muted-foreground sm:col-span-2">Every printed occurrence counts separately, including repeated words and one-letter words. Earlier verse-wide passes and fixes are retained.</p>
     </div>}
+    {ready&&children}
   </div>;
 }
 

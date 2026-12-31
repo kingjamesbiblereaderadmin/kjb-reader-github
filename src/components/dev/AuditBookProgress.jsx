@@ -11,7 +11,7 @@ function Bar({label,done,total}){
   </div>;
 }
 
-export default function AuditBookProgress({progress,ready,book,chapter}){
+export default function AuditBookProgress({progress,ready,book,chapter,embedded=false}){
   if(!ready)return null;
   const {overall,byBook,byChapter}=progress;
   const selected=book&&byBook.get(book.abbr);
@@ -20,8 +20,8 @@ export default function AuditBookProgress({progress,ready,book,chapter}){
     <Bar label={label+' recordings completed'} done={p.recordings.done} total={p.recordings.total}/>
     <Bar label={label+' word occurrences reviewed'} done={p.passed+p.fixes} total={p.total}/>
   </>;
-  return <div className="audit-progress-card">
-    <h3 className="text-sm font-semibold">Bible completion</h3>
+  return <div className={embedded?"space-y-3 border-t border-border pt-3":"audit-progress-card"}>
+    {!embedded&&<h3 className="text-sm font-semibold">Bible completion</h3>}
     <div className="audit-progress-grid audit-completion-grid">
       <Bar label="Books completed" {...overall.books}/>
       <Bar label="Chapters completed" {...overall.chapters}/>

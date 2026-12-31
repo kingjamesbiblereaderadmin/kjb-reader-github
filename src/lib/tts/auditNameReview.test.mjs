@@ -59,3 +59,15 @@ test('heteronym backtrack reopens exact occurrences without erasing earlier IPA 
  assert.equal(isReviewLater(marks.blessed,'GEN:1:22',1),true);
  assert.equal(isReviewLater(marks.cursed,'GEN:3:14',2),false);
 });
+
+test('narrowing automatic later flags restores earlier decisions and leaves names and later manual flags alone',()=>{
+ const prior={id:'prior-clear',word:'house',action:'occurrence',verse:{ref:'GEN:1:1',occurrence:1},result:'fix',ipa:'haʊs',reviewedAt:'2026-12-30T00:00:00Z'};
+ const batch={id:'batch-clear',word:'__pce_heteronyms__',action:'heteronymLaterBatch',entries:{house:['GEN:1:1#1','GEN:1:2#1'],liveth:['GEN:1:1#1']},reviewedAt:'2026-12-31T00:00:00Z'};
+ const clear={id:'clear',word:'__pce_later_clear__',action:'clearLaterBatch',entries:{house:['GEN:1:1#1','GEN:1:2#1']},reviewedAt:'2026-12-31T01:00:00Z'};
+ const reflag={id:'reflag',word:'house',action:'later',later:true,verse:{ref:'GEN:1:2',occurrence:1},reviewedAt:'2026-12-31T02:00:00Z'};
+ const {marks}=replayReviewEvents([reflag,prior,batch,clear]);
+ assert.equal(isReviewLater(marks.house,'GEN:1:1',1),false);
+ assert.equal(verseMark(marks.house,'GEN:1:1',1).ipa,'haʊs');
+ assert.equal(isReviewLater(marks.house,'GEN:1:2',1),true);
+ assert.equal(isReviewLater(marks.liveth,'GEN:1:1',1),true);
+});
