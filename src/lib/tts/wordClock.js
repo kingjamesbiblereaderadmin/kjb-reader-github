@@ -93,6 +93,7 @@ export function buildWordClock(text, recording) {
     // in order rather than stamping the entire run with its first onset.
     const printedGap = si - previousSource - 1;
     const heardGap = hi - previousHeard - 1;
+    if(printedGap===0&&heardGap>0)return null; // Unmatched inserted speech is not a valid clock.
     if(printedGap>0){
       const spans=mapGap(source.slice(previousSource+1,si),target.slice(previousHeard+1,hi));
       if(!spans)return null;

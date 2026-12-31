@@ -71,3 +71,11 @@ test('chapter numeral follows the recorded onset, including spoken multiword num
  assert.deepEqual(multiple.starts,[.2,1.2]);assert.equal(multiple[1],4.8);
  assert.equal(speakingWordAt(multiple,1.2,1,0),1);
 });
+
+test('Judges 11:35 repeated ending and inserted words are not valid word clocks',()=>{
+ const text='for I have opened my mouth unto the LORD, and I cannot go back.';
+ const words=text.match(/\w+/g);
+ assert.ok(buildWordClock(text,measured(words)));
+ assert.equal(buildWordClock(text,measured([...words,...words.slice(4)])),null);
+ assert.equal(buildWordClock(text,measured([...words.slice(0,5),'extra',...words.slice(5)])),null);
+});

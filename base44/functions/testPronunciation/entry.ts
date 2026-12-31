@@ -48,6 +48,21 @@ function overrideWord(ssml: string, word: string, ipa: string, occurrence: numbe
   return {out,hits};
 }
 
+// Recognised consecutive repeated phrases are not pronunciation variants.
+// Count each phrase in the printed text so intentional Biblical repetition is allowed.
+function unexpectedRepeatedPhrase(text: string, words: {text:string}[]) {
+  const tokenize=(value:string)=>value.toLowerCase().replace(/æ/g,'ae').match(/[a-z0-9]+(?:['’-][a-z0-9]+)*/g)||[];
+  const expected=tokenize(text), heard=words.flatMap(w=>tokenize(w.text));
+  const count=(tokens:string[],phrase:string[])=>tokens.reduce((n,_,i)=>n+Number(phrase.every((word,j)=>tokens[i+j]===word)),0);
+  for(let length=Math.min(20,Math.floor(heard.length/2));length>=3;length--){
+    for(let i=0;i+2*length<=heard.length;i++){
+      const phrase=heard.slice(i,i+length);
+      if(phrase.every((word,j)=>heard[i+length+j]===word)&&count(heard,phrase)>count(expected,phrase))return phrase.join(' ');
+    }
+  }
+  return '';
+}
+const duplicateError=(phrase:string)=>Response.json({error:'The recognised words do not match the printed text: repeated phrase "'+phrase+'". Generate a new recording; do not adjust timestamps to hide extra speech.'},{status:422});
 export default async function(req: Request) {
   try {
     const client = createClientFromRequest(req);
@@ -155,6 +170,7 @@ export default async function(req: Request) {
         return await pendingTiming(encoded,digest,ssml,error.status===429?'Azure is temporarily limiting timestamp requests. Audio is ready; retry timestamps without generating the voice again.':'Timestamp measurement failed: '+String(error.message||error).slice(0,160)+'. Audio is ready; retry timestamps without generating the voice again.');
       }
       if(measured.audio_hash!==digest||!Number.isFinite(measured.duration)||measured.duration<=0)throw new Error('Alignment did not match the trial audio. Try again.');
+      const duplicate=unexpectedRepeatedPhrase(text,measured.words); if(duplicate)return duplicateError(duplicate);
       const trialToken=await proof(key,[user.id,ref,text,word,occurrence,ipa,previousHash,digest,measured]);
       console.info('Audit timestamps completed',ref,Date.now()-started);
       const alignmentToken=await proof(key,['pending-timing',user.id,ref,text,word,occurrence,ipa,previousHash,digest]);
@@ -206,6 +222,7 @@ export default async function(req: Request) {
       try { bytes = Uint8Array.from(atob(audio), c=>c.charCodeAt(0)); } catch { return Response.json({error:'Invalid trial recording'},{status:400}); }
       const digest = await sha(bytes);
       if (!timing || timing.audio_hash !== digest || !Array.isArray(timing.words) || !timing.words.length || timing.words.length > 250 || !Number.isFinite(timing.duration) || timing.duration <= 0) return Response.json({error:'Try the pronunciation again to measure its word timestamps before publishing.'},{status:400});
+      const duplicate=unexpectedRepeatedPhrase(text,timing.words); if(duplicate)return duplicateError(duplicate);
       const expected = await proof(key,[user.id,ref,text,word,occurrence,ipa,parent,digest,timing]);
       if (token !== expected) return Response.json({error:'Trial does not match this verse and IPA. Try IPA again.'},{status:400});
       const hash = await sha(encoder.encode(ref+'|'+digest+'|'+JSON.stringify(overrides)));
@@ -257,6 +274,9 @@ export default async function(req: Request) {
         return Response.json({error:'"'+spelling+'" cannot be mapped safely from the printed verse to the spoken tokens. No audio was generated.'},{status:422});
       ssml=result.out;
     }
+    // Give Dragon HD an explicit clause boundary for the reported repeated ending.
+    // No spoken words or saved IPA are changed.
+    if(ref==='JDG:11:35')ssml=ssml.replace('trouble me: for I have opened','trouble me: <break time="350ms"/>for I have opened');
     const started=Date.now();
     console.info('Audit synthesis started',ref);
     const response = await fetch('https://southeastasia.tts.speech.microsoft.com/cognitiveservices/v1', {

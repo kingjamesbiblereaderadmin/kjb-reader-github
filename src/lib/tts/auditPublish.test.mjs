@@ -9,7 +9,7 @@ const referenceCode=readFileSync(new URL('../../../base44/shared/auditReferenceT
 const referenceJs=ts.transpileModule(referenceCode,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;
 const referenceHelpers={};
 new Function('exports',referenceJs)(referenceHelpers);
-function mock({failTiming=false,throttleOnce=false,markup=null,uniqueAudio=false,referenceResponse=null}={}) {
+function mock({failTiming=false,throttleOnce=false,markup=null,uniqueAudio=false,referenceResponse=null,heardWords=null}={}) {
   let measuredCount=0;
   const published = [];
   const uploaded = [];
@@ -27,7 +27,7 @@ function mock({failTiming=false,throttleOnce=false,markup=null,uniqueAudio=false
       if(failTiming)throw new Error('Alignment failed');
       if(throttleOnce&&++measuredCount===1)throw Object.assign(new Error('Word timestamp service: 429'),{status:429});
       const audio_hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(b=>b.toString(16).padStart(2,'0')).join('');
-      return {ref:row.ref.replace(/:p999999$/,''),chapter_key:row.ref.split(':').slice(0,2).join(':'),voice:row.voice,audio_hash,audio_url:'',duration:1,words:[{text:'Bow',start:0,end:0.3},{text:'and',start:0.3,end:0.5},{text:'lead',start:0.5,end:1}]};
+      return {ref:row.ref.replace(/:p999999$/,''),chapter_key:row.ref.split(':').slice(0,2).join(':'),voice:row.voice,audio_hash,audio_url:'',duration:1,words:heardWords?heardWords.map((text,i)=>({text,start:i/heardWords.length,end:(i+1)/heardWords.length})):[{text:'Bow',start:0,end:0.3},{text:'and',start:0.3,end:0.5},{text:'lead',start:0.5,end:1}]};
     },
     value=>value==='E-nos'?'ˈenəs':'baʊ',
     referenceHelpers.checkedAuditIntervals,referenceHelpers.checkedAssessmentWav,
@@ -299,4 +299,14 @@ test('reference assessment refuses omission/insertion, signs complete measured r
  assert.equal(referenceHelpers.referenceAssessmentIntervals(request.text,1,omitted).words,null);
  const insertion=structuredClone(assessment);insertion.NBest[0].Words[1].PronunciationAssessment.ErrorType='Insertion';
  assert.equal(referenceHelpers.referenceAssessmentIntervals(request.text,1,insertion).words,null);
+});
+
+test('repeated ending gets no signed publication token; Judges retry has a clause break',async()=>{
+ const text='And thou art one of them that trouble me: for I have opened my mouth unto the LORD, and I cannot go back.';
+ const words=text.match(/\w+/g);
+ const {call,spoken,published}=mock({heardWords:[...words,...words.slice(-10)]});
+ const result=await call({ref:'JDG:11:35',text,regenerate:true});
+ assert.equal(result.status,422);assert.match(result.data.error,/repeated phrase/);
+ assert.equal(result.data.token,undefined);assert.equal(published.length,0);
+ assert.match(spoken[0],/trouble me: <break time="350ms"\/>for I have opened/);
 });

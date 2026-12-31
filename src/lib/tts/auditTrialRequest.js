@@ -29,7 +29,8 @@ export async function prepareAuditTrial({invoke,request,cached,validate,save,onS
     // A stale parent is not retryable. The old audio remains replayable, but a
     // fresh take is required to include the newer canonical corrections.
     const stale=error.response?.status===409;
-    return save({...trial,pendingToken:stale?undefined:trial.pendingToken,timingError:message+(stale?' Regenerate to include the latest saved changes.':' Audio retained; retry timestamps without regenerating.')});
+    const rejected=error.response?.status===422&&/repeated phrase/i.test(message);
+    return save({...trial,pendingToken:stale||rejected?undefined:trial.pendingToken,alignmentToken:rejected?undefined:trial.alignmentToken,timingError:message+(rejected?' Audio retained for comparison only.':stale?' Regenerate to include the latest saved changes.':' Audio retained; retry timestamps without regenerating.')});
   }
 }
 
