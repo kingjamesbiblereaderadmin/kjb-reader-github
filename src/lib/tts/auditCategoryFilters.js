@@ -3,7 +3,7 @@ import {printedText} from './wordAudit.js';
 // Audit categories overlap: a rare ordinary word may also be contextual.
 export const auditCategoryOptions = [
   ['all','All words'], ['names','Bible name inventory'], ['candidates','Possible names (review needed)'],
-  ['ordinary','Ordinary words'], ['archaic','Archaic words & verb endings (-eth / -est / -st)'], ['contextual','Contextual / heteronym review candidates'],
+  ['ordinary','Ordinary words'], ['archaic','Archaic words & verb endings (-eth / -est / -st)'], ['contextual','Contextual / heteronym review candidates'], ['heteronyms','Heteronyms & syllable variants'],
   ['rare','Rare words (1–3 occurrences)'], ['hyphenated','Hyphenated words'], ['custom','Custom word or name list'],
 ];
 export const exclusionOptions = auditCategoryOptions.filter(([key])=>key!=='all'&&key!=='custom');

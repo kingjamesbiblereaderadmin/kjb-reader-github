@@ -6,7 +6,7 @@ import {auditEventTime} from './auditReviewTime.js';
 export function applyReviewEvent(marks,event,mutable=false) {
   // One compact append-only event can defer many exact printed occurrences.
   // It never converts, deletes or overwrites an existing pronunciation fix.
-  if(event?.action==='nameLaterBatch' && event.word==='__pce_names__'){
+  if((event?.action==='nameLaterBatch' && event.word==='__pce_names__')||(event?.action==='heteronymLaterBatch' && event.word==='__pce_heteronyms__')){
     const next=mutable?marks:{...marks};
     for(const [word,keys] of Object.entries(event.entries||{})){
       if(!Array.isArray(keys))continue;
