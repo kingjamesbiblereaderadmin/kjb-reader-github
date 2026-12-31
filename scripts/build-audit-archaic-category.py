@@ -18,7 +18,7 @@ est_verbs=set(re.findall(r"'([a-z]+)':",source.split('export const EST_VERBS:')[
 modern_est=set(re.search(r'const MODERN_EST = new Set\((.*?)\.split',source,re.S).group(1).strip(chr(96)).split())
 archaic={key(line.split()[0]) for line in dictionary.split('const TABLE = '+chr(96))[1].split(chr(96))[0].splitlines() if line.strip()}
 archaic.update(re.findall(r"'([a-z]+)'",pins.split('const ARCHAIC_RESPELLED = [')[1].split('];')[0]))
-archaic.update('thou thee thy thine ye hath doth art wast wert shalt wilt canst mayst mightst didst hadst saidst wouldst couldst shouldst durst wist wot wotteth whence thence hither thither whither wherefore whithersoever whensoever whosoever whatsoever howbeit peradventure forasmuch forsooth prithee holpen sith behest yesternight yester yesterdays nay yea sware spake clave drave smote gat begat bade behove behooved trow erst anon betimes eftsoons'.split())
+archaic.update('thou thee thy thine ye hath doth saith art wast wert shalt wilt canst mayst mightst didst hadst saidst wouldst couldst shouldst durst wist wot wotteth whence thence hither thither whither wherefore whithersoever whensoever whosoever whatsoever howbeit peradventure forasmuch forsooth prithee holpen sith behest yesternight yester yesterdays nay yea sware spake clave drave smote gat begat bade behove behooved trow erst anon betimes eftsoons'.split())
 archaic.update(est_verbs)
 for w in words:
     if re.fullmatch(r'[a-z]{2,}eth',w) and w not in non_verbs:
