@@ -1,9 +1,26 @@
-import {markVerse,markOccurrence,passVerse,passAll,markReviewLater} from './wordAudit.js';
+import {markVerse,markOccurrence,passVerse,passAll,markReviewLater,savedVerseMark} from './wordAudit.js';
 import {auditEventTime} from './auditReviewTime.js';
 
 // Append-only events: retries of the same operation and simultaneous browser
 // tabs cannot overwrite an older word-wide record with a stale snapshot.
 export function applyReviewEvent(marks,event,mutable=false) {
+  // One compact append-only event can defer many exact printed occurrences.
+  // It never converts, deletes or overwrites an existing pronunciation fix.
+  if(event?.action==='nameLaterBatch' && event.word==='__pce_names__'){
+    const next=mutable?marks:{...marks};
+    for(const [word,keys] of Object.entries(event.entries||{})){
+      if(!Array.isArray(keys))continue;
+      const old=next[word],laterReviews={...old?.laterReviews},occurrences={...old?.occurrences};
+      for(const key of keys){
+        if(typeof key!=='string'||!/^([A-Z0-9]+):[0-9]+:(?:[0-9]+|book-full|title|sub|col|end|chapter|h[0-9]+)#[1-9][0-9]*$/.test(key))continue;
+        const [ref,n]=key.split('#'), prior=savedVerseMark(old,ref,Number(n));
+        if(!laterReviews[key]&&!['pass','fix'].includes(prior?.result))occurrences[key]=prior||{result:'unmarked',ipa:'',label:ref};
+        laterReviews[key]=true;
+      }
+      next[word]={...old,occurrences,laterReviews};
+    }
+    return next;
+  }
   if(!event?.word|| !['verse','occurrence','versePass','all','import','later'].includes(event.action))return marks;
   const prev=marks[event.word];
   let next;
