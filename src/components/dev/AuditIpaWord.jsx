@@ -9,5 +9,6 @@ export default function AuditIpaWord({reading,children}){
       <span className={reading?.acoustic?(reading.uncertain?'text-amber-700 dark:text-amber-300':'text-teal-700 dark:text-teal-300'):'text-muted-foreground'} title={reading?.source||'IPA reference unavailable'} aria-label={(reading?.ipa?reading.ipa+' · ':'')+(reading?.source||'IPA reference unavailable')}>{reading?.ipa?(reading.acoustic?'['+reading.ipa+']'+(reading.uncertain?'?':''):'/'+reading.ipa+'/'):'—'}</span>
     </span>
     {reading?.override&&<span className={"audit-override-tag audit-override-"+reading.override.provenance} title={reading.override.description} aria-label={reading.override.description}>{reading.override.provenance==='recorded'?reading.override.kind+' saved':reading.override.provenance==='trial'?reading.override.kind+' trial':reading.override.kind+' audit'}</span>}
+    {reading?.reviewLater&&<span className="audit-override-tag audit-review-later-tag" title="This word occurrence is marked for later review">Review later</span>}
   </span>;
 }

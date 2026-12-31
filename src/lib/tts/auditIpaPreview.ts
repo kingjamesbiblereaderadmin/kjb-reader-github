@@ -7,7 +7,7 @@ import {AUDIT_ORDINARY_IPA} from '../../../base44/shared/auditOrdinaryIpa';
 import {WIKTIONARY_ARCHAIC} from '../../../base44/shared/wiktionaryArchaic';
 import {WIKTIONARY_REVIEWED_NAMES} from '../../../base44/shared/wiktionaryReviewedNames';
 import {WIKTIONARY_GREEK_NAMES} from '../../../base44/shared/wiktionaryGreekNames';
-import {wordTokens,verseMark} from './wordAudit.js';
+import {wordTokens,savedVerseMark,isReviewLater} from './wordAudit.js';
 import {auditOverrideIndicator} from './auditOverrideIndicator.js';
 
 const sources=[WIKTIONARY_ARCHAIC,WIKTIONARY_IPA,WIKTIONARY_REVIEWED_NAMES,WIKTIONARY_GREEK_NAMES,AUDIT_ORDINARY_IPA];
@@ -26,7 +26,8 @@ export function previewVerseIpa(unit,marks,overrideEvidence=null,trialCorrection
   const result=new Map();
   for(const t of tokens){
     const n=(seen.get(t.word)||0)+1;seen.set(t.word,n);
-    const decision=verseMark(marks[t.word],unit.ref,n);
+    const decision=savedVerseMark(marks[t.word],unit.ref,n);
+    const reviewLater=isReviewLater(marks[t.word],unit.ref,n);
     const override=auditOverrideIndicator(t.word,n,decision,overrideEvidence,trialCorrections);
     const saved=override?.reading||null;
     const engine=explicit.get(t.word);
@@ -34,7 +35,7 @@ export function previewVerseIpa(unit,marks,overrideEvidence=null,trialCorrection
     const reference=engine?.length===totals.get(t.word)?engine[n-1]:dict?.ipa;
     const referenceSource=engine?.length===totals.get(t.word)?'Current engine IPA (reference)':'Wiktionary IPA (reference)';
     const data=saved&&saved!=='original:'&&!saved.startsWith('direct:')?{ipa:saved,source:override?.description||'Saved audit IPA override'}:reference?{ipa:reference,source:referenceSource+(saved?' · recorded correction uses '+(saved==='original:'?'original spelling':'respell '+saved.slice(7)):'')}:{ipa:null,source:saved?'Saved correction uses '+(saved==='original:'?'original spelling':'respell '+saved.slice(7)):'No explicit IPA reference available'};
-    result.set(t.start+':'+t.end,{...data,override});
+    result.set(t.start+':'+t.end,{...data,override,reviewLater});
   }
   return result;
 }

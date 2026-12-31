@@ -231,6 +231,8 @@
 .dark .audit-override-tag{background:#57318d;color:#f3e8ff;}
 .dark .audit-override-tag.audit-override-trial{background:#1e40af;color:#dbeafe;}
 .dark .audit-override-tag.audit-override-audit{background:#422667;color:#e9d5ff;}
+.audit-override-tag.audit-review-later-tag{background:#fef3c7;color:#92400e;}
+.dark .audit-override-tag.audit-review-later-tag{background:#78350f;color:#fde68a;}
 
 /* Keep progress, occurrence navigation and actions in the same player toolbar.
    Wrap naturally on small screens, rather than moving review counts elsewhere. */
