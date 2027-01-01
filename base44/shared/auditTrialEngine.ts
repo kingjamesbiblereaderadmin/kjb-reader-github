@@ -108,7 +108,7 @@ export async function runAuthorizedAuditTrial(req: Request, client: any, actorId
             if(typeof c.ipa!=='string')return Response.json({error:'Invalid IPA.'},{status:400});
             reading=c.ipa.trim().replace(/^\/([^/]+)\/$/,'$1').replace(/^\[([^\]]+)\]$/,'$1').trim().normalize('NFC');
           }
-          if(!/^[a-z\u00e6\u00f0\u00f8\u0250-\u02af\u02b0-\u02ff\u0300-\u036f\u03b2\u03b8\u03c7. ]{1,120}$/u.test(reading))return Response.json({error:'Invalid IPA for '+target+'.'},{status:400});
+          if(!/^[a-z\u00e6\u00f0\u00f8\u014b\u0250-\u02af\u02b0-\u02ff\u0300-\u036f\u03b2\u03b8\u03c7. ]{1,120}$/u.test(reading))return Response.json({error:'Invalid IPA for '+target+'.'},{status:400});
         }
         combinedReadings.push({word:target,occurrence,reading});
       }
@@ -130,7 +130,7 @@ export async function runAuthorizedAuditTrial(req: Request, client: any, actorId
       if (!ipa.trim()) return Response.json({error:'The respelling produced no reading. Try IPA instead.'},{status:400});
     }
     if (!combined && !regenerate && !directRespell && !original) ipa = ipa.trim().replace(/^\/([^/]+)\/$/, '$1').replace(/^\[([^\]]+)\]$/, '$1').trim().normalize('NFC');
-    if (!combined && !regenerate && !directRespell && original!==true && (!ipa || !/^[a-z\u00e6\u00f0\u00f8\u0250-\u02af\u02b0-\u02ff\u0300-\u036f\u03b2\u03b8\u03c7. ]{1,120}$/u.test(ipa))) {
+    if (!combined && !regenerate && !directRespell && original!==true && (!ipa || !/^[a-z\u00e6\u00f0\u00f8\u014b\u0250-\u02af\u02b0-\u02ff\u0300-\u036f\u03b2\u03b8\u03c7. ]{1,120}$/u.test(ipa))) {
       return Response.json({error:'Enter valid IPA (up to 120 characters). Surrounding slashes or brackets are accepted.'},{status:400});
     }
     const targetWord=word.toLowerCase(), count=printedCount(text,targetWord);
