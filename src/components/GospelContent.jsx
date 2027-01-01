@@ -95,7 +95,7 @@ Trust he is God, died, shed his blood, buried and rose again on the third day fo
 
 ━━━━━━━━━━━━━━━━━━━━
 
-1. Believe you are a sinner that deserves hell:
+1. Believe you are a sinner that deserveth hell:
 
 "Therefore by the deeds of the law there shall no flesh be justified in his sight: for by the law is the knowledge of sin."
 — Romans 3:20
@@ -439,8 +439,8 @@ export default function GospelContent({ collapsible = false, showPreachers = tru
           collapsible={collapsible}
           icon={<AlertCircle className="w-5 h-5 text-white" />}
           iconBg="linear-gradient(to bottom right, #f43f5e, #dc2626)"
-          title="Believe you are a sinner that deserves hell:"
-          copyText={`1. Believe you are a sinner that deserves hell:\n\n${plain(VERSE_TEXTS['Rom3:20'])}\n\n${plain(VERSE_TEXTS['Psa9:17'])}`}
+          title="Believe you are a sinner that deserveth hell:"
+          copyText={`1. Believe you are a sinner that deserveth hell:\n\n${plain(VERSE_TEXTS['Rom3:20'])}\n\n${plain(VERSE_TEXTS['Psa9:17'])}`}
         >
           <blockquote className="notranslate border-l-2 border-accent pl-4 font-serif text-foreground/80 text-sm mb-3" translate="no">
             <VerseQuote text={VERSE_TEXTS['Rom3:20']} />
