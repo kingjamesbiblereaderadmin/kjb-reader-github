@@ -1,0 +1,746 @@
+{
+  "date": "2027-01-01",
+  "scope": "Remaining grouped heteronym and archaic-word review after ragged; exact verse tokens only; includes actual wouldest and reviewed related forms.",
+  "policy": "Common RP audit references only; preserve prior saved and original-spelling decisions; no production audio, recordings or timestamp changes. Evidence type distinguishes direct rule, supplied entry, derivation and prior register; not all four dictionaries independently verified for all forms.",
+  "words": {
+    "stiffnecked": {
+      "count": 9,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": false,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "derived-common-rp",
+      "note": "Walker §366 identifies the extra syllable as solemn usage; common RP derives from stiff + necked, two syllables. Historical reading ˌstɪfˈnɛkɪd retained as evidence, not selected.",
+      "ipa": "ˌstɪfˈnekt",
+      "variants": [
+        "ˌstɪfˈnɛkɪd"
+      ]
+    },
+    "trespassed": {
+      "count": 15,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": true,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "previous-explicit-selection",
+      "note": "Keep the already explicitly selected reading, not a new pronunciation or listening approval; Walker §369 and Smart rule 23 support contracted -ed. A-line vowels are not reselected.",
+      "ipa": "trɛspæst"
+    },
+    "bow": {
+      "count": 99,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": true,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "Walker-323-324",
+      "note": "Bending versus weapon/rainbow, each occurrence reviewed.",
+      "targets": {
+        "GEN:9:13#1": "bəʊ",
+        "GEN:9:14#1": "bəʊ",
+        "GEN:9:16#1": "bəʊ",
+        "GEN:27:3#1": "bəʊ",
+        "GEN:27:29#1": "baʊ",
+        "GEN:27:29#2": "baʊ",
+        "GEN:37:10#1": "baʊ",
+        "GEN:41:43#1": "baʊ",
+        "GEN:48:22#1": "bəʊ",
+        "GEN:49:8#1": "baʊ",
+        "GEN:49:24#1": "bəʊ",
+        "EXO:11:8#1": "baʊ",
+        "EXO:20:5#1": "baʊ",
+        "EXO:23:24#1": "baʊ",
+        "LEV:26:1#1": "baʊ",
+        "DEU:5:9#1": "baʊ",
+        "JOS:23:7#1": "baʊ",
+        "JOS:24:12#1": "bəʊ",
+        "JDG:2:19#1": "baʊ",
+        "1SA:18:4#1": "bəʊ",
+        "2SA:1:18#1": "bəʊ",
+        "2SA:1:22#1": "bəʊ",
+        "2SA:22:35#1": "bəʊ",
+        "1KI:22:34#1": "bəʊ",
+        "2KI:5:18#1": "baʊ",
+        "2KI:5:18#2": "baʊ",
+        "2KI:6:22#1": "bəʊ",
+        "2KI:9:24#1": "bəʊ",
+        "2KI:13:15#1": "bəʊ",
+        "2KI:13:15#2": "bəʊ",
+        "2KI:13:16#1": "bəʊ",
+        "2KI:17:35#1": "baʊ",
+        "2KI:19:16#1": "baʊ",
+        "1CH:5:18#1": "bəʊ",
+        "1CH:12:2#1": "bəʊ",
+        "2CH:17:17#1": "bəʊ",
+        "2CH:18:33#1": "bəʊ",
+        "JOB:20:24#1": "bəʊ",
+        "JOB:29:20#1": "bəʊ",
+        "JOB:31:10#1": "baʊ",
+        "JOB:39:3#1": "baʊ",
+        "PSA:7:12#1": "bəʊ",
+        "PSA:11:2#1": "bəʊ",
+        "PSA:18:34#1": "bəʊ",
+        "PSA:22:29#1": "baʊ",
+        "PSA:31:2#1": "baʊ",
+        "PSA:37:14#1": "bəʊ",
+        "PSA:44:6#1": "bəʊ",
+        "PSA:46:9#1": "bəʊ",
+        "PSA:58:7#1": "bəʊ",
+        "PSA:72:9#1": "baʊ",
+        "PSA:76:3#1": "bəʊ",
+        "PSA:78:57#1": "bəʊ",
+        "PSA:86:1#1": "baʊ",
+        "PSA:95:6#1": "baʊ",
+        "PSA:144:5#1": "baʊ",
+        "PRO:5:1#1": "baʊ",
+        "PRO:14:19#1": "baʊ",
+        "PRO:22:17#1": "baʊ",
+        "ECC:12:3#1": "baʊ",
+        "ISA:10:4#1": "baʊ",
+        "ISA:21:15#1": "bəʊ",
+        "ISA:41:2#1": "bəʊ",
+        "ISA:45:23#1": "baʊ",
+        "ISA:46:2#1": "baʊ",
+        "ISA:49:23#1": "baʊ",
+        "ISA:51:23#1": "baʊ",
+        "ISA:58:5#1": "baʊ",
+        "ISA:60:14#1": "baʊ",
+        "ISA:65:12#1": "baʊ",
+        "ISA:66:19#1": "bəʊ",
+        "JER:6:23#1": "bəʊ",
+        "JER:9:3#1": "bəʊ",
+        "JER:46:9#1": "bəʊ",
+        "JER:49:35#1": "bəʊ",
+        "JER:50:14#1": "bəʊ",
+        "JER:50:29#1": "bəʊ",
+        "JER:50:42#1": "bəʊ",
+        "JER:51:3#1": "bəʊ",
+        "LAM:2:4#1": "bəʊ",
+        "LAM:3:12#1": "bəʊ",
+        "EZK:1:28#1": "bəʊ",
+        "EZK:39:3#1": "bəʊ",
+        "HOS:1:5#1": "bəʊ",
+        "HOS:1:7#1": "bəʊ",
+        "HOS:2:18#1": "bəʊ",
+        "HOS:7:16#1": "bəʊ",
+        "AMO:2:15#1": "bəʊ",
+        "MIC:6:6#1": "baʊ",
+        "HAB:3:6#1": "baʊ",
+        "HAB:3:9#1": "bəʊ",
+        "ZEC:9:10#1": "bəʊ",
+        "ZEC:9:13#1": "bəʊ",
+        "ZEC:10:4#1": "bəʊ",
+        "ROM:11:10#1": "baʊ",
+        "ROM:14:11#1": "baʊ",
+        "EPH:3:14#1": "baʊ",
+        "PHP:2:10#1": "baʊ",
+        "REV:6:2#1": "bəʊ"
+      }
+    },
+    "tear": {
+      "count": 13,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": true,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "previous-context-selection",
+      "note": "13 occurrences, rend; preserve previous choice. No new dictionary headword claim.",
+      "ipa": "teə"
+    },
+    "tare": {
+      "count": 4,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": false,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "derived-common-rp",
+      "note": "All four are past tense of tear, not the weed; reading retained from earlier review.",
+      "ipa": "teə"
+    },
+    "tares": {
+      "count": 8,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": false,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "derived-common-rp",
+      "note": "Eight plural weed nouns in Matthew 13.",
+      "ipa": "teəz"
+    },
+    "sow": {
+      "count": 37,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": true,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "Walker-323-324",
+      "note": "Female pig versus scattering seed.",
+      "targets": {
+        "GEN:47:23#1": "səʊ",
+        "EXO:23:10#1": "səʊ",
+        "LEV:19:19#1": "səʊ",
+        "LEV:25:3#1": "səʊ",
+        "LEV:25:4#1": "səʊ",
+        "LEV:25:11#1": "səʊ",
+        "LEV:25:20#1": "səʊ",
+        "LEV:25:22#1": "səʊ",
+        "LEV:26:16#1": "səʊ",
+        "DEU:22:9#1": "səʊ",
+        "2KI:19:29#1": "səʊ",
+        "JOB:4:8#1": "səʊ",
+        "JOB:31:8#1": "səʊ",
+        "PSA:107:37#1": "səʊ",
+        "PSA:126:5#1": "səʊ",
+        "ECC:11:4#1": "səʊ",
+        "ECC:11:6#1": "səʊ",
+        "ISA:28:24#1": "səʊ",
+        "ISA:30:23#1": "səʊ",
+        "ISA:32:20#1": "səʊ",
+        "ISA:37:30#1": "səʊ",
+        "JER:4:3#1": "səʊ",
+        "JER:31:27#1": "səʊ",
+        "JER:35:7#1": "səʊ",
+        "HOS:2:23#1": "səʊ",
+        "HOS:10:12#1": "səʊ",
+        "MIC:6:15#1": "səʊ",
+        "ZEC:10:9#1": "səʊ",
+        "MAT:6:26#1": "səʊ",
+        "MAT:13:3#1": "səʊ",
+        "MAT:13:27#1": "səʊ",
+        "MRK:4:3#1": "səʊ",
+        "LUK:8:5#1": "səʊ",
+        "LUK:12:24#1": "səʊ",
+        "LUK:19:21#1": "səʊ",
+        "LUK:19:22#1": "səʊ",
+        "2PE:2:22#1": "saʊ"
+      }
+    },
+    "shew": {
+      "count": 228,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": false,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "Walker-266",
+      "note": "Walker explicitly equates shew with show; preserve original spelling.",
+      "ipa": "ʃəʊ"
+    },
+    "either": {
+      "count": 41,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": false,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "Walker-252-469",
+      "note": "Existing explicitly selected long-e reading remains; modern short-list preference does not reset it.",
+      "ipa": "ˈiːðə"
+    },
+    "refuse": {
+      "count": 26,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": true,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "Walker-437",
+      "note": "Previously approved noun versus verb; preserve existing targets.",
+      "targets": {
+        "EXO:4:23#1": "rɪˈfjuːz",
+        "EXO:8:2#1": "rɪˈfjuːz",
+        "EXO:9:2#1": "rɪˈfjuːz",
+        "EXO:10:3#1": "rɪˈfjuːz",
+        "EXO:10:4#1": "rɪˈfjuːz",
+        "EXO:16:28#1": "rɪˈfjuːz",
+        "EXO:22:17#1": "rɪˈfjuːz",
+        "1SA:15:9#1": "ˈrɛfjuːs",
+        "JOB:34:33#1": "rɪˈfjuːz",
+        "PRO:8:33#1": "rɪˈfjuːz",
+        "PRO:21:7#1": "rɪˈfjuːz",
+        "PRO:21:25#1": "rɪˈfjuːz",
+        "ISA:1:20#1": "rɪˈfjuːz",
+        "ISA:7:15#1": "rɪˈfjuːz",
+        "ISA:7:16#1": "rɪˈfjuːz",
+        "JER:8:5#1": "rɪˈfjuːz",
+        "JER:9:6#1": "rɪˈfjuːz",
+        "JER:13:10#1": "rɪˈfjuːz",
+        "JER:25:28#1": "rɪˈfjuːz",
+        "JER:38:21#1": "rɪˈfjuːz",
+        "LAM:3:45#1": "ˈrɛfjuːs",
+        "AMO:8:6#1": "ˈrɛfjuːs",
+        "ACT:25:11#1": "rɪˈfjuːz",
+        "1TI:4:7#1": "rɪˈfjuːz",
+        "1TI:5:11#1": "rɪˈfjuːz",
+        "HEB:12:25#1": "rɪˈfjuːz"
+      }
+    },
+    "rebel": {
+      "count": 14,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": false,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "supplied-Sheridan-Perry-Walker",
+      "note": "All fourteen base forms are verbs; noun in supplied dictionaries has first stress.",
+      "ipa": "rɪˈbɛl"
+    },
+    "rebels": {
+      "count": 3,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": false,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "derived-common-rp",
+      "note": "All three plural nouns, derived from supplied rebel noun.",
+      "ipa": "ˈrɛbəlz"
+    },
+    "rebellest": {
+      "count": 2,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": false,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "derived-common-rp",
+      "note": "Two second-person singular verbs, derived from supplied rebel verb.",
+      "ipa": "rɪˈbɛlɪst"
+    },
+    "increase": {
+      "count": 88,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": false,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "supplied-increase-and-existing-context-review",
+      "note": "Preserve earlier noun/verb distinction and exact existing concordance.",
+      "targets": {
+        "GEN:47:24#1": "ˈɪŋkriːs",
+        "LEV:19:25#1": "ˈɪŋkriːs",
+        "LEV:25:7#1": "ˈɪŋkriːs",
+        "LEV:25:12#1": "ˈɪŋkriːs",
+        "LEV:25:16#1": "ɪnˈkriːs",
+        "LEV:25:20#1": "ˈɪŋkriːs",
+        "LEV:25:36#1": "ˈɪŋkriːs",
+        "LEV:25:37#1": "ˈɪŋkriːs",
+        "LEV:26:4#1": "ˈɪŋkriːs",
+        "LEV:26:20#1": "ˈɪŋkriːs",
+        "NUM:18:30#1": "ˈɪŋkriːs",
+        "NUM:18:30#2": "ˈɪŋkriːs",
+        "NUM:32:14#1": "ˈɪŋkriːs",
+        "DEU:6:3#1": "ɪnˈkriːs",
+        "DEU:7:13#1": "ˈɪŋkriːs",
+        "DEU:7:22#1": "ɪnˈkriːs",
+        "DEU:14:22#1": "ˈɪŋkriːs",
+        "DEU:14:28#1": "ˈɪŋkriːs",
+        "DEU:16:15#1": "ˈɪŋkriːs",
+        "DEU:26:12#1": "ˈɪŋkriːs",
+        "DEU:28:4#1": "ˈɪŋkriːs",
+        "DEU:28:18#1": "ˈɪŋkriːs",
+        "DEU:28:51#1": "ˈɪŋkriːs",
+        "DEU:32:13#1": "ˈɪŋkriːs",
+        "DEU:32:22#1": "ˈɪŋkriːs",
+        "JDG:6:4#1": "ˈɪŋkriːs",
+        "JDG:9:29#1": "ɪnˈkriːs",
+        "1SA:2:33#1": "ˈɪŋkriːs",
+        "1CH:27:23#1": "ɪnˈkriːs",
+        "1CH:27:27#1": "ˈɪŋkriːs",
+        "2CH:31:5#1": "ˈɪŋkriːs",
+        "2CH:32:28#1": "ˈɪŋkriːs",
+        "EZR:10:10#1": "ɪnˈkriːs",
+        "NEH:9:37#1": "ˈɪŋkriːs",
+        "JOB:8:7#1": "ɪnˈkriːs",
+        "JOB:20:28#1": "ˈɪŋkriːs",
+        "JOB:31:12#1": "ˈɪŋkriːs",
+        "PSA:44:12#1": "ɪnˈkriːs",
+        "PSA:62:10#1": "ɪnˈkriːs",
+        "PSA:67:6#1": "ˈɪŋkriːs",
+        "PSA:71:21#1": "ɪnˈkriːs",
+        "PSA:73:12#1": "ɪnˈkriːs",
+        "PSA:78:46#1": "ˈɪŋkriːs",
+        "PSA:85:12#1": "ˈɪŋkriːs",
+        "PSA:107:37#1": "ˈɪŋkriːs",
+        "PSA:115:14#1": "ɪnˈkriːs",
+        "PRO:1:5#1": "ɪnˈkriːs",
+        "PRO:3:9#1": "ˈɪŋkriːs",
+        "PRO:9:9#1": "ɪnˈkriːs",
+        "PRO:13:11#1": "ɪnˈkriːs",
+        "PRO:14:4#1": "ˈɪŋkriːs",
+        "PRO:18:20#1": "ˈɪŋkriːs",
+        "PRO:22:16#1": "ɪnˈkriːs",
+        "PRO:28:28#1": "ɪnˈkriːs",
+        "ECC:5:10#1": "ˈɪŋkriːs",
+        "ECC:5:11#1": "ɪnˈkriːs",
+        "ECC:6:11#1": "ɪnˈkriːs",
+        "ISA:9:7#1": "ˈɪŋkriːs",
+        "ISA:29:19#1": "ɪnˈkriːs",
+        "ISA:30:23#1": "ˈɪŋkriːs",
+        "ISA:57:9#1": "ɪnˈkriːs",
+        "JER:2:3#1": "ˈɪŋkriːs",
+        "JER:23:3#1": "ɪnˈkriːs",
+        "EZK:5:16#1": "ɪnˈkriːs",
+        "EZK:18:8#1": "ˈɪŋkriːs",
+        "EZK:18:13#1": "ˈɪŋkriːs",
+        "EZK:18:17#1": "ˈɪŋkriːs",
+        "EZK:22:12#1": "ˈɪŋkriːs",
+        "EZK:34:27#1": "ˈɪŋkriːs",
+        "EZK:36:11#1": "ɪnˈkriːs",
+        "EZK:36:29#1": "ɪnˈkriːs",
+        "EZK:36:30#1": "ˈɪŋkriːs",
+        "EZK:36:37#1": "ɪnˈkriːs",
+        "EZK:48:18#1": "ˈɪŋkriːs",
+        "DAN:11:39#1": "ɪnˈkriːs",
+        "HOS:4:10#1": "ɪnˈkriːs",
+        "ZEC:8:12#1": "ˈɪŋkriːs",
+        "ZEC:10:8#1": "ɪnˈkriːs",
+        "LUK:17:5#1": "ɪnˈkriːs",
+        "JHN:3:30#1": "ɪnˈkriːs",
+        "1CO:3:6#1": "ˈɪŋkriːs",
+        "1CO:3:7#1": "ˈɪŋkriːs",
+        "2CO:9:10#1": "ɪnˈkriːs",
+        "EPH:4:16#1": "ˈɪŋkriːs",
+        "COL:2:19#1": "ˈɪŋkriːs",
+        "1TH:3:12#1": "ɪnˈkriːs",
+        "1TH:4:10#1": "ɪnˈkriːs",
+        "2TI:2:16#1": "ɪnˈkriːs"
+      }
+    },
+    "record": {
+      "count": 30,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": false,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "supplied-Sheridan-Perry-Walker",
+      "note": "Keep earlier three-verb contextual selection; testimony/witness nouns use first stress, including call/take to record. Historical last-stressed noun not selected.",
+      "targets": {
+        "EXO:20:24#1": "rɪˈkɔːd",
+        "DEU:30:19#1": "ˈrɛkɔːd",
+        "DEU:31:28#1": "ˈrɛkɔːd",
+        "1CH:16:4#1": "rɪˈkɔːd",
+        "EZR:6:2#1": "ˈrɛkɔːd",
+        "JOB:16:19#1": "ˈrɛkɔːd",
+        "ISA:8:2#1": "rɪˈkɔːd",
+        "JHN:1:19#1": "ˈrɛkɔːd",
+        "JHN:1:32#1": "ˈrɛkɔːd",
+        "JHN:1:34#1": "ˈrɛkɔːd",
+        "JHN:8:13#1": "ˈrɛkɔːd",
+        "JHN:8:13#2": "ˈrɛkɔːd",
+        "JHN:8:14#1": "ˈrɛkɔːd",
+        "JHN:8:14#2": "ˈrɛkɔːd",
+        "JHN:12:17#1": "ˈrɛkɔːd",
+        "JHN:19:35#1": "ˈrɛkɔːd",
+        "JHN:19:35#2": "ˈrɛkɔːd",
+        "ACT:20:26#1": "ˈrɛkɔːd",
+        "ROM:10:2#1": "ˈrɛkɔːd",
+        "2CO:1:23#1": "ˈrɛkɔːd",
+        "2CO:8:3#1": "ˈrɛkɔːd",
+        "GAL:4:15#1": "ˈrɛkɔːd",
+        "PHP:1:8#1": "ˈrɛkɔːd",
+        "COL:4:13#1": "ˈrɛkɔːd",
+        "1JN:5:7#1": "ˈrɛkɔːd",
+        "1JN:5:10#1": "ˈrɛkɔːd",
+        "1JN:5:11#1": "ˈrɛkɔːd",
+        "3JN:1:12#1": "ˈrɛkɔːd",
+        "3JN:1:12#2": "ˈrɛkɔːd",
+        "REV:1:2#1": "ˈrɛkɔːd"
+      }
+    },
+    "saith": {
+      "count": 1262,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": false,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "Walker-203",
+      "note": "Existing approved short-e reading.",
+      "ipa": "sɛθ"
+    },
+    "doeth": {
+      "count": 96,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": true,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "prior-register-or-common-reference",
+      "note": "Exact previous listener IPA; preserve existing listening and original-spelling decisions. Not a newly verified dictionary headword.",
+      "ipa": "ˈduːɪθ"
+    },
+    "doest": {
+      "count": 45,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": true,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "prior-register-or-common-reference",
+      "note": "Exact previous listener IPA; preserve existing listening and original-spelling decisions. Not a newly verified dictionary headword.",
+      "ipa": "ˈduːəst"
+    },
+    "doth": {
+      "count": 206,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": true,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "Walker-165",
+      "note": "Walker §165; existing original-spelling selection; preserve existing listening and original-spelling decisions. Not a newly verified dictionary headword.",
+      "ipa": "dʌθ"
+    },
+    "dost": {
+      "count": 56,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": true,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "Walker-165",
+      "note": "Walker §165; exact previous listener IPA; preserve existing listening and original-spelling decisions. Not a newly verified dictionary headword.",
+      "ipa": "dʌst"
+    },
+    "hath": {
+      "count": 2263,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": true,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "prior-register-or-common-reference",
+      "note": "Exact previous listener IPA; preserve existing listening and original-spelling decisions. Not a newly verified dictionary headword.",
+      "ipa": "hæθ"
+    },
+    "hast": {
+      "count": 1071,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": true,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "prior-register-or-common-reference",
+      "note": "Previous original-spelling selection; preserve existing listening and original-spelling decisions. Not a newly verified dictionary headword.",
+      "ipa": "hæst"
+    },
+    "wilt": {
+      "count": 245,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": true,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "prior-register-or-common-reference",
+      "note": "Exact previous listener IPA; preserve existing listening and original-spelling decisions. Not a newly verified dictionary headword.",
+      "ipa": "wɪlt"
+    },
+    "canst": {
+      "count": 51,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": true,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "prior-register-or-common-reference",
+      "note": "Previous original-spelling choice; strong-form reference; preserve existing listening and original-spelling decisions. Not a newly verified dictionary headword.",
+      "ipa": "kænst"
+    },
+    "shalt": {
+      "count": 1617,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": true,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "prior-register-or-common-reference",
+      "note": "Exact previous listener IPA; preserve existing listening and original-spelling decisions. Not a newly verified dictionary headword.",
+      "ipa": "ʃælt"
+    },
+    "wast": {
+      "count": 66,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": true,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "prior-register-or-common-reference",
+      "note": "Previous original-spelling selection; strong-form reference; preserve existing listening and original-spelling decisions. Not a newly verified dictionary headword.",
+      "ipa": "wɒst"
+    },
+    "wert": {
+      "count": 6,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": true,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "prior-register-or-common-reference",
+      "note": "Common strong-form reference; Perry OCR headword, vowel marks not fully verified; preserve existing listening and original-spelling decisions. Not a newly verified dictionary headword.",
+      "ipa": "wɜːt"
+    },
+    "art": {
+      "count": 495,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": true,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "prior-register-or-common-reference",
+      "note": "Previous original-spelling selection; strong-form reference; preserve existing listening and original-spelling decisions. Not a newly verified dictionary headword.",
+      "ipa": "ɑːt"
+    },
+    "wouldst": {
+      "count": 0,
+      "sectionCount": 0,
+      "kind": "absent",
+      "protectedApproval": false,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "absent",
+      "note": "No exact occurrence in PCE verse corpus; wouldest is the actual form."
+    },
+    "wouldest": {
+      "count": 38,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": false,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "derived-common-rp",
+      "note": "Walker §§320,404 root would; regular unstressed -est, not a directly attested headword or newly listened approval. Preserve original-spelling decisions.",
+      "ipa": "ˈwʊdɪst"
+    },
+    "shouldest": {
+      "count": 73,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": true,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "derived-common-rp",
+      "note": "Walker §§320,404 root should; regular unstressed -est, not a directly attested headword or newly listened approval. Preserve original-spelling decisions.",
+      "ipa": "ˈʃʊdɪst"
+    },
+    "couldest": {
+      "count": 5,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": true,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "derived-common-rp",
+      "note": "Walker §§320,404 root could; regular unstressed -est, not a directly attested headword or newly listened approval. Preserve original-spelling decisions.",
+      "ipa": "ˈkʊdɪst"
+    },
+    "mayest": {
+      "count": 114,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": true,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "derived-common-rp",
+      "note": "regular second-person ending on may; regular unstressed -est, not a directly attested headword or newly listened approval. Preserve original-spelling decisions.",
+      "ipa": "ˈmeɪɪst"
+    },
+    "mightest": {
+      "count": 19,
+      "sectionCount": 0,
+      "kind": "context_verified",
+      "protectedApproval": true,
+      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
+      "evidence": "derived-common-rp",
+      "note": "regular second-person ending on might; regular unstressed -est, not a directly attested headword or newly listened approval. Preserve original-spelling decisions.",
+      "ipa": "ˈmaɪtɪst"
+    }
+  },
+  "summary": {
+    "stiffnecked": {
+      "ˌstɪfˈnekt": 9
+    },
+    "trespassed": {
+      "trɛspæst": 15
+    },
+    "bow": {
+      "bəʊ": 57,
+      "baʊ": 42
+    },
+    "tear": {
+      "teə": 13
+    },
+    "tare": {
+      "teə": 4
+    },
+    "tares": {
+      "teəz": 8
+    },
+    "sow": {
+      "səʊ": 36,
+      "saʊ": 1
+    },
+    "shew": {
+      "ʃəʊ": 228
+    },
+    "either": {
+      "ˈiːðə": 41
+    },
+    "refuse": {
+      "rɪˈfjuːz": 23,
+      "ˈrɛfjuːs": 3
+    },
+    "rebel": {
+      "rɪˈbɛl": 14
+    },
+    "rebels": {
+      "ˈrɛbəlz": 3
+    },
+    "rebellest": {
+      "rɪˈbɛlɪst": 2
+    },
+    "increase": {
+      "ˈɪŋkriːs": 53,
+      "ɪnˈkriːs": 35
+    },
+    "record": {
+      "rɪˈkɔːd": 3,
+      "ˈrɛkɔːd": 27
+    },
+    "saith": {
+      "sɛθ": 1262
+    },
+    "doeth": {
+      "ˈduːɪθ": 96
+    },
+    "doest": {
+      "ˈduːəst": 45
+    },
+    "doth": {
+      "dʌθ": 206
+    },
+    "dost": {
+      "dʌst": 56
+    },
+    "hath": {
+      "hæθ": 2263
+    },
+    "hast": {
+      "hæst": 1071
+    },
+    "wilt": {
+      "wɪlt": 245
+    },
+    "canst": {
+      "kænst": 51
+    },
+    "wouldst": {
+      "absent": 0
+    },
+    "wouldest": {
+      "ˈwʊdɪst": 38
+    },
+    "shouldest": {
+      "ˈʃʊdɪst": 73
+    },
+    "couldest": {
+      "ˈkʊdɪst": 5
+    },
+    "mayest": {
+      "ˈmeɪɪst": 114
+    },
+    "mightest": {
+      "ˈmaɪtɪst": 19
+    },
+    "shalt": {
+      "ʃælt": 1617
+    },
+    "wast": {
+      "wɒst": 66
+    },
+    "wert": {
+      "wɜːt": 6
+    },
+    "art": {
+      "ɑːt": 495
+    }
+  },
+  "totalWords": 34,
+  "present": 33,
+  "totalOccurrences": 8345
+}
