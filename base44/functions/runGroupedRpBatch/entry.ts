@@ -1,4 +1,4 @@
-import {createClientFromRequest} from 'npm:@base44/sdk@0.8.63';
+import {createClientFromRequest} from 'npm:@base44/sdk@0.8.77';
 import {runAuthorizedAuditTrial} from '../../shared/auditTrialEngine.ts';
 import plan from '../../shared/groupedRpBatch/index.ts';
 import {BOOK_CODES} from '../../shared/bibleBookCodes.ts';
@@ -27,9 +27,13 @@ export default async function(req: Request): Promise<Response> {
     if(['complete','blocked'].includes(job.status))return Response.json(report());
     if(job.lease&&Date.parse(job.lease)>Date.now())return Response.json({...report(),busy:true});
     const update=async(data:any)=>{await jobs.update(job.id,data);job={...job,...data};};
+    // Conditional single-record claim: browser and scheduled workers cannot both acquire the same cursor.
+    const lease=new Date(Date.now()+330000).toISOString();
+    const claim=await jobs.updateMany({id:job.id,cursor:job.cursor,status:job.status,lease:job.lease===undefined?{$exists:false}:job.lease},{$set:{lease}});
+    if(claim.updated!==1){job=rows(await jobs.filter({key:KEY},{limit:1}))[0];return Response.json({...report(),busy:true});}
+    job={...job,lease};
     // A prior lost response may have charged Azure. Never synthesize again.
     if(job.status==='synthesizing'){await update({status:'blocked',reason:'Previous synthesis response was lost; no automatic paid retry.',lease:''});return Response.json(report());}
-    await update({lease:new Date(Date.now()+240000).toISOString()});
     const deadline=Date.now()+180000;
     const invoke=async(payload:any)=>{const response=await runAuthorizedAuditTrial(new Request(req.url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)}),client,ACTOR);return {status:response.status,data:await response.json()};};
     const saveTrial=async(saved:any)=>{
@@ -54,7 +58,7 @@ export default async function(req: Request): Promise<Response> {
     };
     for(let i=0;i<24&&job.cursor<plan.length&&Date.now()<deadline;i++){
       const item=plan[job.cursor];
-      await update({ref:item.ref,lease:new Date(Date.now()+240000).toISOString()});
+      await update({ref:item.ref,lease:new Date(Date.now()+330000).toISOString()});
       const prior=rows(await results.filter({key:KEY,ref:item.ref},{limit:1}))[0];
       if(prior){await update({cursor:job.cursor+1,published:job.published+Number(prior.status==='published'),skipped:job.skipped+Number(prior.status!=='published'),status:'ready',pending:'',reason:'',ref:'',attempts:0});continue;}
       let saved=job.pending?await loadTrial(job.pending):null;
