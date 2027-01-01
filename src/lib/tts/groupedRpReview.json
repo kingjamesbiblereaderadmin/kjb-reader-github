@@ -1,11 +1,12 @@
 {
   "date": "2027-01-01",
-  "scope": "Remaining grouped heteronym and archaic-word review after ragged; exact verse tokens only; includes actual wouldest and reviewed related forms.",
+  "scope": "Remaining grouped heteronym and archaic-word review after ragged; verse and non-verse printed tokens; includes actual wouldest and reviewed related forms.",
   "policy": "Common RP audit references only; preserve prior saved and original-spelling decisions; no production audio, recordings or timestamp changes. Evidence type distinguishes direct rule, supplied entry, derivation and prior register; not all four dictionaries independently verified for all forms.",
   "words": {
     "stiffnecked": {
       "count": 9,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": false,
       "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
@@ -19,9 +20,9 @@
     "trespassed": {
       "count": 15,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": true,
-      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
       "evidence": "previous-explicit-selection",
       "note": "Keep the already explicitly selected reading, not a new pronunciation or listening approval; Walker §369 and Smart rule 23 support contracted -ed. A-line vowels are not reselected.",
       "ipa": "trɛspæst"
@@ -29,6 +30,7 @@
     "bow": {
       "count": 99,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": true,
       "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
@@ -139,9 +141,9 @@
     "tear": {
       "count": 13,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": true,
-      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
       "evidence": "previous-context-selection",
       "note": "13 occurrences, rend; preserve previous choice. No new dictionary headword claim.",
       "ipa": "teə"
@@ -149,9 +151,9 @@
     "tare": {
       "count": 4,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": false,
-      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
       "evidence": "derived-common-rp",
       "note": "All four are past tense of tear, not the weed; reading retained from earlier review.",
       "ipa": "teə"
@@ -159,9 +161,9 @@
     "tares": {
       "count": 8,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": false,
-      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
       "evidence": "derived-common-rp",
       "note": "Eight plural weed nouns in Matthew 13.",
       "ipa": "teəz"
@@ -169,6 +171,7 @@
     "sow": {
       "count": 37,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": true,
       "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
@@ -217,6 +220,7 @@
     "shew": {
       "count": 228,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": false,
       "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
@@ -227,6 +231,7 @@
     "either": {
       "count": 41,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": false,
       "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
@@ -237,6 +242,7 @@
     "refuse": {
       "count": 26,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": true,
       "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
@@ -274,9 +280,9 @@
     "rebel": {
       "count": 14,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": false,
-      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
       "evidence": "supplied-Sheridan-Perry-Walker",
       "note": "All fourteen base forms are verbs; noun in supplied dictionaries has first stress.",
       "ipa": "rɪˈbɛl"
@@ -284,9 +290,9 @@
     "rebels": {
       "count": 3,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": false,
-      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
       "evidence": "derived-common-rp",
       "note": "All three plural nouns, derived from supplied rebel noun.",
       "ipa": "ˈrɛbəlz"
@@ -294,9 +300,9 @@
     "rebellest": {
       "count": 2,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": false,
-      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
       "evidence": "derived-common-rp",
       "note": "Two second-person singular verbs, derived from supplied rebel verb.",
       "ipa": "rɪˈbɛlɪst"
@@ -304,9 +310,9 @@
     "increase": {
       "count": 88,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": false,
-      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
       "evidence": "supplied-increase-and-existing-context-review",
       "note": "Preserve earlier noun/verb distinction and exact existing concordance.",
       "targets": {
@@ -403,9 +409,9 @@
     "record": {
       "count": 30,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": false,
-      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
       "evidence": "supplied-Sheridan-Perry-Walker",
       "note": "Keep earlier three-verb contextual selection; testimony/witness nouns use first stress, including call/take to record. Historical last-stressed noun not selected.",
       "targets": {
@@ -444,6 +450,7 @@
     "saith": {
       "count": 1262,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": false,
       "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
@@ -454,9 +461,9 @@
     "doeth": {
       "count": 96,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": true,
-      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
       "evidence": "prior-register-or-common-reference",
       "note": "Exact previous listener IPA; preserve existing listening and original-spelling decisions. Not a newly verified dictionary headword.",
       "ipa": "ˈduːɪθ"
@@ -464,16 +471,19 @@
     "doest": {
       "count": 45,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": true,
-      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
       "evidence": "prior-register-or-common-reference",
       "note": "Exact previous listener IPA; preserve existing listening and original-spelling decisions. Not a newly verified dictionary headword.",
       "ipa": "ˈduːəst"
     },
     "doth": {
       "count": 206,
-      "sectionCount": 0,
+      "sectionCount": 1,
+      "sectionRefs": [
+        "subscripts:PSA:54#1"
+      ],
       "kind": "context_verified",
       "protectedApproval": true,
       "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
@@ -484,6 +494,7 @@
     "dost": {
       "count": 56,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": true,
       "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
@@ -494,9 +505,9 @@
     "hath": {
       "count": 2263,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": true,
-      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
       "evidence": "prior-register-or-common-reference",
       "note": "Exact previous listener IPA; preserve existing listening and original-spelling decisions. Not a newly verified dictionary headword.",
       "ipa": "hæθ"
@@ -504,9 +515,9 @@
     "hast": {
       "count": 1071,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": true,
-      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
       "evidence": "prior-register-or-common-reference",
       "note": "Previous original-spelling selection; preserve existing listening and original-spelling decisions. Not a newly verified dictionary headword.",
       "ipa": "hæst"
@@ -514,9 +525,9 @@
     "wilt": {
       "count": 245,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": true,
-      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
       "evidence": "prior-register-or-common-reference",
       "note": "Exact previous listener IPA; preserve existing listening and original-spelling decisions. Not a newly verified dictionary headword.",
       "ipa": "wɪlt"
@@ -524,9 +535,9 @@
     "canst": {
       "count": 51,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": true,
-      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
       "evidence": "prior-register-or-common-reference",
       "note": "Previous original-spelling choice; strong-form reference; preserve existing listening and original-spelling decisions. Not a newly verified dictionary headword.",
       "ipa": "kænst"
@@ -534,9 +545,9 @@
     "shalt": {
       "count": 1617,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": true,
-      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
       "evidence": "prior-register-or-common-reference",
       "note": "Exact previous listener IPA; preserve existing listening and original-spelling decisions. Not a newly verified dictionary headword.",
       "ipa": "ʃælt"
@@ -544,9 +555,9 @@
     "wast": {
       "count": 66,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": true,
-      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
       "evidence": "prior-register-or-common-reference",
       "note": "Previous original-spelling selection; strong-form reference; preserve existing listening and original-spelling decisions. Not a newly verified dictionary headword.",
       "ipa": "wɒst"
@@ -554,9 +565,9 @@
     "wert": {
       "count": 6,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": true,
-      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
       "evidence": "prior-register-or-common-reference",
       "note": "Common strong-form reference; Perry OCR headword, vowel marks not fully verified; preserve existing listening and original-spelling decisions. Not a newly verified dictionary headword.",
       "ipa": "wɜːt"
@@ -564,9 +575,9 @@
     "art": {
       "count": 495,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": true,
-      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
       "evidence": "prior-register-or-common-reference",
       "note": "Previous original-spelling selection; strong-form reference; preserve existing listening and original-spelling decisions. Not a newly verified dictionary headword.",
       "ipa": "ɑːt"
@@ -574,15 +585,16 @@
     "wouldst": {
       "count": 0,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "absent",
       "protectedApproval": false,
-      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
       "evidence": "absent",
       "note": "No exact occurrence in PCE verse corpus; wouldest is the actual form."
     },
     "wouldest": {
       "count": 38,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": false,
       "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
@@ -593,6 +605,7 @@
     "shouldest": {
       "count": 73,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": true,
       "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
@@ -603,6 +616,7 @@
     "couldest": {
       "count": 5,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": true,
       "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
@@ -613,9 +627,9 @@
     "mayest": {
       "count": 114,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": true,
-      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
       "evidence": "derived-common-rp",
       "note": "regular second-person ending on may; regular unstressed -est, not a directly attested headword or newly listened approval. Preserve original-spelling decisions.",
       "ipa": "ˈmeɪɪst"
@@ -623,9 +637,9 @@
     "mightest": {
       "count": 19,
       "sectionCount": 0,
+      "sectionRefs": [],
       "kind": "context_verified",
       "protectedApproval": true,
-      "source": "https://en.wikisource.org/wiki/A_Critical_Pronouncing_Dictionary_(4th_edition)/Principles",
       "evidence": "derived-common-rp",
       "note": "regular second-person ending on might; regular unstressed -est, not a directly attested headword or newly listened approval. Preserve original-spelling decisions.",
       "ipa": "ˈmaɪtɪst"
@@ -742,5 +756,7 @@
   },
   "totalWords": 34,
   "present": 33,
-  "totalOccurrences": 8345
+  "totalVerseOccurrences": 8345,
+  "totalSectionOccurrences": 1,
+  "totalOccurrences": 8346
 }

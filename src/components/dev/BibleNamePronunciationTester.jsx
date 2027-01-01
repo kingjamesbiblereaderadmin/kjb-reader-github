@@ -1200,8 +1200,8 @@ export default function BibleNamePronunciationTester() {
       </div>
       {rpEntry&&<details className="text-xs text-muted-foreground">
         <summary>Common British pronunciation reference</summary>
-        <p>{rpEntry.accent||'Context-dependent pronunciation: review the meaning before choosing a reading.'}</p>
-        {rpEntry.variants?.length>1&&<p>Dictionary alternatives: {rpEntry.variants.map(v=>'/'+v+'/').join(', ')}</p>}
+        <p>{rpEntry.note||rpEntry.accent||'Context-dependent pronunciation: review the meaning before choosing a reading.'}</p>
+        {rpEntry.variants?.length>1&&<p>Recorded alternatives: {rpEntry.variants.map(v=>'/'+v+'/').join(', ')}</p>}
         {rpEntry.root&&<p>Derived from {rpEntry.root}{rpEntry.rootIpa?' /'+rpEntry.rootIpa+'/':''}.</p>}
         {rpEntry.protectedApproval&&<p>Previous word-level approval retained. Saved occurrence decisions and recordings are unchanged.</p>}
         {rpEntry.source&&<a href={rpEntry.source} target="_blank" rel="noreferrer" className="underline">Dictionary reference</a>}
