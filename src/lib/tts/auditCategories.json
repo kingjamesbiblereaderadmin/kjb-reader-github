@@ -3674,7 +3674,11 @@
     "sown",
     "sowed",
     "sower",
-    "sowing"
+    "sowing",
+    "teareth",
+    "tare",
+    "tares",
+    "torn"
   ],
   "archaic": [
     "abasing",
@@ -5338,7 +5342,12 @@
     "sow",
     "sown",
     "sowed",
-    "sower"
+    "sower",
+    "tear",
+    "tears",
+    "tare",
+    "tares",
+    "torn"
   ],
   "heteronyms": [
     "accursed",
@@ -5405,6 +5414,10 @@
     "sown",
     "sowed",
     "sower",
-    "sowing"
+    "sowing",
+    "teareth",
+    "tare",
+    "tares",
+    "torn"
   ]
 }
