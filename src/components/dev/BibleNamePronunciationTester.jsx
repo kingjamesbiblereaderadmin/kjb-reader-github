@@ -1119,7 +1119,7 @@ export default function BibleNamePronunciationTester() {
     const prior=savedVerseMark(marks[row.word],verse.ref,verse.occurrence);
     const override=auditOverrideIndicator(row.word,verse.occurrence,prior,recordingEvidence);
     const savedReading=override?.reading||prior?.ipa||'';
-    const approvedTarget=row.word==='neither'?'ˈniːðə':'';
+    const approvedTarget=row.word==='neither'?'ˈniːðə':row.word==='either'?'ˈiːðə':'';
     const ipa=drafts[draftKey]??(approvedTarget||(savedReading.startsWith('direct:')||savedReading==='original:'?'':savedReading));
     const respellValue=respells[draftKey]??(savedReading.startsWith('direct:')?savedReading.slice(7):'');
     const mode=readingModes[draftKey]??(ipa?'ipa':'direct');

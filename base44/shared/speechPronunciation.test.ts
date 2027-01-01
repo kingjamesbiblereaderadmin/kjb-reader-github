@@ -430,3 +430,21 @@ test('neither is pinned on every occurrence of the checked-in PCE verses', () =>
   assert.equal(occurrences,879);
   assert.equal(recordings,802);
 });
+
+test('Walker-approved either is pinned on every occurrence of the checked-in PCE verses', () => {
+  let occurrences=0, recordings=0;
+  const books=JSON.parse(readFileSync(new URL('../../ios/Watch/KJBWatch/bible/books.json',import.meta.url),'utf8'));
+  for(const book of books){
+    const chapters=JSON.parse(readFileSync(new URL('../../ios/Watch/KJBWatch/bible/'+book.abbr+'.json',import.meta.url),'utf8'));
+    for(const chapter of chapters)for(const verse of chapter){
+      const hits=verse.t.match(/\beither\b/gi)||[];
+      if(!hits.length)continue;
+      recordings++;occurrences+=hits.length;
+      const tags=speak(verse.t).match(/<phoneme alphabet="ipa" ph="ˈiːðə">either<\/phoneme>/gi)||[];
+      assert.equal(tags.length,hits.length,book.abbr+':'+verse.n);
+    }
+  }
+  assert.equal(occurrences,41);
+  assert.equal(recordings,41);
+  assert.ok(speak('Neither this nor either of those').includes(phoneme('Neither','ˈniːðə')));
+});
