@@ -19,7 +19,7 @@ test('Walker cursed review covers all 72 PCE occurrences without rewriting saved
   assert.deepEqual(found,refs);
   assert.deepEqual({adjective,verbal},{adjective:6,verbal:66});
   assert.match(source,/row\.word==='cursed'\?\(cursedAdjectiveRefs\.has\(verse\.ref\)\?'ˈkɜːsɪd':'kɜːst'\)/);
-  assert.match(source,/const rpEntry=walkerCursed\?null:commonRp\.words\[row\.word\]/);
+  assert.match(source,/const rpEntry=walkerCursed\?null:\(groupedRp\.words\[row\.word\]\|\|commonRp\.words\[row\.word\]\)/);
   assert.match(source,/Use Walker IPA/);
   assert.match(source,/drafts\[draftKey\]\?\?\(savedIpa\|\|approvedTarget/);
 });
