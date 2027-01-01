@@ -11,7 +11,7 @@ const readJob=async()=>{
 const leased=job=>Boolean(job?.lease&&Date.parse(job.lease)>Date.now());
 
 export default function GroupedRpBatchControl({disabled=false}){
-  const [job,setJob]=useState(null),[loaded,setLoaded]=useState(false),[running,setRunning]=useState(false),[error,setError]=useState('');
+  const [job,setJob]=useState(null),[loaded,setLoaded]=useState(false),[running,setRunning]=useState(false),[error,setError]=useState(''),[requestError,setRequestError]=useState('');
   const working=useRef(false), mounted=useRef(false), sequence=useRef(0);
   const refresh=useCallback(async()=>{
     const id=++sequence.current;
@@ -21,14 +21,14 @@ export default function GroupedRpBatchControl({disabled=false}){
   useEffect(()=>{mounted.current=true;const poll=()=>refresh().catch(()=>{});poll();const timer=setInterval(poll,5000);return()=>{mounted.current=false;clearInterval(timer);};},[refresh]);
   const run=async()=>{
     if(working.current||disabled)return;
-    working.current=true;setRunning(true);setError('');
+    working.current=true;setRunning(true);setRequestError('');
     try{
       const latest=await refresh();
       if(leased(latest)||['complete','blocked','synthesizing'].includes(latest?.status))return;
       // The existing durable worker resumes its own cursor and lease; never create a second job.
       const result=await base44.functions.invoke('runGroupedRpBatch',{});
       if(result?.data?.error)throw new Error(result.data.error);
-    }catch(e){if(mounted.current)setError(e.response?.data?.error||e.message||'Batch request failed. Check progress before trying again.');}
+    }catch(e){if(mounted.current)setRequestError((e.response?.data?.error||e.message||'Batch request failed.')+' Progress is checked automatically; do not retry while the worker is active.');}
     finally{working.current=false;if(mounted.current){setRunning(false);refresh().catch(()=>{});}}
   };
   const done=job?.cursor||0, published=job?.published||0, skipped=job?.skipped||0;
@@ -40,7 +40,7 @@ export default function GroupedRpBatchControl({disabled=false}){
     <progress className="audit-ipa-progress" max={TOTAL} value={done} aria-label="Grouped RP regeneration progress"/>
     <p className="text-xs text-muted-foreground capitalize">{phase}{job?.ref?' · '+job.ref:''}</p>
     {job?.reason&&<p className="text-xs text-muted-foreground">{job.reason}</p>}
-    {error&&<p role="alert" className="text-xs text-destructive">{error}</p>}
+    {(error||requestError)&&<p role="alert" className="text-xs text-destructive">{error||requestError}</p>}
     <div className="flex flex-wrap gap-2">
       <button type="button" className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold bg-primary text-primary-foreground disabled:opacity-50" onClick={run} disabled={!loaded||disabled||active||complete||blocked||job?.status==='synthesizing'}>{active?<Loader2 className="w-4 h-4 animate-spin"/>:<Play className="w-4 h-4"/>}{active?'Batch running':complete?'Batch complete':'Run next batch now'}</button>
       <button type="button" className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs" onClick={()=>refresh().catch(()=>{})}><RefreshCw className="w-3.5 h-3.5"/>Refresh</button>
