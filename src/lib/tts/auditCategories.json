@@ -3663,7 +3663,10 @@
     "wound",
     "woundeth",
     "wounds",
-    "nakedness"
+    "nakedness",
+    "wicked",
+    "wickedly",
+    "wickedness"
   ],
   "archaic": [
     "abasing",
@@ -5316,7 +5319,10 @@
     "aged",
     "crooked",
     "naked",
-    "nakedness"
+    "nakedness",
+    "wicked",
+    "wickedly",
+    "wickedness"
   ],
   "heteronyms": [
     "accursed",
@@ -5372,6 +5378,9 @@
     "wound",
     "woundeth",
     "wounds",
-    "nakedness"
+    "nakedness",
+    "wicked",
+    "wickedly",
+    "wickedness"
   ]
 }
