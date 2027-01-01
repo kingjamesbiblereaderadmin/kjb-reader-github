@@ -1,5 +1,5 @@
 import {createClientFromRequest} from 'npm:@base44/sdk@0.8.63';
-import {runAuthorizedAuditTrial} from '../testPronunciation/entry.ts';
+import {runAuthorizedAuditTrial} from '../../shared/auditTrialEngine.ts';
 import plan from '../../shared/groupedRpBatch/index.ts';
 import {BOOK_CODES} from '../../shared/bibleBookCodes.ts';
 import {BOOK_ORDER} from '../../shared/biblePceData.ts';
@@ -9,7 +9,7 @@ const rows=(x:any)=>Array.isArray(x)?x:x?.items||[];
 const sleep=(ms:number)=>new Promise(r=>setTimeout(r,ms));
 const clean=(s:string)=>s.replace(/[[\]]/g,'').replace(/([A-Za-z])[¶\uFFFD\u000F]/g,"$1'").replace(/(^|[\s(])[¶\uFFFD\u000F](?=[a-z])/g,'$1Æ').replace(/[¶\uFFFD\u000F]/g,' ').replace(/[\u2019\u2018\u02bc]/g,"'");
 let inFlight=false;
-export default async function(req:Request){
+export default async function(req: Request): Promise<Response> {
   const client=createClientFromRequest(req);
   const given=req.headers.get('x-kjb-bulk-token')||'';
   const expected=Deno.env.get('KJB_CRON_TOKEN')||Deno.env.get('GITHUB_CRON_TOKEN')||'';
