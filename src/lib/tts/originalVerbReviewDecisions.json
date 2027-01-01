@@ -1,0 +1,33 @@
+{
+  "originalApproved": [
+    "wilt",
+    "canst",
+    "wouldst",
+    "shouldest",
+    "couldest",
+    "mayest",
+    "mightest",
+    "shalt",
+    "hast",
+    "hath",
+    "wast",
+    "wert",
+    "art",
+    "dost",
+    "doth",
+    "doest",
+    "doeth"
+  ],
+  "supersededReviewIpa": {
+    "shalt": "ʃælt",
+    "hast": "hæst",
+    "hath": "hæθ",
+    "wast": "wɒst",
+    "wert": "wɜːt",
+    "dost": "dʌst",
+    "doth": "dʌθ",
+    "doest": "ˈduːɪst",
+    "doeth": "ˈduːɪθ"
+  },
+  "scope": "Review preference only; existing recordings and occurrence decisions unchanged"
+}
