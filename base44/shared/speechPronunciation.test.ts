@@ -448,3 +448,21 @@ test('Walker-approved either is pinned on every occurrence of the checked-in PCE
   assert.equal(recordings,41);
   assert.ok(speak('Neither this nor either of those').includes(phoneme('Neither','ˈniːðə')));
 });
+
+test('bowing uses the bending pronunciation in all four PCE verse occurrences', () => {
+  const books=JSON.parse(readFileSync(new URL('../../ios/Watch/KJBWatch/bible/books.json',import.meta.url),'utf8'));
+  const refs=[];
+  for(const book of books){
+    const chapters=JSON.parse(readFileSync(new URL('../../ios/Watch/KJBWatch/bible/'+book.abbr+'.json',import.meta.url),'utf8'));
+    for(const [chapterIndex,chapter] of chapters.entries())for(const verse of chapter){
+      const hits=verse.t.match(/\bbowing\b/gi)||[];
+      if(!hits.length)continue;
+      refs.push(book.abbr+' '+(chapterIndex+1)+':'+verse.n);
+      const ssml=speak(verse.t);
+      assert.equal((ssml.match(/<phoneme alphabet="ipa" ph="ˈbaʊɪŋ">bowing<\/phoneme>/gi)||[]).length,hits.length,refs.at(-1));
+      assert.doesNotMatch(ssml,/ph="ˈbəʊɪŋ">bowing/i);
+    }
+  }
+  assert.equal(refs.length,4,refs.join(', '));
+  assert.ok(speak('by bow, nor by sword').includes(phoneme('bow','bəʊ')));
+});

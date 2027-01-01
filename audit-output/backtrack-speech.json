@@ -1,0 +1,17 @@
+{
+  "revision": "listener-2027-01-01-r3",
+  "ipa": 9138,
+  "approvedSamples": 2550,
+  "contextualText": {
+    "books": 66,
+    "sub": 11,
+    "literal": 9,
+    "original": 10,
+    "accursedVerses": 15,
+    "total": 30,
+    "frontMatterMatches": 0
+  },
+  "preservedP10": true,
+  "exactNativeBundleCopies": true,
+  "scope": "Committed listener samples rendered as SSML; no listening or device playback certification"
+}
