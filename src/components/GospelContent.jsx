@@ -398,7 +398,7 @@ export default function GospelContent({ collapsible = false, showPreachers = tru
         title="How to be Saved?"
         subtitle={
           <>
-            <p className="font-sans text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">The Gospel is the glad tidings of the Lord Jesus Christ</p>
+            <p className="font-sans text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">The Gospel is the glad tidings of the Lord Jesus Christ:</p>
             <p className="font-serif text-base sm:text-lg text-foreground leading-relaxed">
               Trust in the Lord Jesus Christ, believing that he is God, that he died for our sins, shed his blood, was buried, and rose again the third day according to the scriptures.
             </p>
