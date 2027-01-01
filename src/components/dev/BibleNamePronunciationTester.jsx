@@ -22,6 +22,7 @@ import { rememberAuditRecording } from '@/lib/tts/offlineAudio';
 import {invalidateSavedAuditRecording} from '@/lib/tts/savedAuditRecording';
 import { buildWordClock } from '@/lib/tts/wordClock';
 import categories from '@/lib/tts/auditCategories.json';
+import historicalScan from '@/lib/tts/historicalDictionaryScan.json';
 import { auditCategoryOptions as categoryOptions, createAuditCategoryMatcher, normalCategoryKey, validExcludedCategories, validExclusionExceptions, auditExcludedUnitRefs, auditScopeWithoutExcludedUnits, auditRowsForCategory } from '@/lib/tts/auditCategoryFilters';
 import AuditCategoryExclusions from '@/components/dev/AuditCategoryExclusions';
 import AuditFilterExplanation from '@/components/dev/AuditFilterExplanation';
@@ -1122,8 +1123,10 @@ export default function BibleNamePronunciationTester() {
     const cursedAdjectiveRefs=new Set(['DEU:7:26','DEU:13:17','2KI:9:34','MAT:25:41','2PE:2:14']);
     const originalApproved=["wilt", "canst", "wouldst", "shouldest", "couldest", "mayest", "mightest", "shalt", "hast", "hath", "wast", "wert", "art", "dost", "doth", "doest", "doeth"].includes(row.word);
     const reviewIpa=row.word==='shew'?'ʃəʊ':row.word==='shewed'?'ʃəʊd':row.word==='sheweth'?'ˈʃəʊɪθ':row.word==='shewbread'?'ˈʃəʊbrɛd':row.word==='shewing'?'ˈʃəʊɪŋ':row.word==='shewest'?'ˈʃəʊɪst':row.word==='shewedst'?'ʃəʊdst':row.word==='either'?'ˈiːðə':row.word==='neither'?'ˈniːðə':row.word==='saith'?'sɛθ':row.word==='tear'?'teə':row.word==='tears'?'tɪəz':row.word==='teareth'?'ˈteərəθ':row.word==='tare'?'teə':row.word==='tares'?'teəz':row.word==='torn'?'tɔːn':row.word==='sow'?(verse.ref==='2PE:2:22'?'saʊ':'səʊ'):row.word==='sown'?'səʊn':row.word==='soweth'?'ˈsəʊəθ':row.word==='sowed'?'səʊd':row.word==='sower'?'ˈsəʊə':row.word==='sowest'?'ˈsəʊɪst':row.word==='sowing'?'ˈsəʊɪŋ':row.word==='bowed'?'baʊd':row.word==='stiffnecked'?'ˌstɪfˈnɛkɪd':row.word==='ragged'?'ˈræɡɪd':row.word==='wretched'?'ˈretʃɪd':row.word==='wretchedness'?'ˈretʃɪdnɪs':row.word==='wicked'?'ˈwɪkɪd':row.word==='wickedly'?'ˈwɪkɪdli':row.word==='wickedness'?'ˈwɪkɪdnɪs':row.word==='naked'?'ˈneɪkɪd':row.word==='nakedness'?'ˈneɪkɪdnɪs':row.word==='crooked'?'ˈkrʊkɪd':row.word==='aged'?'ˈeɪdʒɪd':row.word==='winged'?'ˈwɪŋɪd':row.word==='cursed'?(cursedAdjectiveRefs.has(verse.ref)?'ˈkɜːsɪd':'kɜːst'):row.word==='trespassed'?'trɛspæst':row.word==='learned'?(['ISA:29:11','ISA:29:12','ISA:50:4','ACT:7:22'].includes(verse.ref)?'ˈlɜːnɪd':'lɜːnd'):row.word==='blessedness'?'ˈblɛsɪdnɪs':'';
+    const historicalEntry=historicalScan.words[row.word];
+    const historyTarget=historicalEntry?.targets?.[occurrenceKey(verse)]||'';
     const approvedTarget=row.word==='neither'?'ˈniːðə':row.word==='either'?'ˈiːðə':row.word==='bowing'?'ˈbaʊɪŋ':row.word==='refuse'?(['1SA:15:9','LAM:3:45','AMO:8:6'].includes(verse.ref)?'ˈrɛfjuːs':'rɪˈfjuːz'):'';
-    const ipa=drafts[draftKey]??(reviewIpa||approvedTarget||(savedReading.startsWith('direct:')||savedReading==='original:'?'':savedReading));
+    const ipa=drafts[draftKey]??(reviewIpa||approvedTarget||(savedReading.startsWith('direct:')||savedReading==='original:'?'':savedReading)||historyTarget);
     const respellValue=respells[draftKey]??(savedReading.startsWith('direct:')?savedReading.slice(7):'');
     const mode=readingModes[draftKey]??(originalApproved?'original':ipa?'ipa':'direct');
     const inputValue=mode==='ipa'?ipa:respellValue;
@@ -1169,6 +1172,8 @@ export default function BibleNamePronunciationTester() {
           {decision?.later&&<span className="audit-decision audit-decision-later">Marked for later</span>}
           {originalApproved&&<span className="audit-decision audit-decision-pass" title="Original Ryan pronunciation approved; existing recording unchanged">Original pronunciation approved</span>}
           {reviewIpa&&<span className="text-xs font-semibold" title="Historical review target; existing recording unchanged">Review IPA /{reviewIpa}/</span>}
+          {historyTarget&&!approvedTarget&&<span className="audit-decision audit-decision-fix" title="Dictionary-backed target; preserved recording is not a listening approval">Walker §437 /{historyTarget}/</span>}
+          {historicalEntry&&!historyTarget&&<span className="text-xs text-muted-foreground" title={historicalEntry.kenrick?.length?'Kenrick OCR evidence awaiting page verification':'No validated historical entry yet'}>{historicalEntry.kenrick?.length?'Kenrick source candidate':'Historical source pending'}</span>}
           {approvedTarget&&<span className="audit-decision audit-decision-fix" title="Approved pronunciation for this occurrence; reader recording below shows actual saved audio">IPA approved /{approvedTarget}/</span>}
           {verse.occurrenceCount>1&&<span className="text-xs text-muted-foreground">#{verse.occurrence}/{verse.occurrenceCount}</span>}
           {override&&<span className={'audit-override-tag audit-override-'+override.provenance} title={override.description}>{override.kind+(override.provenance==='recorded'?' saved':' audit')}</span>}
@@ -1180,6 +1185,10 @@ export default function BibleNamePronunciationTester() {
           {extra&&!automatic&&<button type="button" title="Close word editor; draft stays in Combined edits" aria-label={'Remove '+name+' from review'} className="rounded-md p-1.5 text-muted-foreground hover:bg-muted" onClick={()=>removeTemporary(temporaryScope,temporaryKey)}><X className="h-4 w-4"/></button>}
         </div>
       </div>
+      {historicalEntry?.kenrick?.length>0&&<details className="text-xs text-muted-foreground">
+        <summary>Kenrick (1773) source candidate — not verified</summary>
+        {historicalEntry.kenrick.map((entry,i)=><p key={i}>Scan page {entry.page}, column {entry.column}: {entry.raw}{entry.notation?' · Notation: '+entry.notation:''}</p>)}
+      </details>}
       <div className="audit-recorded-reading" aria-label={'Saved reader pronunciation of '+name}>
         <span className="text-xs font-semibold">Reader recording</span>
         <span className={'audit-recorded-method audit-recorded-'+recorded.kind.toLowerCase()}>{recorded.kind==='Unknown'&&recordingPhase==='loading'?'Checking…':recorded.kind}</span>
@@ -1428,6 +1437,15 @@ export default function BibleNamePronunciationTester() {
           <button type="button" className={button} disabled={!!applying||!!regenActive} onClick={()=>saveBulkReading(null)}>Close batch view</button></div>
           <p className="text-xs text-muted-foreground">Every occurrence is included, even outside filters. The same word in one recording is tried together; each recording needs listening and checked timestamps before publishing.</p></>:<p className="text-xs text-muted-foreground">Enter IPA or a respelling in any word editor and choose Apply Bible-wide. Previous approvals can be reopened without replacing saved audio until the new take is pushed.</p>}
       </div>}
+      <details className="audit-progress-card space-y-2">
+        <summary className="font-semibold">Historical dictionary scan · {historicalScan.summary.listed.toLocaleString()} forms</summary>
+        <p className="text-xs tabular-nums">{historicalScan.summary.targetWords} source-verified target words · {historicalScan.summary.targetOccurrences} occurrences · {historicalScan.summary.pendingWithCandidates} awaiting Kenrick page checks · {historicalScan.summary.pendingWithoutCandidates} needing source evidence</p>
+        <p className="text-xs text-muted-foreground">Dictionary targets are not listening approvals. No audio or saved review decisions changed.</p>
+        <div className="flex flex-wrap gap-2">
+          {[['Verified targets',e=>e.status==='source_verified'],['Kenrick candidates',e=>e.status!=='source_verified'&&!!e.kenrick?.length],['Evidence pending',e=>e.status!=='source_verified'&&e.count>0&&!e.kenrick?.length]].map(([label,predicate])=><button key={label} type="button" disabled={!ready||!!applying||!!regenActive} className={button} onClick={()=>changeView(()=>{setAuditTab('review');setCategory('custom');setCustom(Object.entries(historicalScan.words).filter(([,e])=>predicate(e)).map(([w])=>w).join(' '));setShow('all');setFind('');setReference('');setSection('all');setSectionText('');setExcludedCategories([]);setAfter('');setStartDraft('');setPickedRef('');setWordCursor({word:'',index:0});setPage(0);})}>{label}</button>)}
+        </div>
+        <a className="text-xs underline" href={historicalScan.sources.walker} target="_blank" rel="noreferrer">Walker, Principle 437</a>
+      </details>
       <button type="button" className={button+' audit-mark-later'} disabled={!ready||!!applying||!!regenActive} onClick={()=>changeView(()=>{setAuditTab('review');setShow('later');setCategory('all');setExcludedCategories([]);setFind('');setReference('');setSection('all');setSectionText('');setPickedRef('');setAfter('');setWordCursor({word:'',index:0});setPage(0);})}>Marked for later ({laterCount.toLocaleString()})</button>
       <div className="audit-sync"><span role="status">{syncStatus}</span><button type="button" className={button} onClick={retry}><RefreshCw className="w-3.5 h-3.5"/>Retry sync</button></div>
   </>;

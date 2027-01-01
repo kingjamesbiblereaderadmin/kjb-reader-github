@@ -493,3 +493,27 @@ test('Walker §437 refuse distinction on every PCE occurrence, with original spe
   assert.equal(expected.size,0);
   assert.deepEqual(counts,{'ˈrɛfjuːs':3,'rɪˈfjuːz':23});
 });
+
+test('historical dictionary scan applies close and use by PCE context without changing spelling', () => {
+  const scan=JSON.parse(readFileSync(new URL('../../src/lib/tts/historicalDictionaryScan.json',import.meta.url),'utf8'));
+  for(const word of ['close','use','refuse']){
+    const expected=new Map(Object.entries(scan.words[word].targets));
+    const books=JSON.parse(readFileSync(new URL('../../ios/Watch/KJBWatch/bible/books.json',import.meta.url),'utf8'));
+    for(const book of books){
+      const chapters=JSON.parse(readFileSync(new URL('../../ios/Watch/KJBWatch/bible/'+book.abbr+'.json',import.meta.url),'utf8'));
+      for(const [ci,chapter] of chapters.entries())for(const verse of chapter){
+        const hits=verse.t.match(new RegExp('\\b'+word+'\\b','gi'))||[];
+        if(!hits.length)continue;
+        const ssml=speak(verse.t);
+        const tags=[...ssml.matchAll(new RegExp('<phoneme alphabet="ipa" ph="([^"]+)">'+word+'</phoneme>','gi'))];
+        assert.equal(tags.length,hits.length,book.abbr+':'+verse.n+' '+ssml);
+        for(const [i,tag] of tags.entries()){
+          const key=book.abbr+':'+(ci+1)+':'+verse.n+'#'+(i+1);
+          assert.equal(tag[1],expected.get(key),key+' '+word);
+          expected.delete(key);
+        }
+      }
+    }
+    assert.equal(expected.size,0,word);
+  }
+});

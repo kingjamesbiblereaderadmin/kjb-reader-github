@@ -3,6 +3,8 @@
 // Native apps consume these same ordered rules from the generated bundle.
 export const APPROVED_IPA_RULES = [
   // User-approved Walker §437: sharp s in noun/adjective; voiced z in verb.
+  {"word":"close","ipa":"kləʊz","before":"","after":"^\\s+up the breaches\\b"},
+  {"word":"close","ipa":"kləʊs","before":"","after":""},
   {"word":"refuse","ipa":"ˈrɛfjuːs","before":"\\b(?:vile|offscouring) and\\s*$","after":""},
   {"word":"refuse","ipa":"ˈrɛfjuːs","before":"","after":"^\\s+of the wheat\\b"},
   {"word":"refuse","ipa":"rɪˈfjuːz","before":"","after":""},
@@ -270,6 +272,7 @@ export const APPROVED_IPA_RULES = [
     "before": "",
     "after": "^\\s+not vain\\b"
   },
+  {"word":"use","ipa":"juːz","before":"","after":""},
   {
     "word": "selah",
     "ipa": "ˈsiːlə",
