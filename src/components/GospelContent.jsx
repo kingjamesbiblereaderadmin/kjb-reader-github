@@ -91,11 +91,11 @@ function buildGospelText() {
 
 The Gospel is the glad tidings of the Lord Jesus Christ:
 
-Trust he is God, died, shed his blood, buried and rose again on the third day for our sins according to the scriptures.
+Trust in the Lord Jesus Christ, believing that he is God, that he died for our sins, shed his blood, was buried, and rose again the third day according to the scriptures.
 
 ━━━━━━━━━━━━━━━━━━━━
 
-1. Believe you are a sinner that deserveth hell:
+1. Believe that thou art a sinner that deserveth hell:
 
 "Therefore by the deeds of the law there shall no flesh be justified in his sight: for by the law is the knowledge of sin."
 — Romans 3:20
@@ -107,7 +107,7 @@ ${link('Psa', 9, 17)}
 
 ━━━━━━━━━━━━━━━━━━━━
 
-2. Believe that Jesus is God manifested in the flesh:
+2. Believe that Jesus Christ is God manifest in the flesh:
 
 "And without controversy great is the mystery of godliness: God was manifest in the flesh, justified in the Spirit, seen of angels, preached unto the Gentiles, believed on in the world, received up into glory."
 — 1 Timothy 3:16
@@ -115,7 +115,7 @@ ${link('1Tim', 3, 16)}
 
 ━━━━━━━━━━━━━━━━━━━━
 
-3. Believe he died, shed his blood, was buried and rose again for our sins according to the scriptures:
+3. Believe that he died for our sins, shed his blood, was buried, and rose again the third day according to the scriptures:
 
 "Moreover, brethren, I declare unto you the gospel which I preached unto you, which also ye have received, and wherein ye stand; By which also ye are saved, if ye keep in memory what I preached unto you, unless ye have believed in vain. For I delivered unto you first of all that which I also received, how that Christ died for our sins according to the scriptures; And that he was buried, and that he rose again the third day according to the scriptures."
 — 1 Corinthians 15:1-4
@@ -127,7 +127,7 @@ ${link('Rom', 3, 25)}
 
 ━━━━━━━━━━━━━━━━━━━━
 
-These do NOT make you a Christian:
+These do NOT make thee a Christian:
 
 • Repenting of sins
 • Making Jesus Lord
@@ -135,14 +135,14 @@ These do NOT make you a Christian:
 • Tithing
 • Being baptised (water)
 • Saying a sinner's prayer
-• Confessing with your mouth
+• Confessing with thy mouth
 • Lordship Salvation
 
 ━━━━━━━━━━━━━━━━━━━━
 
 Once Saved, Always Saved:
 
-A believer who hath trusted the gospel cannot lose salvation, no matter what happens in their life. God's gift of eternal life is just that — eternal.
+A believer who hath trusted the gospel cannot lose his salvation, whatsoever befalleth him in this life. The gift of God is eternal life.
 
 "In whom ye also trusted, after that ye heard the word of truth, the gospel of your salvation: in whom also after that ye believed, ye were sealed with that holy Spirit of promise."
 — Ephesians 1:13
@@ -150,7 +150,7 @@ ${link('Eph', 1, 13)}
 
 ━━━━━━━━━━━━━━━━━━━━
 
-Trust Jesus died, shed his blood, buried and rose again on the third day for your sins according to the scriptures.
+Trust in Jesus Christ, believing that he died for thy sins, shed his blood, was buried, and rose again the third day according to the scriptures.
 
 📖 Read the full gospel:
 <${origin}/gospel>
@@ -377,7 +377,7 @@ const NOT_SAVED_ITEMS = [
   'Tithing',
   'Being baptised (water)',
   'Saying a sinner\'s prayer',
-  'Confessing with your mouth',
+  'Confessing with thy mouth',
   'Lordship Salvation',
 ];
 
@@ -400,7 +400,7 @@ export default function GospelContent({ collapsible = false, showPreachers = tru
           <>
             <p className="font-sans text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">The Gospel is the glad tidings of the Lord Jesus Christ</p>
             <p className="font-serif text-base sm:text-lg text-foreground leading-relaxed">
-              Trust he is God, died, shed his blood, buried and rose again on the third day for our sins according to the scriptures.
+              Trust in the Lord Jesus Christ, believing that he is God, that he died for our sins, shed his blood, was buried, and rose again the third day according to the scriptures.
             </p>
           </>
         }
@@ -419,7 +419,7 @@ export default function GospelContent({ collapsible = false, showPreachers = tru
             <Globe className="w-5 h-5" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-sans font-medium text-sm text-foreground group-hover:text-accent transition-colors">Are you saved? (Español)</p>
+            <p className="font-sans font-medium text-sm text-foreground group-hover:text-accent transition-colors">Art thou saved? (Español)</p>
             <p className="font-sans text-xs text-muted-foreground">El Evangelio de Salvación</p>
           </div>
           <ArrowRight className="w-4 h-4 text-muted-foreground" />
@@ -439,8 +439,8 @@ export default function GospelContent({ collapsible = false, showPreachers = tru
           collapsible={collapsible}
           icon={<AlertCircle className="w-5 h-5 text-white" />}
           iconBg="linear-gradient(to bottom right, #f43f5e, #dc2626)"
-          title="Believe you are a sinner that deserveth hell:"
-          copyText={`1. Believe you are a sinner that deserveth hell:\n\n${plain(VERSE_TEXTS['Rom3:20'])}\n\n${plain(VERSE_TEXTS['Psa9:17'])}`}
+          title="Believe that thou art a sinner that deserveth hell:"
+          copyText={`1. Believe that thou art a sinner that deserveth hell:\n\n${plain(VERSE_TEXTS['Rom3:20'])}\n\n${plain(VERSE_TEXTS['Psa9:17'])}`}
         >
           <blockquote className="notranslate border-l-2 border-accent pl-4 font-serif text-foreground/80 text-sm mb-3" translate="no">
             <VerseQuote text={VERSE_TEXTS['Rom3:20']} />
@@ -460,8 +460,8 @@ export default function GospelContent({ collapsible = false, showPreachers = tru
           collapsible={collapsible}
           icon={<CheckCircle className="w-5 h-5 text-white" />}
           iconBg="linear-gradient(to bottom right, #3b82f6, #4f46e5)"
-          title="Believe that Jesus is God manifested in the flesh:"
-          copyText={`2. Believe that Jesus is God manifested in the flesh:\n\n${plain(VERSE_TEXTS['1Tim3:16'])}`}
+          title="Believe that Jesus Christ is God manifest in the flesh:"
+          copyText={`2. Believe that Jesus Christ is God manifest in the flesh:\n\n${plain(VERSE_TEXTS['1Tim3:16'])}`}
         >
           <blockquote className="notranslate border-l-2 border-accent pl-4 font-serif text-foreground/80 text-sm mb-3" translate="no">
             <VerseQuote text={VERSE_TEXTS['1Tim3:16']} />
@@ -477,8 +477,8 @@ export default function GospelContent({ collapsible = false, showPreachers = tru
           collapsible={collapsible}
           icon={<CheckCircle className="w-5 h-5 text-white" />}
           iconBg="linear-gradient(to bottom right, #fbbf24, #eab308)"
-          title="Believe he died, shed his blood, was buried and rose again for our sins according to the scriptures:"
-          copyText={`3. Believe he died, shed his blood, was buried and rose again for our sins according to the scriptures:\n\n"Moreover, brethren, I declare unto you the gospel which I preached unto you... how that Christ died for our sins according to the scriptures; And that he was buried, and that he rose again the third day according to the scriptures." — 1 Corinthians 15:1–4\n\n${plain(VERSE_TEXTS['Rom3:25'])}`}
+          title="Believe that he died for our sins, shed his blood, was buried, and rose again the third day according to the scriptures:"
+          copyText={`3. Believe that he died for our sins, shed his blood, was buried, and rose again the third day according to the scriptures:\n\n"Moreover, brethren, I declare unto you the gospel which I preached unto you... how that Christ died for our sins according to the scriptures; And that he was buried, and that he rose again the third day according to the scriptures." — 1 Corinthians 15:1–4\n\n${plain(VERSE_TEXTS['Rom3:25'])}`}
         >
           <blockquote className="notranslate border-l-2 border-accent pl-4 font-serif text-foreground/80 text-sm mb-3" translate="no">
             "Moreover, brethren, I declare unto you the gospel which I preached unto you, which also ye have received, and wherein ye stand; By which also ye are saved, if ye keep in memory what I preached unto you, unless ye have believed in vain. For I delivered unto you first of all that which I also received, how that Christ died for our sins according to the scriptures; And that he was buried, and that he rose again the third day according to the scriptures." <span className="whitespace-nowrap">— 1 Corinthians 15:1–4</span>
@@ -503,9 +503,9 @@ export default function GospelContent({ collapsible = false, showPreachers = tru
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-start justify-between gap-4">
-                <h3 className="font-serif text-xl font-semibold text-red-700 dark:text-red-400">These do NOT make you a Christian:</h3>
+                <h3 className="font-serif text-xl font-semibold text-red-700 dark:text-red-400">These do NOT make thee a Christian:</h3>
                 <div className="flex items-center gap-2 flex-shrink-0">
-                  <CopyButton text={`These do NOT make you a Christian:\n${NOT_SAVED_ITEMS.map(i => '• ' + i).join('\n')}`} className="p-1.5 rounded-md hover:bg-red-500/10 text-red-500 hover:text-red-600 transition-colors cursor-pointer" />
+                  <CopyButton text={`These do NOT make thee a Christian:\n${NOT_SAVED_ITEMS.map(i => '• ' + i).join('\n')}`} className="p-1.5 rounded-md hover:bg-red-500/10 text-red-500 hover:text-red-600 transition-colors cursor-pointer" />
                   <ChevronDown className={`w-5 h-5 text-red-500 transition-transform ${notSavedOpen ? 'rotate-180' : ''}`} />
                 </div>
               </div>
@@ -534,14 +534,14 @@ export default function GospelContent({ collapsible = false, showPreachers = tru
         >
           <h3 className="font-serif text-xl font-semibold text-foreground">Once Saved, Always Saved:</h3>
           <div className="flex items-center gap-2 flex-shrink-0">
-            <CopyButton text={`Once Saved, Always Saved\n\nA believer who hath trusted the gospel cannot lose salvation, no matter what happens in their life. God's gift of eternal life is just that — eternal.\n\n"In whom ye also trusted, after that ye heard the word of truth, the gospel of your salvation: in whom also after that ye believed, ye were sealed with that holy Spirit of promise." — Ephesians 1:13`} className="p-1.5 rounded-md hover:bg-accent/10 text-muted-foreground hover:text-accent transition-colors cursor-pointer" />
+            <CopyButton text={`Once Saved, Always Saved\n\nA believer who hath trusted the gospel cannot lose his salvation, whatsoever befalleth him in this life. The gift of God is eternal life.\n\n"In whom ye also trusted, after that ye heard the word of truth, the gospel of your salvation: in whom also after that ye believed, ye were sealed with that holy Spirit of promise." — Ephesians 1:13`} className="p-1.5 rounded-md hover:bg-accent/10 text-muted-foreground hover:text-accent transition-colors cursor-pointer" />
             <ChevronDown className={`w-5 h-5 text-muted-foreground transition-transform ${osasOpen ? 'rotate-180' : ''}`} />
           </div>
         </button>
         {osasOpen && (
           <div className="px-6 pb-6">
             <p className="font-sans text-sm text-foreground/80 mb-3">
-              A believer who hath trusted the gospel cannot lose salvation, no matter what happens in their life. God's gift of eternal life is just that — eternal.
+              A believer who hath trusted the gospel cannot lose his salvation, whatsoever befalleth him in this life. The gift of God is eternal life.
             </p>
             <blockquote className="border-l-2 border-accent pl-4 font-serif text-foreground/75 text-sm mb-2">
               <span className="notranslate" translate="no"><VerseQuote text={'"In whom ye also [trusted], after that ye heard the word of truth, the gospel of your salvation: in whom also after that ye believed, ye were sealed with that holy Spirit of promise." '} citation={<>— <VerseLink book="Ephesians" chapter={1} verse={13}>Ephesians 1:13</VerseLink></>} /></span>
