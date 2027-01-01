@@ -3670,7 +3670,11 @@
     "wretched",
     "wretchedness",
     "ragged",
-    "stiffnecked"
+    "stiffnecked",
+    "sown",
+    "sowed",
+    "sower",
+    "sowing"
   ],
   "archaic": [
     "abasing",
@@ -5330,7 +5334,11 @@
     "wretched",
     "wretchedness",
     "stiffnecked",
-    "bowed"
+    "bowed",
+    "sow",
+    "sown",
+    "sowed",
+    "sower"
   ],
   "heteronyms": [
     "accursed",
@@ -5393,6 +5401,10 @@
     "wretched",
     "wretchedness",
     "ragged",
-    "stiffnecked"
+    "stiffnecked",
+    "sown",
+    "sowed",
+    "sower",
+    "sowing"
   ]
 }
