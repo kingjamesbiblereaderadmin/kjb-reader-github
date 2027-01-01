@@ -137,7 +137,7 @@ test('dedicated heteronym and syllable variant category includes requested words
  const {readFileSync}=await import('node:fs');
  const source=JSON.parse(readFileSync(new URL('./auditCategories.json',import.meta.url)));
  const matches=createAuditCategoryMatcher(source);
- for(const term of ['liveth','cursed','blessed','accursed','learned','aged','bow','wind','wound','read','lead','livest','leadeth','readest','winged','present','saith','neither','either'])assert.equal(matches(word(term),'heteronyms'),true,term);
- for(const term of ['a','the','and','mark','i','table','house','houses','prayer','prayers','hour','fire','our','power','desolate','excuse','incense','increase','perfect','separate','subject','torment'])assert.equal(matches(word(term),'heteronyms'),false,term);
+ for(const term of ['liveth','cursed','blessed','accursed','learned','aged','bow','wind','wound','read','lead','livest','leadeth','readest','winged','present','saith','neither','either','increase'])assert.equal(matches(word(term),'heteronyms'),true,term);
+ for(const term of ['a','the','and','mark','i','table','house','houses','prayer','prayers','hour','fire','our','power','desolate','excuse','incense','perfect','separate','subject','torment'])assert.equal(matches(word(term),'heteronyms'),false,term);
  assert.deepEqual(validExcludedCategories(['heteronyms']),['heteronyms']);
 });
