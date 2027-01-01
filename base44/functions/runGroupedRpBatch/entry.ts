@@ -32,6 +32,21 @@ export default async function(req: Request): Promise<Response> {
     await update({lease:new Date(Date.now()+240000).toISOString()});
     const deadline=Date.now()+180000;
     const invoke=async(payload:any)=>{const response=await runAuthorizedAuditTrial(new Request(req.url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)}),client,ACTOR);return {status:response.status,data:await response.json()};};
+    const saveTrial=async(saved:any)=>{
+      // Never place a large MP3 in an entity field. Private storage retains
+      // the exact signed trial (including measured timestamps) between runs.
+      const file=new File([JSON.stringify(saved)],'grouped-rp-'+job.ref.replace(/:/g,'-')+'-'+crypto.randomUUID()+'.json',{type:'application/json'});
+      const upload=await db.integrations.Core.UploadPrivateFile({file});
+      if(!upload?.file_uri)throw new Error('Private trial storage returned no file URI');
+      return upload.file_uri;
+    };
+    const loadTrial=async(uri:string)=>{
+      const link=await db.integrations.Core.CreateFileSignedUrl({file_uri:uri,expires_in:300});
+      if(!link?.signed_url)throw new Error('Private trial storage returned no signed URL');
+      const response=await fetch(link.signed_url,{signal:AbortSignal.timeout(30000)});
+      if(!response.ok)throw new Error('Could not retrieve retained trial: '+response.status);
+      return await response.json();
+    };
     const finish=async(status:string,reason:string,hash='',url='')=>{
       const item=plan[job.cursor];
       if(!rows(await results.filter({key:KEY,ref:item.ref},{limit:1})).length)await results.create({key:KEY,ref:item.ref,status,reason:reason.slice(0,1000),recording_hash:hash,url});
@@ -42,7 +57,7 @@ export default async function(req: Request): Promise<Response> {
       await update({ref:item.ref,lease:new Date(Date.now()+240000).toISOString()});
       const prior=rows(await results.filter({key:KEY,ref:item.ref},{limit:1}))[0];
       if(prior){await update({cursor:job.cursor+1,published:job.published+Number(prior.status==='published'),skipped:job.skipped+Number(prior.status!=='published'),status:'ready',pending:'',reason:'',ref:''});continue;}
-      let saved=job.pending?JSON.parse(job.pending):null;
+      let saved=job.pending?await loadTrial(job.pending):null;
       if(!saved){
         const [bookCode,chapter,verse]=item.ref.split(':');
         const edits=rows(await db.entities.BibleTextOverride.filter({book:BOOK_ORDER[BOOK_CODES.indexOf(bookCode)],chapter:Number(chapter),verse:verse==='sub'?0:Number(verse)},{limit:10}));
@@ -58,7 +73,7 @@ export default async function(req: Request): Promise<Response> {
         if(trial.status===429){await update({status:'ready',lease:'',reason:'Azure rate limit before synthesis'});return Response.json(report());}
         if(trial.status!==200||!trial.data.audio||!trial.data.pendingToken){await update({status:'blocked',reason:'Synthesis did not return a signed recording: '+(trial.data.error||trial.status),lease:''});return Response.json(report());}
         if(trial.data.parent!==(latest?.hash||'')){await finish('review','Recording changed during synthesis; previous recording retained.');continue;}
-        saved={request,trial:trial.data};await update({status:'measuring',pending:JSON.stringify(saved)});
+        saved={request,trial:trial.data};await update({status:'measuring',pending:await saveTrial(saved)});
       }
       if(!saved.trial.token){
         const t=saved.trial;
@@ -66,7 +81,7 @@ export default async function(req: Request): Promise<Response> {
         if(measured.status===409||measured.status===422){await finish('review',measured.data.error||'Alignment conflict');continue;}
         if(measured.status!==200||!measured.data.token){await update({status:'measuring',reason:(measured.data.timingError||measured.data.error||'Timestamp retry needed').slice(0,1000),lease:''});return Response.json(report());}
         if(measured.data.audio!==t.audio||measured.data.parent!==t.parent)throw new Error('Measurement returned a different recording.');
-        saved.trial=measured.data;await update({status:'publishing',pending:JSON.stringify(saved)});
+        saved.trial=measured.data;await update({status:'publishing',pending:await saveTrial(saved)});
       }
       const t=saved.trial;
       if(!buildWordClock(clean(item.text),t.timing)){await finish('review','Recognised words do not match the printed text reliably. Original recording retained.');continue;}
