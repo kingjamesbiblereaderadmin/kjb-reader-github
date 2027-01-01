@@ -463,7 +463,8 @@ export const DERIVED_IPA: Record<string, string> = {};
 for (const [word, reading] of Object.entries(PRONOUNCE)) {
   if (!reading.includes('-')) continue;
   if (Object.prototype.hasOwnProperty.call(IPA_NAMES, word)) continue;
-  DERIVED_IPA[word] = respellToIpa(reading);
+  // Preserve the pinned baseline for unaudited names; interactive respelling uses the current converter.
+  DERIVED_IPA[word] = respellToIpa(reading, true);
 }
 Object.assign(IPA_NAMES, DERIVED_IPA);
 for (const [word, ipa] of Object.entries({ ...COMMON_NAME_IPA, ...SPOKEN_NAME_IPA, ...WIKTIONARY_IPA_FLAT, ...WIKTIONARY_ARCHAIC_FLAT, ...REVIEWED_NAME_IPA, ...DERIVED_IPA })) {

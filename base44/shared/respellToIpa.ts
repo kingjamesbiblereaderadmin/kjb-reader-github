@@ -74,7 +74,7 @@ export const SHORT_I_E = new Set(['eth', 'est', 'ed', 'es']);
 // keeps its long sound and the e is not spoken.
 const LONG: Record<string, string> = { a: 'eɪ', e: 'iː', i: 'aɪ', o: 'əʊ', u: 'juː' };
 
-function syllableToIpa(syllable: string, markStress: boolean) {
+function syllableToIpa(syllable: string, markStress: boolean, pinned = false) {
   let s = syllable.toLowerCase().replace(/[^a-z]/g, '');
   if (!s) return '';
   let longVowelAt = -1;
@@ -92,7 +92,7 @@ function syllableToIpa(syllable: string, markStress: boolean) {
   // "ɪˈlaɪedʒə" instead of "ɪˈlaɪdʒə".
   // Only when a consonant comes before the y: "eye" and "keye" open with a
   // vowel, and their e belongs to the vowel the table already reads.
-  if (s.length > 2 && s.endsWith('ye') && /[bcdfgklmnprstvz]$/.test(s.slice(0, -2))) s = s.slice(0, -1);
+  if (!pinned && s.length > 2 && s.endsWith('ye') && /[bcdfgklmnprstvz]$/.test(s.slice(0, -2))) s = s.slice(0, -1);
 
   let out = '';
   let i = 0;
@@ -126,7 +126,7 @@ function syllableToIpa(syllable: string, markStress: boolean) {
       // "naɪuː" for "njuː".
       // The next letter must actually exist: an empty string counts as a
       // vowel in JS, which turned a syllable-final y ("ly") into /j/.
-      if (rest[1] && isVowelLetter(rest[1]) && (i === 0 || !isVowelLetter(s[i - 1]))) out += 'j';
+      if (pinned ? i === 0 && isVowelLetter(rest[1] ?? '') : rest[1] && isVowelLetter(rest[1]) && (i === 0 || !isVowelLetter(s[i - 1]))) out += 'j';
       else out += markStress ? 'aɪ' : 'i';
       i += 1;
       continue;
@@ -166,13 +166,13 @@ function tidy(ipa: string) {
 }
 
 // "mel-KIZ-uh-dek" -> "melˈkɪzədek"
-export function respellToIpa(respelling: string) {
+export function respellToIpa(respelling: string, pinned = false) {
   const syllables = respelling.split('-').map(part => part.trim()).filter(Boolean);
   if (!syllables.length) return '';
   const stressed = syllables.findIndex(syllable => /[A-Z]/.test(syllable));
   return tidy(
     syllables
-      .map((syllable, index) => syllableToIpa(syllable, index === (stressed === -1 ? 0 : stressed)))
+      .map((syllable, index) => syllableToIpa(syllable, index === (stressed === -1 ? 0 : stressed), pinned))
       .join(''),
   );
 }
