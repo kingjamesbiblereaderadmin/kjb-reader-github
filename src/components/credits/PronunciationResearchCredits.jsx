@@ -17,10 +17,9 @@ export default function PronunciationResearchCredits(){
   return <div className="space-y-4 font-sans text-sm text-foreground/85 leading-relaxed">
     <p>The pronunciation audit aims to use common British Received Pronunciation (RP). International Phonetic Alphabet (IPA) transcriptions are checked against documented sources, and historic pronunciation dictionaries and grammar references help distinguish meanings, parts of speech, word stress and archaic forms.</p>
     <div className="space-y-2">
-      <h3 className="font-semibold text-foreground">Modern and supplementary references</h3>
+      <h3 className="font-semibold text-foreground">Modern pronunciation reference</h3>
       <ul className="list-disc pl-5 space-y-2">
         <li><SourceLink href="https://en.wiktionary.org/">Wiktionary</SourceLink> — English UK and RP IPA, word forms, grammar, and proper-name or Hebrew-letter pronunciation where documented. Content is credited to Wiktionary contributors under the <SourceLink href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike 4.0 Licence</SourceLink>.</li>
-        <li><SourceLink href="https://www.gutenberg.org/ebooks/3205">Moby Pronunciator II</SourceLink> by Grady Ward — a public-domain supplementary reference used in the recorded audio library when other entries are unavailable. Its American pronunciations are not direct RP evidence; adaptations to British speech are distinguished from dictionary transcriptions.</li>
       </ul>
     </div>
     <div className="space-y-2">
