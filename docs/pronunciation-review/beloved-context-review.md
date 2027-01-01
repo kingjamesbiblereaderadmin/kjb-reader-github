@@ -1,3 +1,7 @@
 # Beloved — Walker Principle 362
 
 PCE app corpus scan: 113 beloved, 6 wellbeloved; 119 total. Proposed adjective/substantive/vocative bɪˈlʌvɪd; verbal participle bɪˈlʌvd. Proposed participles: Nehemiah 13:26; Daniel 9:23, 10:11, 10:19; Hosea 3:1; Romans 1:7; Romans 9:25 occurrence 2; Philippians 4:1 occurrence 1; 1 Thessalonians 1:4; 2 Thessalonians 2:13; Philemon 1:16. Remaining contexts require full review, including coordinated adjectives and compounds. Existing Romans 9:25 approval assigns three syllables to both occurrences; do not silently overwrite. Listening verification and executable integration pending. Preserve PCE text and production audio gate.
+
+## Dictionary backtrack (2027-01-01)
+
+User-provided entries: Sheridan lists adjectival beloved contracted (two syllables); Perry lists three syllables; Walker explicitly distinguishes the adjective in three syllables and verbal participle in two (Principle 362). The user reaffirmed Walker as the selected authority. The existing 119 proposed review rows consist of 111 exact beloved (97 three-syllable, 14 contracted), six wellbeloved, and two possessives. The prior Romans 9:25 occurrence-specific approval supersedes the older both-three-syllable decision: occurrence 1 three syllables, occurrence 2 two syllables. These are review targets, not a listening approval or production audio change. The legacy synthesis rule still requires separate reconciliation before audio regeneration.
