@@ -1,0 +1,3 @@
+# Crooked family — common RP selection (2027-01-01)
+
+User selected common RP /ˈkrʊkɪd/ for all 14 occurrences of crooked, all adjectival, and /ˈkrʊkbækt/ for the compound crookbackt in Leviticus 21:20. Sheridan (1780, vol. I p. 284), Perry (Royal Standard English Dictionary, crooked entry), and Walker (1806, principle 366) support the syllabic ending of the adjective. Smart's supplied excerpt does not explicitly list crooked. The compound is a derived RP target, not a direct historical dictionary transcription. The existing crookbackt synthesis respelling KROOK-bakt remains intact. No existing recordings, timestamps, previous listener decisions, or production synthesis rules have been changed.
