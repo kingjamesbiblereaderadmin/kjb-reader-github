@@ -49,14 +49,14 @@ export default async function(req: Request): Promise<Response> {
     };
     const finish=async(status:string,reason:string,hash='',url='')=>{
       const item=plan[job.cursor];
-      if(!rows(await results.filter({key:KEY,ref:item.ref},{limit:1})).length)await results.create({key:KEY,ref:item.ref,status,reason:reason.slice(0,1000),recording_hash:hash,url});
-      await update({cursor:job.cursor+1,published:job.published+Number(status==='published'),skipped:job.skipped+Number(status!=='published'),status:'ready',pending:'',reason:'',ref:''});
+      if(!rows(await results.filter({key:KEY,ref:item.ref},{limit:1})).length)await results.create({key:KEY,ref:item.ref,status,reason:reason.slice(0,1000),recording_hash:hash,url,trial_uri:status==='published'?'':(job.pending||'')});
+      await update({cursor:job.cursor+1,published:job.published+Number(status==='published'),skipped:job.skipped+Number(status!=='published'),status:'ready',pending:'',reason:'',ref:'',attempts:0});
     };
-    for(let i=0;i<8&&job.cursor<plan.length&&Date.now()<deadline;i++){
+    for(let i=0;i<24&&job.cursor<plan.length&&Date.now()<deadline;i++){
       const item=plan[job.cursor];
       await update({ref:item.ref,lease:new Date(Date.now()+240000).toISOString()});
       const prior=rows(await results.filter({key:KEY,ref:item.ref},{limit:1}))[0];
-      if(prior){await update({cursor:job.cursor+1,published:job.published+Number(prior.status==='published'),skipped:job.skipped+Number(prior.status!=='published'),status:'ready',pending:'',reason:'',ref:''});continue;}
+      if(prior){await update({cursor:job.cursor+1,published:job.published+Number(prior.status==='published'),skipped:job.skipped+Number(prior.status!=='published'),status:'ready',pending:'',reason:'',ref:'',attempts:0});continue;}
       let saved=job.pending?await loadTrial(job.pending):null;
       if(!saved){
         const [bookCode,chapter,verse]=item.ref.split(':');
@@ -79,15 +79,15 @@ export default async function(req: Request): Promise<Response> {
         const t=saved.trial;
         const measured=await invoke({...saved.request,action:'measure',audio:t.audio,token:t.pendingToken,parent:t.parent});
         if(measured.status===409||measured.status===422){await finish('review',measured.data.error||'Alignment conflict');continue;}
-        if(measured.status!==200||!measured.data.token){await update({status:'measuring',reason:(measured.data.timingError||measured.data.error||'Timestamp retry needed').slice(0,1000),lease:''});return Response.json(report());}
+        if(measured.status!==200||!measured.data.token){const reason=(measured.data.timingError||measured.data.error||'Timestamp retry needed').slice(0,1000);const attempts=(job.attempts||0)+1;if(attempts>=3){await finish('review',reason+'; paid trial retained privately. Existing recording unchanged.');continue;}await update({status:'measuring',attempts,reason,lease:''});return Response.json(report());}
         if(measured.data.audio!==t.audio||measured.data.parent!==t.parent)throw new Error('Measurement returned a different recording.');
-        saved.trial=measured.data;await update({status:'publishing',pending:await saveTrial(saved)});
+        saved.trial=measured.data;await update({status:'publishing',pending:await saveTrial(saved),attempts:0});
       }
       const t=saved.trial;
       if(!buildWordClock(clean(item.text),t.timing)){await finish('review','Recognised words do not match the printed text reliably. Original recording retained.');continue;}
       const applied=await invoke({...saved.request,action:'apply',audio:t.audio,timing:t.timing,token:t.token,parent:t.parent});
       if(applied.status===409||applied.status===422){await finish('review',applied.data.error||'Publication conflict');continue;}
-      if(applied.status!==200||applied.data.ref!==item.ref||!applied.data.hash||!applied.data.url){await update({status:'publishing',reason:(applied.data.error||'Publication retry needed').slice(0,1000),lease:''});return Response.json(report());}
+      if(applied.status!==200||applied.data.ref!==item.ref||!applied.data.hash||!applied.data.url){const reason=(applied.data.error||'Publication retry needed').slice(0,1000);const attempts=(job.attempts||0)+1;if(attempts>=3){await finish('review',reason+'; signed trial retained privately for reconciliation.');continue;}await update({status:'publishing',attempts,reason,lease:''});return Response.json(report());}
       await finish('published','Awaiting listening review; no Word Audit mark changed.',applied.data.hash,applied.data.url);
       await sleep(1200);
     }
