@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 2553,
+  "approved_sample_count": 2551,
   "entries": [
     {
       "word": "a",
@@ -4756,18 +4756,22 @@
       "reference": "Revelation 22:2",
       "ipa": null,
       "method": "original-spelling",
-      "status": "listener-approved",
+      "status": "superseded",
       "approved_on": "2026-12-19",
-      "source": null
+      "source": null,
+      "superseded_on": "2027-01-01",
+      "superseded_by": "Walker §252 and §469, Bible-wide /ˈiːðə/, user-approved target; new recordings pending listening verification."
     },
     {
       "word": "either",
       "reference": "Matthew 12:33",
       "ipa": null,
       "method": "original-spelling",
-      "status": "listener-approved",
+      "status": "superseded",
       "approved_on": "2026-12-19",
-      "source": null
+      "source": null,
+      "superseded_on": "2027-01-01",
+      "superseded_by": "Walker §252 and §469, Bible-wide /ˈiːðə/, user-approved target; new recordings pending listening verification."
     },
     {
       "word": "elect",
@@ -25301,7 +25305,7 @@
   },
   "prior_approval_archive": "77b616a1175013d2889346aa1ced73cd0c5b16e8 (Git history; not active approvals)",
   "approved_ipa_sample_count": 278,
-  "approved_original_sample_count": 2276,
+  "approved_original_sample_count": 2274,
   "pending_next_batch": [
     "Corban (original spelling vs p10 /ˈkɔːbæn/ vs Wiktionary alternative-form korban /ˈkɔːbən/)"
   ],
@@ -25320,5 +25324,24 @@
     "ipa": "Preserve exact approved IPA and context.",
     "exceptions": "Preserve biblical name decisions and pinned p10 backup separately.",
     "runtime_activation": "Deferred until conflicts, occurrence scope and regression checks are resolved."
+  },
+  "dictionary_target_approvals": {
+    "neither": {
+      "ipa": "ˈniːðə",
+      "source": "John Walker §§252, 469",
+      "approved_on": "2027-01-01",
+      "occurrences": 879,
+      "recordings": 802,
+      "status": "target-approved; recording verification pending"
+    },
+    "either": {
+      "ipa": "ˈiːðə",
+      "source": "John Walker §§252, 469",
+      "approved_on": "2027-01-01",
+      "occurrences": 41,
+      "recordings": 41,
+      "status": "target-approved; recording verification pending",
+      "supersedes": "Original spelling approvals of 2026-12-19"
+    }
   }
 }
