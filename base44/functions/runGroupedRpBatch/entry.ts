@@ -20,7 +20,7 @@ export default async function(req: Request): Promise<Response> {
   const db=client.asServiceRole, jobs=db.entities.GroupedRpBatchJob, results=db.entities.GroupedRpBatchResult;
   const body=await req.json().catch(()=>({}));
   let job=rows(await jobs.filter({key:KEY},{limit:1}))[0];
-  const report=()=>({total:plan.length,cursor:job?.cursor||0,published:job?.published||0,skipped:job?.skipped||0,status:job?.status||'not_started',ref:job?.ref||'',reason:job?.reason||'',complete:job?.status==='complete'});
+  const report=()=>({backtrack_cursor:job?.backtrack_cursor||0,backtrack_fixed:job?.backtrack_fixed||0,total:plan.length,cursor:job?.cursor||0,published:job?.published||0,skipped:job?.skipped||0,status:job?.status||'not_started',ref:job?.ref||'',reason:job?.reason||'',complete:job?.status==='complete'});
   if(body.statusOnly)return Response.json(report());
   if(inFlight)return Response.json({...report(),busy:true});
   inFlight=true;
@@ -61,7 +61,9 @@ export default async function(req: Request): Promise<Response> {
     // Reconcile the already processed prefix without moving the forward cursor.
     // Never interrupt a retained forward trial.
     if(!job.pending && job.status!=='synthesizing'){
-      for(let n=0;n<24&&(job.backtrack_cursor||0)<job.cursor&&Date.now()<deadline;n++){
+      // Keep scan-only invocations short enough for the hosting request limit.
+      const scanDeadline=Date.now()+12000;
+      for(let n=0;n<4&&(job.backtrack_cursor||0)<job.cursor&&Date.now()<scanDeadline;n++){
         const index=job.backtrack_cursor||0, item=plan[index];
         const advance=async()=>update({backtrack_cursor:index+1,backtrack_pending:'',backtrack_state:'',ref:'',reason:''});
         const row=rows(await results.filter({key:KEY,ref:item.ref},{limit:1}))[0];
@@ -70,7 +72,7 @@ export default async function(req: Request): Promise<Response> {
         const latest=rows(await db.entities.TtsClip.filter({ref:item.ref+':p999999'},{sort:'-created_date',limit:1}))[0];
         const overrides=JSON.parse(latest?.audit_ipa||'{}');
         const missing=corrections.some((c:any)=>overrides[c.word.toLowerCase()+'#'+c.occurrence]!==c.ipa.trim().replace(/^[/\[]|[/\]]$/g,'').normalize('NFC'));
-        if(!missing&&!job.backtrack_pending){await advance();continue;}
+        if(!missing&&!job.backtrack_pending&&!job.backtrack_state){await advance();continue;}
         await update({ref:item.ref,lease:new Date(Date.now()+330000).toISOString()});
         if(job.backtrack_state==='synthesizing'){await update({status:'blocked',reason:'Backtrack synthesis response lost; retained audio unchanged. Manual reconciliation required.',lease:''});return Response.json(report());}
         let saved=job.backtrack_pending?await loadTrial(job.backtrack_pending):null;
