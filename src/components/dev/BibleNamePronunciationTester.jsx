@@ -47,6 +47,7 @@ import AuditBookProgress from '@/components/dev/AuditBookProgress';
 import {auditBookProgress,auditRecordingComplete,auditReviewScopeProgress,filterBookReviewUnits,selectBookReviewUnit,auditChapterKey} from '@/lib/tts/auditBookProgress';
 import {bulkReadingPlan} from '@/lib/tts/auditBulkReading';
 import {HAST_ONCE,runHastOnce,hastTrialStore} from '@/lib/tts/auditHastOnce';
+import GroupedRpBatchControl from '@/components/dev/GroupedRpBatchControl';
 import {createAuditMediaQueue} from '@/lib/tts/auditMediaQueue';
 import './wordAudit.css';
 
@@ -1455,6 +1456,7 @@ export default function BibleNamePronunciationTester() {
           <button type="button" className={button} disabled={!!applying||!!regenActive} onClick={()=>saveBulkReading(null)}>Close batch view</button></div>
           <p className="text-xs text-muted-foreground">Every occurrence is included, even outside filters. The same word in one recording is tried together; each recording needs listening and checked timestamps before publishing.</p></>:<p className="text-xs text-muted-foreground">Enter IPA or a respelling in any word editor and choose Apply Bible-wide. Previous approvals can be reopened without replacing saved audio until the new take is pushed.</p>}
       </div>}
+      <GroupedRpBatchControl disabled={!ready||!!applying||!!regenActive||hastBackgroundActive}/>
       <details className="audit-progress-card space-y-2">
         <summary className="font-semibold">Common RP backtrack · {commonRp.totalWords.toLocaleString()} words</summary>
         <p className="text-xs tabular-nums">{commonRp.totalOccurrences.toLocaleString()} occurrences · {commonRp.summary.direct_rp} direct RP/standard UK · {commonRp.summary.existing_uk_reference+commonRp.summary.common_reference} British/common references · {commonRp.summary.derived} derived forms · {commonRp.summary.context_verified} context checked · {commonRp.summary.context} context pending · {commonRp.summary.retain_original} retain original · {commonRp.summary.absent} not in text</p>
