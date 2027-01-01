@@ -4,6 +4,7 @@ import { Heart, BookOpen, Type, Wrench, Info, ArrowLeft, Scale } from 'lucide-re
 import FontsSection from '@/components/credits/FontsSection';
 import LicensingSection from '@/components/credits/LicensingSection';
 import WiktionaryPronunciationCredits from '@/components/credits/WiktionaryPronunciationCredits';
+import PronunciationResearchCredits from '@/components/credits/PronunciationResearchCredits';
 import { isAppleStoreApp } from '@/lib/isAppleStoreApp';
 
 // App Store Review (2.3.10): on Apple builds, leave out Android / Google Play
@@ -246,7 +247,7 @@ export default function CreditsPage({ embedded = false } = {}) {
               [<span key="x"><strong className="text-foreground">Xcode + WebKit (WKWebView)</strong></span>, "Apple's tools — compile, sign, and render the iOS app."],
               [<span key="a"><strong className="text-foreground">App Store Connect</strong></span>, 'distributes the iOS app on the App Store.'],
               [<span key="l"><strong className="text-foreground">Lucide</strong></span>, 'open source (ISC License) — the interface icons.'],
-              [<span key="w"><strong className="text-foreground">Wiktionary contributors</strong></span>, 'the dictionary reference used for the documented Hebrew-letter stanza headings and selected proper-name pronunciations. The citations and adaptations are listed below; they do not imply that every Bible word has been independently pronunciation-verified.'],
+              [<span key="w"><strong className="text-foreground">Wiktionary contributors</strong></span>, 'a primary digital dictionary reference for British and RP pronunciation, documented Hebrew-letter stanza headings, and selected proper names. Sources, derivations and attribution are listed in the pronunciation section below.'],
               [<span key="h"><strong className="text-foreground">LibreOffice hyphenation patterns</strong></span>, "open source (LGPL/MPL) — break points for long words in the two-column printed layout; they derive from Franklin Liang's algorithm created for Donald Knuth's TeX typesetting system."],
               [<span key="s"><strong className="text-foreground">Special thanks</strong></span>, 'to Elvish Ishaan for fixing bugs and issues.']
             ].filter(([name]) => !(isAppleStoreApp() && (name.key === 'g' || name.key === 'p'))).map(([name, purpose], i) => (
@@ -256,10 +257,11 @@ export default function CreditsPage({ embedded = false } = {}) {
               </p>
             ))}
           </div>
-          <p className="font-sans text-[11px] text-foreground/80 leading-relaxed mt-3">
-            Wiktionary content is available under the{' '}
-            <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Creative Commons Attribution-ShareAlike 4.0 License</a>.
-          </p>
+        </Section>
+
+        {/* Pronunciation research */}
+        <Section edge="from-indigo-500 to-blue-400" iconBg="from-indigo-500 to-blue-600" eyebrow="Audio references" icon={<BookOpen className="w-5 h-5" />} title="Pronunciation Research &amp; IPA">
+          <PronunciationResearchCredits />
           <WiktionaryPronunciationCredits />
         </Section>
 
