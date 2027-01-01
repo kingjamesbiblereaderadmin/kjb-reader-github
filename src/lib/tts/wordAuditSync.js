@@ -15,7 +15,7 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
 // The browser side of review persistence. `storage` and `entity` are passed in
 // so reloads and new sessions can be tested without a browser.
-export function createReviewStore({storage,entity,delay=wait}) {
+export function createReviewStore({storage,entity,rpEvents=async()=>[],delay=wait}) {
   const running=new Map();
   // Everything decided while this page is open, so a reload of the history
   // cannot miss a decision which was saved while pages were downloading.
@@ -86,7 +86,7 @@ export function createReviewStore({storage,entity,delay=wait}) {
     // Read the queue before the server too: an earlier save may finish while
     // the history is downloading, leaving its events in neither later copy.
     const before=pending(id);
-    const events=await serverEvents(id);
+    const events=[...await serverEvents(id),...await rpEvents()];
     let waiting=pending(id);
     if(!read(importedKey(id),false)){
       const legacy=migrateMarks(read(LEGACY,{}),words);

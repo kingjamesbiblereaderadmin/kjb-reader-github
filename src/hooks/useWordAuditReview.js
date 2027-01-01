@@ -5,7 +5,25 @@ import {createReviewStore} from '@/lib/tts/wordAuditSync';
 
 // One store per page, so a save still running from a closed audit is shared.
 let shared;
-const reviewStore=()=>shared||=createReviewStore({storage:window.localStorage,entity:base44.entities.WordAuditReview});
+async function rpEvents(){
+  const {default:plan}=await import('../../base44/shared/groupedRpBatch/index.ts');
+  const byRef=new Map(plan.map(item=>[item.ref,item]));
+  const events=[];
+  let cursor;
+  do{
+    const page=await base44.entities.GroupedRpBatchResult.filter({key:'grouped-rp-20270101-v1',status:'published'},{sort:'created_date',limit:500,...(cursor?{cursor}:{})});
+    const rows=Array.isArray(page)?page:page.items||[];
+    for(const row of rows){
+      for(const target of byRef.get(row.ref)?.targets||[]){
+        if(target.keep)continue;
+        events.push({id:'rp:'+row.id+':'+row.recording_hash+':'+target.word+':'+target.occurrence,word:target.word.toLowerCase(),action:'rpPublished',tokens:2,reviewedAt:row.updated_date||row.created_date,verse:{ref:row.ref,occurrence:target.occurrence},ipa:target.ipa});
+      }
+    }
+    cursor=page.next_cursor;
+  }while(cursor);
+  return events;
+}
+const reviewStore=()=>shared||=createReviewStore({storage:window.localStorage,entity:base44.entities.WordAuditReview,rpEvents});
 
 export default function useWordAuditReview(words){
   const [marks,setMarks]=useState({});

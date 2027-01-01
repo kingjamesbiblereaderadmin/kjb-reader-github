@@ -34,6 +34,15 @@ export function applyReviewEvent(marks,event,mutable=false) {
     }
     return next;
   }
+  if(event?.action==='rpPublished'){
+    const prior=savedVerseMark(marks[event.word],event.verse.ref,event.verse.occurrence);
+    if(!prior||!['pass','fix'].includes(prior.result))return marks;
+    const norm=v=>String(v||'').trim().replace(/^\/|\/$/g,'').normalize('NFC');
+    if(prior.result==='fix'&&norm(prior.ipa)===norm(event.ipa))return marks;
+    const next=markOccurrence(marks[event.word],event.verse,'unmarked','',auditEventTime(event));
+    if(mutable){marks[event.word]=next;return marks;}
+    return {...marks,[event.word]:next};
+  }
   if(!event?.word|| !['verse','occurrence','versePass','all','import','later'].includes(event.action))return marks;
   const prev=marks[event.word];
   let next;

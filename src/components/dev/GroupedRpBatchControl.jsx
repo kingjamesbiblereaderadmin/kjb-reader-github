@@ -41,7 +41,7 @@ export default function GroupedRpBatchControl({disabled=false}){
         }
         if(result?.data?.error)throw new Error(result.data.error);
         const after=await refresh();
-        if(['complete','blocked'].includes(after?.status))break;
+        if(after?.status==='blocked'||(after?.status==='complete'&&(after.backtrack_cursor||0)>=after.cursor))break;
         if(result?.data?.busy||leased(after)){await sleep(3000);continue;}
         if(((after?.cursor||0)+(after?.backtrack_cursor||0))>before){stagnant=0;await sleep(1000);continue;}
         // Back off only for actual no-progress responses, e.g. Azure rate limits or timing retries.
@@ -66,6 +66,6 @@ export default function GroupedRpBatchControl({disabled=false}){
       <button type="button" className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold bg-primary text-primary-foreground disabled:opacity-50" onClick={run} disabled={!loaded||disabled||running||complete||blocked}>{running?<Loader2 className="w-4 h-4 animate-spin"/>:<Play className="w-4 h-4"/>}{running?'Regenerating all remaining recordings':complete?'Batch complete':'Backtrack and continue RP batch'}</button>
       <button type="button" className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs" onClick={()=>refresh().catch(()=>{})}><RefreshCw className="w-3.5 h-3.5"/>Refresh</button>
     </div>
-    <p className="text-xs text-muted-foreground">One press checks previously processed recordings for missing RP overrides, then continues the remaining recordings. If you close the page, the background schedule continues from the saved position. Validated recordings replace the reader audio; Word Audit marks are not changed.</p>
+    <p className="text-xs text-muted-foreground">One press checks previously processed recordings for missing RP overrides, then continues the remaining recordings. If you close the page, the background schedule continues from the saved position. Validated recordings replace the reader audio; Conflicting earlier Word Audit marks are reopened on history reload; unrelated marks are retained.</p>
   </section>;
 }
