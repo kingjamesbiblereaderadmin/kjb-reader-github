@@ -497,3 +497,11 @@
 @supports(grid-template-rows:subgrid){
   .audit-completion-grid>.audit-completion-metric{grid-row:span 3;grid-template-rows:subgrid;row-gap:.35rem;}
 }
+
+/* Navigation occupies its own stable first row, independent of reference,
+   progress badges and variable-length review messages. */
+.audit-verse-header>.audit-header-navigation{order:-10;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:0 0 100%;width:100%;gap:.3rem;}
+.audit-header-navigation>.audit-navigator{display:grid;grid-template-columns:25px minmax(0,1fr) 25px;min-width:0;width:100%;box-sizing:border-box;}
+.audit-header-navigation .audit-nav-counter{text-align:center;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.audit-review-pane{overflow-anchor:none;}
+@container audit-workspace (max-width:460px){.audit-verse-header>.audit-header-navigation{grid-template-columns:minmax(0,1fr);}.audit-header-navigation .audit-nav-counter{white-space:normal;}}
