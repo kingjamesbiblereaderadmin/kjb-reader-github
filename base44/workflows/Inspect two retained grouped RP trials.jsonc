@@ -1,0 +1,44 @@
+{
+  "name": "Inspect two retained grouped RP trials",
+  "description": "Read-only inspection of GEN 30:2 and GEN 31:1 for the requested repair.",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "one_time",
+      "cron_expression": null,
+      "one_time_date": "2027-01-02T11:00:00Z",
+      "timezone": "Asia/Singapore",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "inspect_two_grouped_rp_trials",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "inspect": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "repairGroupedRpReview",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Inspect retained trial timings"
+          }
+        }
+      }
+    ]
+  }
+}
