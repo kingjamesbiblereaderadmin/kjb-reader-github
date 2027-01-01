@@ -86,7 +86,7 @@ export default function AboutPage() {
           </li>
           <li className="flex items-start gap-2">
             <span className="text-accent mt-1">•</span>
-            <span>I believe in <span className="notranslate" translate="no">OSAS (Once Saved, Always Saved)</span>: a believer who has trusted the gospel cannot lose salvation, no matter what happens in their life.</span>
+            <span>I believe in <span className="notranslate" translate="no">OSAS (Once Saved, Always Saved)</span>: a believer who hath trusted the gospel cannot lose salvation, no matter what happens in their life.</span>
           </li>
         </ul>
       </ColorSection>

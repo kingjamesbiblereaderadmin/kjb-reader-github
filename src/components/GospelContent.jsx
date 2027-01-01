@@ -142,7 +142,7 @@ These do NOT make you a Christian:
 
 Once Saved, Always Saved:
 
-A believer who has trusted the gospel cannot lose salvation, no matter what happens in their life. God's gift of eternal life is just that — eternal.
+A believer who hath trusted the gospel cannot lose salvation, no matter what happens in their life. God's gift of eternal life is just that — eternal.
 
 "In whom ye also trusted, after that ye heard the word of truth, the gospel of your salvation: in whom also after that ye believed, ye were sealed with that holy Spirit of promise."
 — Ephesians 1:13
@@ -534,14 +534,14 @@ export default function GospelContent({ collapsible = false, showPreachers = tru
         >
           <h3 className="font-serif text-xl font-semibold text-foreground">Once Saved, Always Saved:</h3>
           <div className="flex items-center gap-2 flex-shrink-0">
-            <CopyButton text={`Once Saved, Always Saved\n\nA believer who has trusted the gospel cannot lose salvation, no matter what happens in their life. God's gift of eternal life is just that — eternal.\n\n"In whom ye also trusted, after that ye heard the word of truth, the gospel of your salvation: in whom also after that ye believed, ye were sealed with that holy Spirit of promise." — Ephesians 1:13`} className="p-1.5 rounded-md hover:bg-accent/10 text-muted-foreground hover:text-accent transition-colors cursor-pointer" />
+            <CopyButton text={`Once Saved, Always Saved\n\nA believer who hath trusted the gospel cannot lose salvation, no matter what happens in their life. God's gift of eternal life is just that — eternal.\n\n"In whom ye also trusted, after that ye heard the word of truth, the gospel of your salvation: in whom also after that ye believed, ye were sealed with that holy Spirit of promise." — Ephesians 1:13`} className="p-1.5 rounded-md hover:bg-accent/10 text-muted-foreground hover:text-accent transition-colors cursor-pointer" />
             <ChevronDown className={`w-5 h-5 text-muted-foreground transition-transform ${osasOpen ? 'rotate-180' : ''}`} />
           </div>
         </button>
         {osasOpen && (
           <div className="px-6 pb-6">
             <p className="font-sans text-sm text-foreground/80 mb-3">
-              A believer who has trusted the gospel cannot lose salvation, no matter what happens in their life. God's gift of eternal life is just that — eternal.
+              A believer who hath trusted the gospel cannot lose salvation, no matter what happens in their life. God's gift of eternal life is just that — eternal.
             </p>
             <blockquote className="border-l-2 border-accent pl-4 font-serif text-foreground/75 text-sm mb-2">
               <span className="notranslate" translate="no"><VerseQuote text={'"In whom ye also [trusted], after that ye heard the word of truth, the gospel of your salvation: in whom also after that ye believed, ye were sealed with that holy Spirit of promise." '} citation={<>— <VerseLink book="Ephesians" chapter={1} verse={13}>Ephesians 1:13</VerseLink></>} /></span>
