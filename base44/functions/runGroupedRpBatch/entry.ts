@@ -4,6 +4,8 @@ import plan from '../../shared/groupedRpBatch/index.ts';
 import {BOOK_CODES} from '../../shared/bibleBookCodes.ts';
 import {BOOK_ORDER} from '../../shared/biblePceData.ts';
 import {buildWordClock} from '../../shared/groupedRpBatch/wordClock.js';
+import {rpCorrections} from '../../shared/groupedRpBatch/corrections.js';
+const RETRY='[retried] ';
 const KEY='grouped-rp-20270101-v1', ACTOR='grouped-rp-batch-20270101';
 const rows=(x:any)=>Array.isArray(x)?x:x?.items||[];
 const sleep=(ms:number)=>new Promise(r=>setTimeout(r,ms));
@@ -56,6 +58,33 @@ export default async function(req: Request): Promise<Response> {
       if(!rows(await results.filter({key:KEY,ref:item.ref},{limit:1})).length)await results.create({key:KEY,ref:item.ref,status,reason:reason.slice(0,1000),recording_hash:hash,url,trial_uri:status==='published'?'':(job.pending||'')});
       await update({cursor:job.cursor+1,published:job.published+Number(status==='published'),skipped:job.skipped+Number(status!=='published'),status:'ready',pending:'',reason:'',ref:'',attempts:0});
     };
+    // Each review item gets one fresh take. The marker is saved before synthesis,
+    // so a lost response can never cause a second paid retry.
+    const unretried=async()=>rows(await results.filter({key:KEY,status:'review'},{sort:'created_date',limit:500})).filter((r:any)=>!String(r.reason||'').startsWith(RETRY));
+    for(const row of (await unretried()).slice(0,2)){
+      const item=plan.find((p:any)=>p.ref===row.ref);
+      if(!item||Date.now()>=deadline)break;
+      const note=(msg:string)=>results.update(row.id,{reason:(RETRY+msg+' | Earlier: '+(row.reason||'')).slice(0,1000)});
+      await update({lease:new Date(Date.now()+330000).toISOString()});
+      const [bookCode,chapter,verse]=item.ref.split(':');
+      const edits=rows(await db.entities.BibleTextOverride.filter({book:BOOK_ORDER[BOOK_CODES.indexOf(bookCode)],chapter:Number(chapter),verse:verse==='sub'?0:Number(verse)},{limit:10}));
+      if(edits.some((e:any)=>e.text!==item.text)){await note('Printed text override differs from the reviewed source.');continue;}
+      await note('Fresh take started.');
+      const corrections=rpCorrections(item.targets);
+      const request={ref:item.ref,text:item.text,...(corrections.length?{corrections}:{regenerate:true})};
+      const trial=await invoke({...request,action:'synthesize'});
+      if(trial.status===429){await results.update(row.id,{reason:row.reason||''});break;}
+      if(trial.status!==200||!trial.data.audio||!trial.data.pendingToken){await note(trial.data.error||'Synthesis failed: '+trial.status);continue;}
+      const measured=await invoke({...request,action:'measure',audio:trial.data.audio,token:trial.data.pendingToken,parent:trial.data.parent});
+      if(measured.status!==200||!measured.data.token){await note(measured.data.timingError||measured.data.error||'Timestamp measurement failed');continue;}
+      const t=measured.data;
+      if(!buildWordClock(clean(item.text),t.timing)){await note('Still does not match. Recognised: '+(t.timing?.words||[]).map((w:any)=>w.text).join(' '));continue;}
+      const applied=await invoke({...request,action:'apply',audio:t.audio,timing:t.timing,token:t.token,parent:t.parent});
+      if(applied.status!==200||applied.data.ref!==item.ref||!applied.data.hash||!applied.data.url){await note(applied.data.error||'Publication failed');continue;}
+      await results.update(row.id,{status:'published',reason:'Published on a fresh take. Awaiting listening review; no Word Audit mark changed.',recording_hash:applied.data.hash,url:applied.data.url,trial_uri:''});
+      await update({published:job.published+1,skipped:job.skipped-1});
+      await sleep(1200);
+    }
     for(let i=0;i<24&&job.cursor<plan.length&&Date.now()<deadline;i++){
       const item=plan[job.cursor];
       await update({ref:item.ref,lease:new Date(Date.now()+330000).toISOString()});
@@ -67,9 +96,7 @@ export default async function(req: Request): Promise<Response> {
         const edits=rows(await db.entities.BibleTextOverride.filter({book:BOOK_ORDER[BOOK_CODES.indexOf(bookCode)],chapter:Number(chapter),verse:verse==='sub'?0:Number(verse)},{limit:10}));
         if(edits.some((e:any)=>e.text!==item.text)){await finish('review','Printed text override differs from the reviewed source. Existing recording retained.');continue;}
         const latest=rows(await db.entities.TtsClip.filter({ref:item.ref+':p999999'},{sort:'-created_date',limit:1}))[0];
-        const overrides=latest?.audit_ipa?JSON.parse(latest.audit_ipa):{};
-        // Do not change arbitrary existing overrides or original-spelling approvals.
-        const corrections=item.targets.filter((c:any)=>!c.keep&&!Object.hasOwn(overrides,c.word+'#'+c.occurrence)&&!Object.hasOwn(overrides,c.word)).map((c:any)=>({word:c.word,occurrence:c.occurrence,ipa:c.ipa}));
+        const corrections=rpCorrections(item.targets);
         const request={ref:item.ref,text:item.text,...(corrections.length?{corrections}:{regenerate:true})};
         await update({status:'synthesizing',reason:''});
         const trial=await invoke({...request,action:'synthesize'});
@@ -95,7 +122,8 @@ export default async function(req: Request): Promise<Response> {
       await finish('published','Awaiting listening review; no Word Audit mark changed.',applied.data.hash,applied.data.url);
       await sleep(1200);
     }
-    await update({status:job.cursor===plan.length?'complete':job.status,lease:''});
+    const finished=job.cursor===plan.length&&!(await unretried()).length;
+    await update({status:finished?'complete':job.status,lease:''});
     return Response.json(report());
   }catch(e){console.warn('Grouped RP batch stopped',String((e as Error).message).slice(0,180));return Response.json({...report(),error:String((e as Error).message).slice(0,240)},{status:500});}
   finally{inFlight=false;}
