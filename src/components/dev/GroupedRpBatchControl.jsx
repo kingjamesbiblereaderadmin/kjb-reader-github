@@ -9,6 +9,7 @@ const readJob=async()=>{
   return (Array.isArray(page)?page:page.items||[])[0]||null;
 };
 const leased=job=>Boolean(job?.lease&&Date.parse(job.lease)>Date.now());
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
 export default function GroupedRpBatchControl({disabled=false}){
   const [job,setJob]=useState(null),[loaded,setLoaded]=useState(false),[running,setRunning]=useState(false),[error,setError]=useState(''),[requestError,setRequestError]=useState('');
@@ -23,17 +24,36 @@ export default function GroupedRpBatchControl({disabled=false}){
     if(working.current||disabled)return;
     working.current=true;setRunning(true);setRequestError('');
     try{
-      const latest=await refresh();
-      if(leased(latest)||['complete','blocked','synthesizing'].includes(latest?.status))return;
-      // The existing durable worker resumes its own cursor and lease; never create a second job.
-      const result=await base44.functions.invoke('runGroupedRpBatch',{});
-      if(result?.data?.error)throw new Error(result.data.error);
+      let stagnant=0;
+      // Process every remaining recording through the same durable worker, without waiting for the cron interval.
+      while(mounted.current){
+        const latest=await refresh();
+        if(latest?.status==='complete'||latest?.status==='blocked')break;
+        if(leased(latest)){await sleep(3000);continue;}
+        // An expired synthesis lease will be reconciled by the server, never re-synthesised blindly.
+        const before=latest?.cursor||0;
+        let result;
+        try{result=await base44.functions.invoke('runGroupedRpBatch',{});}
+        catch(e){
+          const recovered=await refresh();
+          if(leased(recovered)||(recovered?.cursor||0)>before||['complete','blocked'].includes(recovered?.status)){await sleep(3000);continue;}
+          throw e;
+        }
+        if(result?.data?.error)throw new Error(result.data.error);
+        const after=await refresh();
+        if(['complete','blocked'].includes(after?.status))break;
+        if(result?.data?.busy||leased(after)){await sleep(3000);continue;}
+        if((after?.cursor||0)>before){stagnant=0;await sleep(1000);continue;}
+        // Back off only for actual no-progress responses, e.g. Azure rate limits or timing retries.
+        if(++stagnant>=6)throw new Error('No progress after six attempts. The saved cursor and paid trials are preserved.');
+        await sleep(Math.min(120000,15000*2**(stagnant-1)));
+      }
     }catch(e){if(mounted.current)setRequestError((e.response?.data?.error||e.message||'Batch request failed.')+' Progress is checked automatically; do not retry while the worker is active.');}
     finally{working.current=false;if(mounted.current){setRunning(false);refresh().catch(()=>{});}}
   };
   const done=job?.cursor||0, published=job?.published||0, skipped=job?.skipped||0;
   const active=running||leased(job), complete=job?.status==='complete', blocked=job?.status==='blocked';
-  const phase=complete?'Finished':blocked?'Blocked':active?(job?.status==='ready'?'Processing':job?.status||'Processing'):job?.status==='synthesizing'?'Waiting for worker reconciliation':loaded?'Waiting for next scheduled batch':'Loading…';
+  const phase=complete?'Finished':blocked?'Blocked':active?(job?.status==='ready'?'Processing':job?.status||'Processing'):job?.status==='synthesizing'?'Waiting for worker reconciliation':loaded?'Background schedule active':'Loading…';
   return <section className="audit-progress-card space-y-2" aria-label="Grouped RP regeneration batch">
     <h3 className="text-sm font-semibold">Grouped RP regeneration batch</h3>
     <p className="text-xs tabular-nums" role="status"><b>{formatter.format(done)} / {formatter.format(TOTAL)}</b> recordings processed · {formatter.format(published)} replaced · {formatter.format(skipped)} need review</p>
@@ -42,9 +62,9 @@ export default function GroupedRpBatchControl({disabled=false}){
     {job?.reason&&<p className="text-xs text-muted-foreground">{job.reason}</p>}
     {(error||requestError)&&<p role="alert" className="text-xs text-destructive">{error||requestError}</p>}
     <div className="flex flex-wrap gap-2">
-      <button type="button" className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold bg-primary text-primary-foreground disabled:opacity-50" onClick={run} disabled={!loaded||disabled||active||complete||blocked||job?.status==='synthesizing'}>{active?<Loader2 className="w-4 h-4 animate-spin"/>:<Play className="w-4 h-4"/>}{active?'Batch running':complete?'Batch complete':'Run next batch now'}</button>
+      <button type="button" className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold bg-primary text-primary-foreground disabled:opacity-50" onClick={run} disabled={!loaded||disabled||running||complete||blocked}>{running?<Loader2 className="w-4 h-4 animate-spin"/>:<Play className="w-4 h-4"/>}{running?'Regenerating all remaining recordings':complete?'Batch complete':'Regenerate all remaining recordings'}</button>
       <button type="button" className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs" onClick={()=>refresh().catch(()=>{})}><RefreshCw className="w-3.5 h-3.5"/>Refresh</button>
     </div>
-    <p className="text-xs text-muted-foreground">The existing background schedule continues even if you close this page. Validated recordings replace the reader audio; Word Audit marks are not changed.</p>
+    <p className="text-xs text-muted-foreground">One press runs all remaining recordings continuously while this page is open. If you close the page, the background schedule continues from the saved position. Validated recordings replace the reader audio; Word Audit marks are not changed.</p>
   </section>;
 }
