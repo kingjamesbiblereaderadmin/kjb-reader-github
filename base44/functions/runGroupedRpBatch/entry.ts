@@ -21,6 +21,10 @@ export default async function(req: Request): Promise<Response> {
   const body=await req.json().catch(()=>({}));
   let job=rows(await jobs.filter({key:KEY},{limit:1}))[0];
   const report=()=>({backtrack_cursor:job?.backtrack_cursor||0,backtrack_fixed:job?.backtrack_fixed||0,total:plan.length,cursor:job?.cursor||0,published:job?.published||0,skipped:job?.skipped||0,status:job?.status||'not_started',ref:job?.ref||'',reason:job?.reason||'',complete:job?.status==='complete'});
+  // The Word Audit needs to know which reviewed words each published take
+  // covers. The plan itself is far too large to hand a browser, so the audit
+  // asks for just those targets in one read-only call.
+  if(body.targets)return Response.json({targets:Object.fromEntries(plan.filter(item=>item.targets.some((t:any)=>!t.keep)).map(item=>[item.ref,item.targets.filter((t:any)=>!t.keep).map((t:any)=>({word:t.word,occurrence:t.occurrence,ipa:t.ipa||''}))]))});
   if(body.statusOnly)return Response.json(report());
   if(inFlight)return Response.json({...report(),busy:true});
   inFlight=true;

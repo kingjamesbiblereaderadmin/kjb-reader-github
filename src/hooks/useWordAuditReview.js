@@ -5,9 +5,14 @@ import {createReviewStore} from '@/lib/tts/wordAuditSync';
 
 // One store per page, so a save still running from a closed audit is shared.
 let shared;
+// The reviewed targets for each take come from the batch function: the plan
+// behind it is backend-only data and is not served to the browser.
+async function rpTargets(){
+  const {data}=await base44.functions.invoke('runGroupedRpBatch',{targets:true});
+  return new Map(Object.entries(data?.targets||{}).map(([ref,targets])=>[ref,{targets}]));
+}
 async function rpEvents(){
-  const {default:plan}=await import('../../base44/shared/groupedRpBatch/index.ts');
-  const byRef=new Map(plan.map(item=>[item.ref,item]));
+  const byRef=await rpTargets();
   const events=[];
   let cursor;
   do{
