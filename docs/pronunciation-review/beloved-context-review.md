@@ -1,0 +1,3 @@
+# Beloved — Walker Principle 362
+
+PCE app corpus scan: 113 beloved, 6 wellbeloved; 119 total. Proposed adjective/substantive/vocative bɪˈlʌvɪd; verbal participle bɪˈlʌvd. Proposed participles: Nehemiah 13:26; Daniel 9:23, 10:11, 10:19; Hosea 3:1; Romans 1:7; Romans 9:25 occurrence 2; Philippians 4:1 occurrence 1; 1 Thessalonians 1:4; 2 Thessalonians 2:13; Philemon 1:16. Remaining contexts require full review, including coordinated adjectives and compounds. Existing Romans 9:25 approval assigns three syllables to both occurrences; do not silently overwrite. Listening verification and executable integration pending. Preserve PCE text and production audio gate.
