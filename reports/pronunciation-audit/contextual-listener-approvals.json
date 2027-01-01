@@ -25485,6 +25485,466 @@
       "status": "reading-approved",
       "approved_on": "2027-01-01",
       "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
+    },
+    {
+      "word": "close",
+      "reference": "NUM:5:13",
+      "ipa": "kləʊs",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "close",
+      "reference": "2SA:22:46",
+      "ipa": "kləʊs",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "close",
+      "reference": "1CH:12:1",
+      "ipa": "kləʊs",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "close",
+      "reference": "JOB:28:21",
+      "ipa": "kləʊs",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "close",
+      "reference": "JOB:41:15",
+      "ipa": "kləʊs",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "close",
+      "reference": "PSA:18:45",
+      "ipa": "kləʊs",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "close",
+      "reference": "JER:42:16",
+      "ipa": "kləʊs",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "close",
+      "reference": "DAN:8:7",
+      "ipa": "kləʊs",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "close",
+      "reference": "AMO:9:11",
+      "ipa": "kləʊz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "close",
+      "reference": "LUK:9:36",
+      "ipa": "kləʊs",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "close",
+      "reference": "ACT:27:13",
+      "ipa": "kləʊs",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "LEV:7:24",
+      "ipa": "juːs",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "LEV:19:26",
+      "ipa": "juːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "NUM:10:2",
+      "ipa": "juːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "NUM:15:39",
+      "ipa": "juːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "DEU:26:14",
+      "ipa": "juːs",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "2SA:1:18",
+      "ipa": "juːs",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "1CH:12:2",
+      "ipa": "juːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "1CH:28:15",
+      "ipa": "juːs",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "JER:23:31",
+      "ipa": "juːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "JER:31:23",
+      "ipa": "juːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "JER:46:11",
+      "ipa": "juːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "EZK:12:23",
+      "ipa": "juːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "EZK:16:44",
+      "ipa": "juːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "EZK:18:2",
+      "ipa": "juːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "EZK:18:3",
+      "ipa": "juːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "EZK:21:21",
+      "ipa": "juːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "MAT:5:44",
+      "ipa": "juːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "MAT:6:7",
+      "ipa": "juːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "LUK:6:28",
+      "ipa": "juːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "ACT:14:5",
+      "ipa": "juːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "ROM:1:26",
+      "ipa": "juːs",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "ROM:1:27",
+      "ipa": "juːs",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "1CO:7:21",
+      "ipa": "juːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "1CO:7:31",
+      "ipa": "juːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "2CO:1:17",
+      "ipa": "juːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "2CO:3:12",
+      "ipa": "juːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "2CO:13:10",
+      "ipa": "juːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "GAL:5:13",
+      "ipa": "juːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "EPH:4:29",
+      "ipa": "juːs",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "1TI:1:8",
+      "ipa": "juːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "1TI:3:10",
+      "ipa": "juːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "1TI:5:23",
+      "ipa": "juːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "2TI:2:21",
+      "ipa": "juːs",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "HEB:5:14",
+      "ipa": "juːs",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
+    },
+    {
+      "word": "use",
+      "reference": "1PE:4:9",
+      "ipa": "juːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Automatic historical-dictionary scan authorized by user; Walker §437. Existing listening approvals and recordings remain intact."
     }
   ],
   "occurrence_review": {
