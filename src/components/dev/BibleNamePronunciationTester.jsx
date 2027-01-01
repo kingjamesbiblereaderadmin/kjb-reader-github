@@ -1119,8 +1119,10 @@ export default function BibleNamePronunciationTester() {
     const prior=savedVerseMark(marks[row.word],verse.ref,verse.occurrence);
     const override=auditOverrideIndicator(row.word,verse.occurrence,prior,recordingEvidence);
     const savedReading=override?.reading||prior?.ipa||'';
+    const cursedAdjectiveRefs=new Set(['DEU:7:26','DEU:13:17','2KI:9:34','MAT:25:41','2PE:2:14']);
+    const reviewIpa=row.word==='cursed'?(cursedAdjectiveRefs.has(verse.ref)?'ˈkɜːsɪd':'kɜːst'):row.word==='trespassed'?'trɛspæst':row.word==='learned'?(['ISA:29:11','ISA:29:12','ISA:50:4','ACT:7:22'].includes(verse.ref)?'ˈlɜːnɪd':'lɜːnd'):row.word==='blessedness'?'ˈblɛsɪdnɪs':'';
     const approvedTarget=row.word==='neither'?'ˈniːðə':row.word==='either'?'ˈiːðə':'';
-    const ipa=drafts[draftKey]??(approvedTarget||(savedReading.startsWith('direct:')||savedReading==='original:'?'':savedReading));
+    const ipa=drafts[draftKey]??(reviewIpa||approvedTarget||(savedReading.startsWith('direct:')||savedReading==='original:'?'':savedReading));
     const respellValue=respells[draftKey]??(savedReading.startsWith('direct:')?savedReading.slice(7):'');
     const mode=readingModes[draftKey]??(ipa?'ipa':'direct');
     const inputValue=mode==='ipa'?ipa:respellValue;
@@ -1164,6 +1166,7 @@ export default function BibleNamePronunciationTester() {
           {show==='all'&&rowKey!==anchorKey&&tally.remaining===0&&<span className={tally.passed===row.count?'audit-decision audit-decision-pass':'audit-decision audit-decision-fix'}>{tally.passed===row.count?'All passed':'All reviewed'}</span>}
           {result==='pass'||result==='fix'?<><span className={"audit-decision "+(result==='pass'?'audit-decision-pass':'audit-decision-fix')}>{result==='pass'?'Passed':'Fix saved'}</span><button type="button" className={button+' audit-undo-review'} disabled={locked||!ready||!!applying||!!regenActive} onClick={()=>reopenReview(verse,row.word+'|'+occurrenceKey(verse))} title="Reopen this occurrence; keep saved audio">Undo review</button></>:null}
           {decision?.later&&<span className="audit-decision audit-decision-later">Marked for later</span>}
+          {reviewIpa&&<span className="text-xs font-semibold" title="Historical review target; existing recording unchanged">Review IPA /{reviewIpa}/</span>}
           {approvedTarget&&<span className="audit-decision audit-decision-fix" title="Approved Bible-wide pronunciation; reader recording below shows actual saved audio">IPA approved /{approvedTarget}/</span>}
           {verse.occurrenceCount>1&&<span className="text-xs text-muted-foreground">#{verse.occurrence}/{verse.occurrenceCount}</span>}
           {override&&<span className={'audit-override-tag audit-override-'+override.provenance} title={override.description}>{override.kind+(override.provenance==='recorded'?' saved':' audit')}</span>}
