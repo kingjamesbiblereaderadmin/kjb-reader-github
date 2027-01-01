@@ -31,7 +31,7 @@ def clean(ipa, wrapped=True):
   ipa=ipa[1:-1]
  ipa=unicodedata.normalize('NFC',ipa).replace('ɹ','r').replace('͡','').replace('͜','').replace('̯','').replace('.','').replace('g','ɡ')
  if not ipa or len(ipa)>100 or not re.fullmatch(r'[ptkbdɡfvθðszʃʒhmnŋlrwjɪiɛeæʌɒɔʊuəɜɑaːˈˌ]+',ipa):return None
- if re.search(r'(?<![ɑæ])a(?![ɪʊ])|oʊ|[ɚɝ]',ipa):return None
+ if re.search(r'(?<![ɑæ])a(?![ɪʊ])|oʊ|[ɚɝ]|ɑ(?!ː)|ɜ(?!ː)|ɔ(?![ːɪ])',ipa):return None
  # A rhotic post-vocalic r is not RP. r before a vowel is retained.
  if re.search(r'[ɪiɛeæʌɒɔʊuəɜɑː]r(?:$|[^ɪiɛeæʌɒɔʊuəɜɑaːˈˌ])',ipa):return None
  return ipa
@@ -39,6 +39,7 @@ def simple_key(ipa):return ipa.replace('ˈ','').replace('ˌ','').replace('ɛ','e
 def source_entries(word):
  return evidence.get(word,{}).get('entries',[])
 def rank(label):
+ if re.search(r'historical|obsolete|archaic|regional|dialect|Standard Southern British',label,re.I):return None
  if re.search(r'\b(?:Received Pronunciation|RP)\b',label,re.I):return 0
  if re.search(r'\b(?:UK|British)\b',label,re.I) and not re.search(r'Northern|Scottish|Irish|Welsh|dialect|obsolete|archaic|regional|historical',label,re.I):return 1
  return None
@@ -126,6 +127,18 @@ def derive(word):
  ipa=clean(base+suffix,False)
  if not ipa:return None
  return {'kind':'derived','ipa':ipa,'source':candidate['source'],'root':root,'rootIpa':candidate['ipa'],'suffix':suffix,'rootSourceKind':candidate['kind'],'accent':'regular inflection derived from root; not whole-form dictionary attestation'}
+# The owner has already selected common short-i wind/winds, normal bow
+# readings, saith, and the learned contrast. Corpus concordances of the
+# remaining uniform forms have one grammatical/sense reading throughout.
+uniform_context={
+ 'wind':('wɪnd',123), 'winds':('wɪndz',23), 'winding':('ˈwaɪndɪŋ',3),
+ 'bowed':('baʊd',78), 'bowing':('ˈbaʊɪŋ',4), 'boweth':('ˈbaʊɪθ',3), 'bows':('bəʊz',14),
+ 'leadeth':('ˈliːdɪθ',14),'leadest':('ˈliːdɪst',1), 'readeth':('ˈriːdɪθ',4),'readest':('ˈriːdɪst',2),
+ 'soweth':('ˈsəʊəθ',15),'sowest':('ˈsəʊɪst',3), 'woundeth':('ˈwuːndɪθ',1),'wounds':('wuːndz',15),
+ 'tears':('tɪəz',36),'tear':('teə',14),'reading':('ˈriːdɪŋ',6),'blessedness':('ˈblɛsɪdnɪs',3),
+ 'saith':('sɛθ',1262),
+}
+learned=read('docs/pronunciation-review/learned-context-approval.json')
 out={};summary=collections.Counter()
 for word,item in old['words'].items():
  row={'count':item['count'],'sectionCount':item['sectionCount'],'protectedApproval':word in prior}
@@ -134,6 +147,14 @@ for word,item in old['words'].items():
   row['kind']='absent'
  elif item.get('targets'):
   row.update({'kind':'context_verified','targets':item['targets'],'source':f'https://en.wiktionary.org/wiki/{word}','accent':'existing context distinctions retained; standard British readings'})
+ elif word in uniform_context:
+  ipa,expected=uniform_context[word]
+  assert row['count']==expected,(word,row['count'],expected)
+  row.update({'kind':'context_verified','ipa':ipa,'source':f'https://en.wiktionary.org/wiki/{word}','accent':'common British contextual reading; corpus concordance checked; previous explicit choices retained'})
+ elif word=='learned':
+  targets={ref+'#'+str(i+1):group['ipa'] for group in learned['groups'] for ref,count in group['references'].items() for i in range(count)}
+  assert len(targets)==row['count']==22
+  row.update({'kind':'context_verified','targets':targets,'source':'https://en.wiktionary.org/wiki/learned','accent':'common British adjective/verb distinction; previously approved exact contexts'})
  elif word in context or (direct and direct.get('kind')=='context'):
   row.update({'kind':'context','source':f'https://en.wiktionary.org/wiki/{word}','variants':direct.get('variants',[]) if direct else []})
  else:
