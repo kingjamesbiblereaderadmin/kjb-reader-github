@@ -3,7 +3,7 @@ import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import ts from 'typescript';
 const code = readFileSync(new URL('../../../base44/functions/testPronunciation/entry.ts', import.meta.url),'utf8')
-  .replace(/^import .*;\n/gm,'').replace('export default async function(req: Request)','async function handler(req: Request)');
+  .replace(/^import .*;\n/gm,'').replace('export default async function(req: Request)','async function handler(req: Request)').replace('export async function runAuthorizedAuditTrial','async function runAuthorizedAuditTrial');
 const js = ts.transpileModule(code,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText;
 const referenceCode=readFileSync(new URL('../../../base44/shared/auditReferenceTiming.ts',import.meta.url),'utf8');
 const referenceJs=ts.transpileModule(referenceCode,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;
