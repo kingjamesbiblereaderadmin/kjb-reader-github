@@ -2,6 +2,10 @@
 // Context rules target tested senses; unresolved senses are left to the voice.
 // Native apps consume these same ordered rules from the generated bundle.
 export const APPROVED_IPA_RULES = [
+  // User-approved Walker §437: sharp s in noun/adjective; voiced z in verb.
+  {"word":"refuse","ipa":"ˈrɛfjuːs","before":"\\b(?:vile|offscouring) and\\s*$","after":""},
+  {"word":"refuse","ipa":"ˈrɛfjuːs","before":"","after":"^\\s+of the wheat\\b"},
+  {"word":"refuse","ipa":"rɪˈfjuːz","before":"","after":""},
   // User-approved Walker §252/469 long-e reading, all PCE contexts.
   {"word":"neither","ipa":"ˈniːðə","before":"","after":""},
   {"word":"either","ipa":"ˈiːðə","before":"","after":""},

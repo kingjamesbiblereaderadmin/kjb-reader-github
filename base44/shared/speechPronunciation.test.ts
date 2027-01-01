@@ -466,3 +466,30 @@ test('bowing uses the bending pronunciation in all four PCE verse occurrences', 
   assert.equal(refs.length,4,refs.join(', '));
   assert.ok(speak('by bow, nor by sword').includes(phoneme('bow','bəʊ')));
 });
+
+test('Walker §437 refuse distinction on every PCE occurrence, with original spelling', () => {
+  const approval=JSON.parse(readFileSync(new URL('../../docs/pronunciation-review/refuse-context-approval.json',import.meta.url),'utf8'));
+  const expected=new Map(approval.groups.flatMap(group=>Object.entries(group.references).map(([ref,count])=>[ref,{ipa:group.ipa,count}])));
+  const counts={'ˈrɛfjuːs':0,'rɪˈfjuːz':0};
+  const books=JSON.parse(readFileSync(new URL('../../ios/Watch/KJBWatch/bible/books.json',import.meta.url),'utf8'));
+  for(const book of books){
+    const chapters=JSON.parse(readFileSync(new URL('../../ios/Watch/KJBWatch/bible/'+book.abbr+'.json',import.meta.url),'utf8'));
+    for(const [ci,chapter] of chapters.entries())for(const verse of chapter){
+      const hits=verse.t.match(/\brefuse\b/gi)||[];
+      if(!hits.length)continue;
+      const ref=book.abbr+':'+(ci+1)+':'+verse.n;
+      const target=expected.get(ref);
+      assert.ok(target,ref);
+      const ssml=speak(verse.t);
+      const tags=[...ssml.matchAll(/<phoneme alphabet="ipa" ph="([^"]+)">refuse<\/phoneme>/gi)];
+      assert.equal(tags.length,hits.length,ref);
+      assert.equal(hits.length,target.count,ref);
+      for(const tag of tags)assert.equal(tag[1],target.ipa,ref);
+      assert.doesNotMatch(ssml,/ref-use/i,ref);
+      counts[target.ipa]+=hits.length;
+      expected.delete(ref);
+    }
+  }
+  assert.equal(expected.size,0);
+  assert.deepEqual(counts,{'ˈrɛfjuːs':3,'rɪˈfjuːz':23});
+});

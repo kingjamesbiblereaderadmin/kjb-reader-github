@@ -1,0 +1,50 @@
+{
+  "word": "refuse",
+  "source": "John Walker, Critical Pronouncing Dictionary, 4th ed., 1806, Principle 437",
+  "source_url": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+  "source_notation": "Walker distinguishes sharp s in nouns/adjectives from voiced z in verbs, explicitly including refuse.",
+  "ipa_note": "User-approved modern IPA renderings of the two readings, not quotations of historical IPA.",
+  "user_approved": true,
+  "approved_on": "2027-01-01",
+  "groups": [
+    {
+      "ipa": "ˈrɛfjuːs",
+      "references": {
+        "1SA:15:9": 1,
+        "LAM:3:45": 1,
+        "AMO:8:6": 1
+      }
+    },
+    {
+      "ipa": "rɪˈfjuːz",
+      "references": {
+        "EXO:4:23": 1,
+        "EXO:8:2": 1,
+        "EXO:9:2": 1,
+        "EXO:10:3": 1,
+        "EXO:10:4": 1,
+        "EXO:16:28": 1,
+        "EXO:22:17": 1,
+        "JOB:34:33": 1,
+        "PRO:8:33": 1,
+        "PRO:21:7": 1,
+        "PRO:21:25": 1,
+        "ISA:1:20": 1,
+        "ISA:7:15": 1,
+        "ISA:7:16": 1,
+        "JER:8:5": 1,
+        "JER:9:6": 1,
+        "JER:13:10": 1,
+        "JER:25:28": 1,
+        "JER:38:21": 1,
+        "ACT:25:11": 1,
+        "1TI:4:7": 1,
+        "1TI:5:11": 1,
+        "HEB:12:25": 1
+      }
+    }
+  ],
+  "listening_verification": "pending",
+  "production_audio_regenerated": false,
+  "production_override_applied": false
+}

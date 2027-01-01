@@ -25225,6 +25225,266 @@
       "status": "listener-approved",
       "approved_on": "2026-12-19",
       "approval_note": "Explicit instruction to use original spelling for the plural everywhere. No change to the singular."
+    },
+    {
+      "word": "refuse",
+      "reference": "1SA:15:9",
+      "ipa": "ˈrɛfjuːs",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
+    },
+    {
+      "word": "refuse",
+      "reference": "LAM:3:45",
+      "ipa": "ˈrɛfjuːs",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
+    },
+    {
+      "word": "refuse",
+      "reference": "AMO:8:6",
+      "ipa": "ˈrɛfjuːs",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
+    },
+    {
+      "word": "refuse",
+      "reference": "EXO:4:23",
+      "ipa": "rɪˈfjuːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
+    },
+    {
+      "word": "refuse",
+      "reference": "EXO:8:2",
+      "ipa": "rɪˈfjuːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
+    },
+    {
+      "word": "refuse",
+      "reference": "EXO:9:2",
+      "ipa": "rɪˈfjuːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
+    },
+    {
+      "word": "refuse",
+      "reference": "EXO:10:3",
+      "ipa": "rɪˈfjuːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
+    },
+    {
+      "word": "refuse",
+      "reference": "EXO:10:4",
+      "ipa": "rɪˈfjuːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
+    },
+    {
+      "word": "refuse",
+      "reference": "EXO:16:28",
+      "ipa": "rɪˈfjuːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
+    },
+    {
+      "word": "refuse",
+      "reference": "EXO:22:17",
+      "ipa": "rɪˈfjuːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
+    },
+    {
+      "word": "refuse",
+      "reference": "JOB:34:33",
+      "ipa": "rɪˈfjuːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
+    },
+    {
+      "word": "refuse",
+      "reference": "PRO:8:33",
+      "ipa": "rɪˈfjuːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
+    },
+    {
+      "word": "refuse",
+      "reference": "PRO:21:7",
+      "ipa": "rɪˈfjuːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
+    },
+    {
+      "word": "refuse",
+      "reference": "PRO:21:25",
+      "ipa": "rɪˈfjuːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
+    },
+    {
+      "word": "refuse",
+      "reference": "ISA:1:20",
+      "ipa": "rɪˈfjuːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
+    },
+    {
+      "word": "refuse",
+      "reference": "ISA:7:15",
+      "ipa": "rɪˈfjuːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
+    },
+    {
+      "word": "refuse",
+      "reference": "ISA:7:16",
+      "ipa": "rɪˈfjuːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
+    },
+    {
+      "word": "refuse",
+      "reference": "JER:8:5",
+      "ipa": "rɪˈfjuːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
+    },
+    {
+      "word": "refuse",
+      "reference": "JER:9:6",
+      "ipa": "rɪˈfjuːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
+    },
+    {
+      "word": "refuse",
+      "reference": "JER:13:10",
+      "ipa": "rɪˈfjuːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
+    },
+    {
+      "word": "refuse",
+      "reference": "JER:25:28",
+      "ipa": "rɪˈfjuːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
+    },
+    {
+      "word": "refuse",
+      "reference": "JER:38:21",
+      "ipa": "rɪˈfjuːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
+    },
+    {
+      "word": "refuse",
+      "reference": "ACT:25:11",
+      "ipa": "rɪˈfjuːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
+    },
+    {
+      "word": "refuse",
+      "reference": "1TI:4:7",
+      "ipa": "rɪˈfjuːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
+    },
+    {
+      "word": "refuse",
+      "reference": "1TI:5:11",
+      "ipa": "rɪˈfjuːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
+    },
+    {
+      "word": "refuse",
+      "reference": "HEB:12:25",
+      "ipa": "rɪˈfjuːz",
+      "source": "https://en.wikisource.org/wiki/Page:Critical_Pronouncing_Dictionary_(Walker,_4th_edition,_London,_1806).pdf/67",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "Walker §437; user approved reading; fresh listening approval pending."
     }
   ],
   "occurrence_review": {
