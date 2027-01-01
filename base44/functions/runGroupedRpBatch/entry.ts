@@ -1,6 +1,8 @@
 import {createClientFromRequest} from 'npm:@base44/sdk@0.8.63';
 import {runAuthorizedAuditTrial} from '../testPronunciation/entry.ts';
 import plan from '../../shared/groupedRpBatch/index.ts';
+import {BOOK_CODES} from '../../shared/bibleBookCodes.ts';
+import {BOOK_ORDER} from '../../shared/biblePceData.ts';
 import {buildWordClock} from '../../shared/groupedRpBatch/wordClock.js';
 const KEY='grouped-rp-20270101-v1', ACTOR='grouped-rp-batch-20270101';
 const rows=(x:any)=>Array.isArray(x)?x:x?.items||[];
@@ -42,6 +44,9 @@ export default async function(req:Request){
       if(prior){await update({cursor:job.cursor+1,published:job.published+Number(prior.status==='published'),skipped:job.skipped+Number(prior.status!=='published'),status:'ready',pending:'',reason:'',ref:''});continue;}
       let saved=job.pending?JSON.parse(job.pending):null;
       if(!saved){
+        const [bookCode,chapter,verse]=item.ref.split(':');
+        const edits=rows(await db.entities.BibleTextOverride.filter({book:BOOK_ORDER[BOOK_CODES.indexOf(bookCode)],chapter:Number(chapter),verse:verse==='sub'?0:Number(verse)},{limit:10}));
+        if(edits.some((e:any)=>e.text!==item.text)){await finish('review','Printed text override differs from the reviewed source. Existing recording retained.');continue;}
         const latest=rows(await db.entities.TtsClip.filter({ref:item.ref+':p999999'},{sort:'-created_date',limit:1}))[0];
         const overrides=latest?.audit_ipa?JSON.parse(latest.audit_ipa):{};
         // Do not change arbitrary existing overrides or original-spelling approvals.
@@ -52,6 +57,7 @@ export default async function(req:Request){
         if(trial.status===422){await finish('review',trial.data.error||'Text mapping failed');continue;}
         if(trial.status===429){await update({status:'ready',lease:'',reason:'Azure rate limit before synthesis'});return Response.json(report());}
         if(trial.status!==200||!trial.data.audio||!trial.data.pendingToken){await update({status:'blocked',reason:'Synthesis did not return a signed recording: '+(trial.data.error||trial.status),lease:''});return Response.json(report());}
+        if(trial.data.parent!==(latest?.hash||'')){await finish('review','Recording changed during synthesis; previous recording retained.');continue;}
         saved={request,trial:trial.data};await update({status:'measuring',pending:JSON.stringify(saved)});
       }
       if(!saved.trial.token){

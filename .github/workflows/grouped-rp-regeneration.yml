@@ -1,0 +1,63 @@
+name: Grouped RP regeneration (review pending)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/grouped-rp-regeneration-trigger'
+concurrency:
+  group: grouped-rp-regeneration
+  cancel-in-progress: false
+permissions:
+  contents: read
+  actions: write
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 220
+    steps:
+      - name: Regenerate the exact finite RP queue, leaving review decisions unchanged
+        id: batch
+        env:
+          TOKEN: ${{ secrets.KJB_CRON_TOKEN || secrets.KJB_CRON_TOKE }}
+        run: |
+          set -euo pipefail
+          test -n "$TOKEN" || { echo "Existing recording token not configured"; exit 1; }
+          echo "### Grouped RP regeneration — not marked fixed" >> "$GITHUB_STEP_SUMMARY"
+          started=$(date +%s)
+          last=-1
+          stagnant=0
+          while [ $(( $(date +%s) - started )) -lt 10800 ]; do
+            payload=$(curl --silent --show-error --max-time 250 --fail-with-body -X POST 'https://kingjamesbiblereader.base44.app/functions/runGroupedRpBatch' -H "x-kjb-bulk-token: $TOKEN" -H 'content-type: application/json' -d '{}') || {
+              echo 'Worker did not return a successful response. Check its durable cursor before resuming; no blind synthesis retries.'
+              exit 1
+            }
+            echo "$payload"
+            read -r cursor published skipped status <<< "$(echo "$payload" | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d["cursor"],d["published"],d["skipped"],d["status"])')"
+            echo "Cursor $cursor/6126 — replaced $published; needs manual review $skipped; $status" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$status" = "complete" ]; then
+              echo "continue=no" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            if [ "$status" = "blocked" ]; then
+              echo "Worker stopped safely; inspect reason in job status."
+              exit 1
+            fi
+            if [ "$cursor" = "$last" ]; then
+              stagnant=$((stagnant+1))
+              if [ "$stagnant" -ge 6 ]; then
+                echo 'Worker has not progressed in six calls; stopping without discarding paid audio.'
+                exit 1
+              fi
+              sleep 60
+            else
+              stagnant=0
+              last=$cursor
+              sleep 2
+            fi
+          done
+          echo "continue=yes" >> "$GITHUB_OUTPUT"
+      - name: Queue next finite continuation
+        if: steps.batch.outputs.continue == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run grouped-rp-regeneration.yml --repo "${GITHUB_REPOSITORY}" --ref "${GITHUB_REF_NAME}"
