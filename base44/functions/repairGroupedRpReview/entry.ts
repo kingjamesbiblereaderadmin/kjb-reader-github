@@ -15,7 +15,10 @@ export default async function(req:Request):Promise<Response>{
     const response=await fetch(link.signed_url,{signal:AbortSignal.timeout(30000)});
     if(!response.ok)throw Error('Private trial retrieval failed: '+response.status);
     const saved=await response.json();
-    out.push({ref,text:saved.request.text,words:saved.trial.timing?.words,duration:saved.trial.timing?.duration,hasAudio:!!saved.trial.audio,hasToken:!!saved.trial.token});
+    const timing=saved.trial.timing;
+    const evidence='Recognised: '+(timing?.words||[]).map(w=>w.text).join(' ')+' | Printed: '+saved.request.text;
+    await db.entities.GroupedRpBatchResult.update(row.id,{reason:(row.reason.split(' | Recognised:')[0]+' | '+evidence).slice(0,1000)});
+    out.push({ref,text:saved.request.text,words:timing?.words,duration:timing?.duration,hasAudio:!!saved.trial.audio,hasToken:!!saved.trial.token});
   }
   return Response.json({items:out});
 }
