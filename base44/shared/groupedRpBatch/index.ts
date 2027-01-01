@@ -1,0 +1,14 @@
+import part0 from "./part0.ts";
+import part1 from "./part1.ts";
+import part2 from "./part2.ts";
+import part3 from "./part3.ts";
+import part4 from "./part4.ts";
+import part5 from "./part5.ts";
+import part6 from "./part6.ts";
+import part7 from "./part7.ts";
+import part8 from "./part8.ts";
+import part9 from "./part9.ts";
+import part10 from "./part10.ts";
+import part11 from "./part11.ts";
+import part12 from "./part12.ts";
+export default [...part0,...part1,...part2,...part3,...part4,...part5,...part6,...part7,...part8,...part9,...part10,...part11,...part12];

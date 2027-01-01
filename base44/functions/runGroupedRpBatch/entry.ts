@@ -1,0 +1,77 @@
+import {createClientFromRequest} from 'npm:@base44/sdk@0.8.63';
+import {runAuthorizedAuditTrial} from '../testPronunciation/entry.ts';
+import plan from '../../shared/groupedRpBatch/index.ts';
+import {buildWordClock} from '../../shared/groupedRpBatch/wordClock.js';
+const KEY='grouped-rp-20270101-v1', ACTOR='grouped-rp-batch-20270101';
+const rows=(x:any)=>Array.isArray(x)?x:x?.items||[];
+const sleep=(ms:number)=>new Promise(r=>setTimeout(r,ms));
+const clean=(s:string)=>s.replace(/[[\]]/g,'').replace(/([A-Za-z])[¶\uFFFD\u000F]/g,"$1'").replace(/(^|[\s(])[¶\uFFFD\u000F](?=[a-z])/g,'$1Æ').replace(/[¶\uFFFD\u000F]/g,' ').replace(/[\u2019\u2018\u02bc]/g,"'");
+let inFlight=false;
+export default async function(req:Request){
+  const client=createClientFromRequest(req);
+  const given=req.headers.get('x-kjb-bulk-token')||'';
+  const expected=Deno.env.get('KJB_CRON_TOKEN')||Deno.env.get('GITHUB_CRON_TOKEN')||'';
+  const admin=await client.auth.me().catch(()=>null);
+  if(admin?.role!=='admin'&&!(given&&expected&&given===expected))return Response.json({error:'Forbidden'},{status:403});
+  const db=client.asServiceRole, jobs=db.entities.GroupedRpBatchJob, results=db.entities.GroupedRpBatchResult;
+  const body=await req.json().catch(()=>({}));
+  let job=rows(await jobs.filter({key:KEY},{limit:1}))[0];
+  const report=()=>({total:plan.length,cursor:job?.cursor||0,published:job?.published||0,skipped:job?.skipped||0,status:job?.status||'not_started',ref:job?.ref||'',reason:job?.reason||'',complete:job?.status==='complete'});
+  if(body.statusOnly)return Response.json(report());
+  if(inFlight)return Response.json({...report(),busy:true});
+  inFlight=true;
+  try{
+    if(!job)job=await jobs.create({key:KEY,cursor:0,published:0,skipped:0,status:'ready'});
+    if(['complete','blocked'].includes(job.status))return Response.json(report());
+    if(job.lease&&Date.parse(job.lease)>Date.now())return Response.json({...report(),busy:true});
+    const update=async(data:any)=>{await jobs.update(job.id,data);job={...job,...data};};
+    // A prior lost response may have charged Azure. Never synthesize again.
+    if(job.status==='synthesizing'){await update({status:'blocked',reason:'Previous synthesis response was lost; no automatic paid retry.',lease:''});return Response.json(report());}
+    await update({lease:new Date(Date.now()+240000).toISOString()});
+    const deadline=Date.now()+180000;
+    const invoke=async(payload:any)=>{const response=await runAuthorizedAuditTrial(new Request(req.url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)}),client,ACTOR);return {status:response.status,data:await response.json()};};
+    const finish=async(status:string,reason:string,hash='',url='')=>{
+      const item=plan[job.cursor];
+      if(!rows(await results.filter({key:KEY,ref:item.ref},{limit:1})).length)await results.create({key:KEY,ref:item.ref,status,reason:reason.slice(0,1000),recording_hash:hash,url});
+      await update({cursor:job.cursor+1,published:job.published+Number(status==='published'),skipped:job.skipped+Number(status!=='published'),status:'ready',pending:'',reason:'',ref:''});
+    };
+    for(let i=0;i<8&&job.cursor<plan.length&&Date.now()<deadline;i++){
+      const item=plan[job.cursor];
+      await update({ref:item.ref,lease:new Date(Date.now()+240000).toISOString()});
+      const prior=rows(await results.filter({key:KEY,ref:item.ref},{limit:1}))[0];
+      if(prior){await update({cursor:job.cursor+1,published:job.published+Number(prior.status==='published'),skipped:job.skipped+Number(prior.status!=='published'),status:'ready',pending:'',reason:'',ref:''});continue;}
+      let saved=job.pending?JSON.parse(job.pending):null;
+      if(!saved){
+        const latest=rows(await db.entities.TtsClip.filter({ref:item.ref+':p999999'},{sort:'-created_date',limit:1}))[0];
+        const overrides=latest?.audit_ipa?JSON.parse(latest.audit_ipa):{};
+        // Do not change arbitrary existing overrides or original-spelling approvals.
+        const corrections=item.targets.filter((c:any)=>!c.keep&&!Object.hasOwn(overrides,c.word+'#'+c.occurrence)&&!Object.hasOwn(overrides,c.word)).map((c:any)=>({word:c.word,occurrence:c.occurrence,ipa:c.ipa}));
+        const request={ref:item.ref,text:item.text,...(corrections.length?{corrections}:{regenerate:true})};
+        await update({status:'synthesizing',reason:''});
+        const trial=await invoke({...request,action:'synthesize'});
+        if(trial.status===422){await finish('review',trial.data.error||'Text mapping failed');continue;}
+        if(trial.status===429){await update({status:'ready',lease:'',reason:'Azure rate limit before synthesis'});return Response.json(report());}
+        if(trial.status!==200||!trial.data.audio||!trial.data.pendingToken){await update({status:'blocked',reason:'Synthesis did not return a signed recording: '+(trial.data.error||trial.status),lease:''});return Response.json(report());}
+        saved={request,trial:trial.data};await update({status:'measuring',pending:JSON.stringify(saved)});
+      }
+      if(!saved.trial.token){
+        const t=saved.trial;
+        const measured=await invoke({...saved.request,action:'measure',audio:t.audio,token:t.pendingToken,parent:t.parent});
+        if(measured.status===409||measured.status===422){await finish('review',measured.data.error||'Alignment conflict');continue;}
+        if(measured.status!==200||!measured.data.token){await update({status:'measuring',reason:(measured.data.timingError||measured.data.error||'Timestamp retry needed').slice(0,1000),lease:''});return Response.json(report());}
+        if(measured.data.audio!==t.audio||measured.data.parent!==t.parent)throw new Error('Measurement returned a different recording.');
+        saved.trial=measured.data;await update({status:'publishing',pending:JSON.stringify(saved)});
+      }
+      const t=saved.trial;
+      if(!buildWordClock(clean(item.text),t.timing)){await finish('review','Recognised words do not match the printed text reliably. Original recording retained.');continue;}
+      const applied=await invoke({...saved.request,action:'apply',audio:t.audio,timing:t.timing,token:t.token,parent:t.parent});
+      if(applied.status===409||applied.status===422){await finish('review',applied.data.error||'Publication conflict');continue;}
+      if(applied.status!==200||applied.data.ref!==item.ref||!applied.data.hash||!applied.data.url){await update({status:'publishing',reason:(applied.data.error||'Publication retry needed').slice(0,1000),lease:''});return Response.json(report());}
+      await finish('published','Awaiting listening review; no Word Audit mark changed.',applied.data.hash,applied.data.url);
+      await sleep(1200);
+    }
+    await update({status:job.cursor===plan.length?'complete':job.status,lease:''});
+    return Response.json(report());
+  }catch(e){console.warn('Grouped RP batch stopped',String((e as Error).message).slice(0,180));return Response.json({...report(),error:String((e as Error).message).slice(0,240)},{status:500});}
+  finally{inFlight=false;}
+}

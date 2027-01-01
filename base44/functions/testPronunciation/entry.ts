@@ -64,10 +64,16 @@ function unexpectedRepeatedPhrase(text: string, words: {text:string}[]) {
 }
 const duplicateError=(phrase:string)=>Response.json({error:'The recognised words do not match the printed text: repeated phrase "'+phrase+'". Generate a new recording; do not adjust timestamps to hide extra speech.'},{status:422});
 export default async function(req: Request) {
+  const client = createClientFromRequest(req);
+  const user = await client.auth.me().catch(()=>null);
+  if (user?.role !== 'admin') return Response.json({error:'Forbidden'},{status:403});
+  return runAuthorizedAuditTrial(req, client, user.id);
+}
+// Internal recording engine. The public handler above always checks the admin;
+// the fixed-scope bulk worker authenticates its existing recording token first.
+export async function runAuthorizedAuditTrial(req: Request, client: any, actorId: string) {
+  const user = {id: actorId};
   try {
-    const client = createClientFromRequest(req);
-    const user = await client.auth.me().catch(()=>null);
-    if (user?.role !== 'admin') return Response.json({error:'Forbidden'},{status:403});
     let {ref, text, word = '', ipa = '', respell = '', directRespell = '', original = false, regenerate = false, corrections, action = 'try', audio, timing, token, wav, manualWords, manualDuration, confirmed = false, parent = '', occurrence: requestedOccurrence} = await req.json().catch(()=>({}));
     const combined=corrections!==undefined;
     if (combined&&(!Array.isArray(corrections)||corrections.length<1||corrections.length>40))return Response.json({error:'Choose between 1 and 40 individual word corrections.'},{status:400});
