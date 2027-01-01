@@ -69,7 +69,7 @@ export default async function(req: Request): Promise<Response> {
         const corrections=rpCorrections(item.targets);
         const latest=rows(await db.entities.TtsClip.filter({ref:item.ref+':p999999'},{sort:'-created_date',limit:1}))[0];
         const overrides=JSON.parse(latest?.audit_ipa||'{}');
-        const missing=corrections.some((c:any)=>overrides[c.word.toLowerCase()+'#'+c.occurrence]!==c.ipa.trim().replace(/^\\/([^/]+)\\/$/,'$1').normalize('NFC'));
+        const missing=corrections.some((c:any)=>overrides[c.word.toLowerCase()+'#'+c.occurrence]!==c.ipa.trim().replace(/^[/\[]|[/\]]$/g,'').normalize('NFC'));
         if(!missing&&!job.backtrack_pending){await advance();continue;}
         await update({ref:item.ref,lease:new Date(Date.now()+330000).toISOString()});
         if(job.backtrack_state==='synthesizing'){await update({status:'blocked',reason:'Backtrack synthesis response lost; retained audio unchanged. Manual reconciliation required.',lease:''});return Response.json(report());}
@@ -131,6 +131,7 @@ export default async function(req: Request): Promise<Response> {
       await sleep(1200);
     }
     for(let i=0;i<24&&job.cursor<plan.length&&Date.now()<deadline;i++){
+      if((job.backtrack_cursor||0)<job.cursor&&!job.pending){await update({lease:''});return Response.json(report());}
       const item=plan[job.cursor];
       await update({ref:item.ref,lease:new Date(Date.now()+330000).toISOString()});
       const prior=rows(await results.filter({key:KEY,ref:item.ref},{limit:1}))[0];
