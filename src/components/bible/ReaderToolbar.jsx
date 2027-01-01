@@ -145,7 +145,7 @@ export default function ReaderToolbar({
         </div>
         </ReaderControlSlot>
 
-        {!isViewingTitlePage && (
+        {(!isViewingTitlePage || (showChapterPicker && pendingBook)) && (
           <>
           <ReaderControlSlot enabled={bookMode} target={bookSlots.location}>
           <div className="relative flex">

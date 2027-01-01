@@ -1808,6 +1808,7 @@ export default function BibleReader() {
     setHighlightSection(section);
     setPos({ abbr: newAbbr, chapter: newChapter, verse: jumpVerse });
     baseNavigate(newAbbr, newChapter, jumpVerse, fromDailyVerse, fromRandom, isAutoAdvance, section, preserveSearchContext, clearSearchNav, setGospelMode, clearGospelNav);
+    if (!jumpVerse && !section) (document.getElementById('kjb-scroll') || window).scrollTo({ top: 0, behavior: 'instant' });
   };
 
   // Explicit verse pick from the Verse selector. This is plain navigation, so

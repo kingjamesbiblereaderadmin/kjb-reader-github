@@ -21,8 +21,8 @@ export function useChapterScrollRestore({
     if (loading) return;
     // A title page (chapter 0) always opens at its top: it is the cover, and
     // there is no verse or saved offset on it worth restoring.
-    if (!chapter) return;
-    if (highlightVerse) {
+    if (!chapter) freshNavRef.current = true;
+    if (chapter && highlightVerse) {
       // First pass runs synchronously, PRE-PAINT (we're in useLayoutEffect and
       // the verse DOM already exists) and with an instant jump — previously the
       // chapter painted at the top first and only then scrolled to the verse,
@@ -54,7 +54,7 @@ export function useChapterScrollRestore({
     }
     // When returning from home/navigation, check lastReading for daily verse highlight
     const lastReadingRaw = localStorage.getItem('kjb-last-reading');
-    if (lastReadingRaw && !highlightVerse) {
+    if (chapter && !freshNavRef.current && lastReadingRaw && !highlightVerse) {
       try {
         const parsed = JSON.parse(lastReadingRaw);
         if (parsed && parsed.abbr === abbr && parsed.chapter === chapter && parsed.verse) {
@@ -78,7 +78,7 @@ export function useChapterScrollRestore({
     if (freshNavRef.current) {
       freshNavRef.current = false;
       const scroller = document.getElementById('kjb-scroll') || window;
-      scroller.scrollTo({ top: 0 });
+      scroller.scrollTo({ top: 0, behavior: 'instant' });
       // Real iOS devices: a programmatic scrollTop set right after a flick
       // can be clobbered by the old content's lingering momentum/rubber-band,
       // so the new chapter opens wherever the flick ended instead of at the
@@ -92,7 +92,7 @@ export function useChapterScrollRestore({
       scroller.addEventListener('wheel', takeover, { once: true, passive: true });
       scroller.addEventListener('pointerdown', takeover, { once: true, passive: true });
       const timers = [120, 350, 700, 1100].map((ms) => setTimeout(() => {
-        if (!userTookOver) scroller.scrollTo({ top: 0 });
+        if (!userTookOver) scroller.scrollTo({ top: 0, behavior: 'instant' });
       }, ms));
       return () => {
         timers.forEach(clearTimeout);
