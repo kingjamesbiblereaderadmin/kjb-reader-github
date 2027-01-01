@@ -5,7 +5,7 @@
   "cycle": "ssml_ipa_2026-12-19",
   "voice": "en-GB-Ryan:DragonHDLatestNeural",
   "method": "Manual Foundry SSML phoneme test with explicit IPA, or original spelling only when explicitly selected; printed words unchanged; Wiktionary only for pronunciation evidence.",
-  "approved_sample_count": 2551,
+  "approved_sample_count": 2550,
   "entries": [
     {
       "word": "a",
@@ -625,8 +625,21 @@
       "ipa": "ˈbəʊɪŋ",
       "source": "https://en.wiktionary.org/wiki/bowing",
       "method": "ssml-ipa",
-      "status": "listener-approved",
-      "approved_on": "2026-12-19"
+      "status": "superseded",
+      "approved_on": "2026-12-19",
+      "superseded_on": "2027-01-01",
+      "superseded_by": "User-approved /ˈbaʊɪŋ/ (bending/leaning wall); fresh recorded take not yet reviewed."
+    },
+    {
+      "word": "bowing",
+      "reference": "Psalms 62:3",
+      "text": "As a bowing wall shall ye be, and as a tottering fence.",
+      "context": "wall bending or leaning; correction to previous contextual reading",
+      "ipa": "ˈbaʊɪŋ",
+      "method": "ssml-ipa",
+      "status": "reading-approved",
+      "approved_on": "2027-01-01",
+      "approval_note": "User approved pronunciation and requested push. Rule/reference only; no new listening approval or generated recording claimed."
     },
     {
       "word": "bows",

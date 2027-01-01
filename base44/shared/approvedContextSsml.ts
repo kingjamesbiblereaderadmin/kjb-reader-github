@@ -401,12 +401,6 @@ export const APPROVED_IPA_RULES = [
   },
   {
     "word": "bowing",
-    "ipa": "ˈbəʊɪŋ",
-    "before": "",
-    "after": "^\\s+wall\\b"
-  },
-  {
-    "word": "bowing",
     "ipa": "ˈbaʊɪŋ",
     "before": "",
     "after": ""

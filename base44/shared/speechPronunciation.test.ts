@@ -212,7 +212,7 @@ test('approved SSML register: active listener decisions supersede historical sam
   assert.match(speechText('linen breeches').text, /\bbreeches\b/);
   assert.doesNotMatch(speak('linen breeches'), />breeches<\/phoneme>/);
   assert.ok(speak('the chastisement of our peace').includes(phoneme('chastisement','tʃæˈstaɪzmənt')));
-  assert.ok(speak('as a bowing wall').includes(phoneme('bowing','ˈbəʊɪŋ')));
+  assert.ok(speak('as a bowing wall').includes(phoneme('bowing','ˈbaʊɪŋ')));
   assert.ok(speak('bowing their knees').includes(phoneme('bowing','ˈbaʊɪŋ')));
   assert.ok(speak('by bow, nor by sword').includes(phoneme('bow','bəʊ')));
   assert.ok(speak('and bade many').includes(phoneme('bade', 'beɪd')));
