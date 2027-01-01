@@ -73,7 +73,7 @@ const verseUnit=u=>Number(u.verse)>0;
 
 // Match the combined-trial backend's syntax before offering an IPA to copy.
 const cleanCopyIpa=value=>String(value||'').trim().replace(/^\/([^/]+)\/$/,'$1').replace(/^\[([^\]]+)\]$/,'$1').trim().normalize('NFC');
-const validCopyIpa=value=>/^[a-z\u00e6\u00f0\u00f8\u0250-\u02af\u02b0-\u02ff\u0300-\u036f\u03b2\u03b8\u03c7. ]{1,120}$/u.test(cleanCopyIpa(value));
+const validCopyIpa=value=>/^[a-z\u00e6\u00f0\u00f8\u014b\u0250-\u02af\u02b0-\u02ff\u0300-\u036f\u03b2\u03b8\u03c7. ]{1,120}$/u.test(cleanCopyIpa(value));
 
 export default function BibleNamePronunciationTester() {
   const [words, setWords] = useState([]);
