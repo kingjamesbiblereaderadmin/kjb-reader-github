@@ -1,0 +1,38 @@
+{
+  "word": "learned",
+  "source": "Walker Principle 362",
+  "user_approved": true,
+  "groups": [
+    {
+      "ipa": "ˈlɜːnɪd",
+      "references": {
+        "ISA:29:11": 1,
+        "ISA:29:12": 2,
+        "ISA:50:4": 2,
+        "ACT:7:22": 1
+      }
+    },
+    {
+      "ipa": "lɜːnd",
+      "references": {
+        "GEN:30:27": 1,
+        "PSA:106:35": 1,
+        "PSA:119:7": 1,
+        "PRO:30:3": 1,
+        "EZK:19:3": 1,
+        "EZK:19:6": 1,
+        "JHN:6:45": 1,
+        "JHN:7:15": 1,
+        "ROM:16:17": 1,
+        "EPH:4:20": 1,
+        "PHP:4:9": 1,
+        "PHP:4:11": 1,
+        "COL:1:7": 1,
+        "2TI:3:14": 2,
+        "HEB:5:8": 1
+      }
+    }
+  ],
+  "listening_verification": "pending",
+  "production_override_applied": false
+}
