@@ -68,7 +68,7 @@ const pushButton=button+' audit-action-push';
 const matchesCategory = createAuditCategoryMatcher(categories);
 const previewCategory=(row,include,exclude=[],list=new Set(),v)=>matchesCategory(row,include,exclude,list,{},v);
 const optionLabel=(options,key)=>options.find(([value])=>value===key)?.[1]||key;
-const statusLabels={unmarked:'Not fully reviewed',fix:'Marked Fix',later:'Marked for later',passed:'Fully passed',completed:'Completed',partial:'Partly reviewed'};
+const statusLabels={attention:'Needs attention',unmarked:'Not fully reviewed',fix:'Marked Fix',later:'Marked for later',passed:'Fully passed',completed:'Completed',partial:'Partly reviewed'};
 const verseUnit=u=>Number(u.verse)>0;
 
 // Match the combined-trial backend's syntax before offering an IPA to copy.
@@ -387,7 +387,7 @@ export default function BibleNamePronunciationTester() {
       if(category==='names'||category==='candidates'||category==='ordinary')return w.refs.some(v=>matchesReview(w,v));
       if(readingOrder||show==='all')return true;
       const tally=counts.get(w.word);
-      if(show==='later')return w.refs.some(v=>matchesReview(w,v));
+      if(show==='later'||show==='attention')return w.refs.some(v=>matchesReview(w,v));
       if(show==='fix')return (tally?.fixes||0)>0;
       if(show==='passed')return tally?.passed===w.count;
       if(show==='partial')return (tally?.passed||0)+(tally?.fixes||0)>0&&(tally?.remaining??w.count)>0;
@@ -430,10 +430,11 @@ export default function BibleNamePronunciationTester() {
     return eligible.includes(remembered)?remembered:eligible.find(i=>i>=remembered)??eligible[0]??remembered;
   };
   const readTargetWords=useMemo(()=>new Set(readRows.map(row=>row.word)),[readRows]);
-  const scopeEditors=sectionMode&&readCurrent&&(category!=='all'||readTerms.length>0||readFilters.status==='later');
+  const scopeEditors=sectionMode&&readCurrent&&(category!=='all'||readTerms.length>0||['later','attention'].includes(readFilters.status));
   const readCards=scopeEditors?unitReviewCandidates(wordIndex,readCurrent).filter(c=>{
     if(!readTargetWords.has(c.row.word)||!categoryMatch(c.row,c.row.refs[c.index]))return false;
     const v=c.row.refs[c.index],result=verseMark(marks[c.row.word],v.ref,v.occurrence)?.result;
+    if(readFilters.status==='attention')return !!verseMark(marks[c.row.word],v.ref,v.occurrence)?.later||(result!=='pass'&&result!=='fix');
     if(readFilters.status==='unmarked'||readFilters.status==='partial')return result!=='pass'&&result!=='fix';
     if(readFilters.status==='later')return !!verseMark(marks[c.row.word],v.ref,v.occurrence)?.later;
     if(readFilters.status==='fix')return result==='fix';
@@ -488,7 +489,7 @@ export default function BibleNamePronunciationTester() {
   const approvalUnitIndex=useMemo(()=>new Map(units.map(unit=>[unit.ref,unit])),[units]);
   // The primary approval must never resolve a later-review flag, even in
   // the Marked for later view. Resolving flags requires its own explicit action.
-  const laterReviewView=sectionMode?readFilters.status==='later':show==='later';
+  const laterReviewView=sectionMode?['later','attention'].includes(readFilters.status):['later','attention'].includes(show);
   const approvalPlans=useMemo(()=>ready?planVisibleUnitApprovals(wordIndex,approvalUnitIndex,visibleApprovalRefs?visibleApprovalRefs.split('|'):[],marks):new Map(),[ready,wordIndex,approvalUnitIndex,visibleApprovalRefs,marks]);
   const flaggedApprovalPlans=useMemo(()=>ready&&laterReviewView?planVisibleUnitApprovals(wordIndex,approvalUnitIndex,visibleApprovalRefs?visibleApprovalRefs.split('|'):[],marks,'flagged-only'):new Map(),[ready,laterReviewView,wordIndex,approvalUnitIndex,visibleApprovalRefs,marks]);
 
@@ -1565,7 +1566,7 @@ export default function BibleNamePronunciationTester() {
         <label className="audit-field">Show
           <select value={show} onChange={e => changeView(() => { setShow(e.target.value);setWordCursor({word:'',index:0}); setPage(0); })}
             className="audit-input">
-            <option value="unmarked">Not fully reviewed</option>
+            <option value="attention">Needs attention</option><option value="unmarked">Not fully reviewed</option>
             <option value="fix">Marked Fix</option>
             <option value="later">Marked for later</option>
             <option value="passed">Fully passed</option>

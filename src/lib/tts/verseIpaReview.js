@@ -53,6 +53,7 @@ export function createAuditReviewMatcher(marks={},counts=new Map(),show='all',re
     if(show==='all')return true;
     const decision=verseMark(marks[row.word],v.ref,v.occurrence)?.result;
     if(show==='later')return !!verseMark(marks[row.word],v.ref,v.occurrence)?.later;
+    if(show==='attention')return !!verseMark(marks[row.word],v.ref,v.occurrence)?.later|| (decision!=='pass'&&decision!=='fix');
     if(show==='unmarked')return decision!=='pass'&&decision!=='fix';
     if(show==='fix')return decision==='fix';
     if(show==='passed')return readingOrder?decision==='pass':tallyFor(row).passed===row.count;

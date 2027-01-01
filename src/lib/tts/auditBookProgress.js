@@ -94,15 +94,16 @@ export function filterBookReviewUnits(units,rows,marks,{status='all',excludedRef
       p[result==='pass'?'passed':result==='fix'?'fixes':'remaining']++;
     }
   }
-  const matchingTerms=terms.length>1&&['unmarked','partial','fix','later'].includes(status)?auditReviewRefs(rows,new Set(candidates.keys()),(row,v)=>{
+  const matchingTerms=terms.length>1&&['attention','unmarked','partial','fix','later'].includes(status)?auditReviewRefs(rows,new Set(candidates.keys()),(row,v)=>{
     const result=verseMark(marks[row.word],v.ref,v.occurrence)?.result;
-    return status==='later'?!!verseMark(marks[row.word],v.ref,v.occurrence)?.later:status==='fix'?result==='fix':result!=='pass'&&result!=='fix';
+    return status==='attention'?(!!verseMark(marks[row.word],v.ref,v.occurrence)?.later|| (result!=='pass'&&result!=='fix')):status==='later'?!!verseMark(marks[row.word],v.ref,v.occurrence)?.later:status==='fix'?result==='fix':result!=='pass'&&result!=='fix';
   },terms,exact):null;
   return units.filter(u=>{
     if(matchingTerms&&!matchingTerms.has(u.ref))return false;
     const p=candidates.get(u.ref);if(!p?.total)return false;
     if(status==='later')return laterRefs.has(u.ref);
     const full=byUnit?.get(u.ref)||p;
+    if(status==='attention')return laterRefs.has(u.ref)||p.remaining>0||!!full.verificationPending;
     if(status==='unmarked')return p.remaining>0||!!full.verificationPending;
     if(status==='partial')return (p.remaining>0||full.verificationPending)&&full.remaining<full.total;
     if(status==='completed')return complete(full);
