@@ -135,7 +135,7 @@ uniform_context={
  'bowed':('baʊd',78), 'bowing':('ˈbaʊɪŋ',4), 'boweth':('ˈbaʊɪθ',3), 'bows':('bəʊz',14),
  'leadeth':('ˈliːdɪθ',14),'leadest':('ˈliːdɪst',1), 'readeth':('ˈriːdɪθ',4),'readest':('ˈriːdɪst',2),
  'soweth':('ˈsəʊəθ',15),'sowest':('ˈsəʊɪst',3), 'woundeth':('ˈwuːndɪθ',1),'wounds':('wuːndz',15),
- 'tears':('tɪəz',36),'tear':('teə',14),'reading':('ˈriːdɪŋ',6),'blessedness':('ˈblɛsɪdnɪs',3),
+ 'tears':('tɪəz',36),'tear':('teə',13),'reading':('ˈriːdɪŋ',6),'blessedness':('ˈblɛsɪdnɪs',3),
  'saith':('sɛθ',1262),
 }
 learned=read('docs/pronunciation-review/learned-context-approval.json')
