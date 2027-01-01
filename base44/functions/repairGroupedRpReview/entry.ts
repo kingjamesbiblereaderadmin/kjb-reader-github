@@ -10,11 +10,19 @@ export default async function(req:Request):Promise<Response>{
   const admin=await client.auth.me().catch(()=>null);
   if(admin?.role!=='admin')return Response.json({error:'Forbidden'},{status:403});
   const db=client.asServiceRole,jobs=db.entities.GroupedRpBatchJob,results=db.entities.GroupedRpBatchResult;
-  const job=rows(await jobs.filter({key:KEY},{limit:1}))[0];
-  if(!job||job.lease&&Date.parse(job.lease)>Date.now()||job.status==='synthesizing')return Response.json({busy:true});
-  const lease=new Date(Date.now()+330000).toISOString();
-  const claim=await jobs.updateMany({id:job.id,cursor:job.cursor,status:job.status,lease:job.lease===undefined?{$exists:false}:job.lease},{$set:{lease}});
-  if(claim.updated!==1)return Response.json({busy:true});
+  let job,lease,claimed=false;
+  const deadline=Date.now()+180000;
+  while(Date.now()<deadline){
+    job=rows(await jobs.filter({key:KEY},{limit:1}))[0];
+    if(!job)break;
+    if(!(job.lease&&Date.parse(job.lease)>Date.now())&&job.status!=='synthesizing'){
+      lease=new Date(Date.now()+330000).toISOString();
+      const claim=await jobs.updateMany({id:job.id,cursor:job.cursor,status:job.status,lease:job.lease===undefined?{$exists:false}:job.lease},{$set:{lease}});
+      if(claim.updated===1){claimed=true;break;}
+    }
+    await new Promise(resolve=>setTimeout(resolve,1000));
+  }
+  if(!claimed)return Response.json({busy:true});
   const invoke=async(data)=>{const response=await runAuthorizedAuditTrial(new Request(req.url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)}),client,ACTOR);return {status:response.status,data:await response.json()};};
   const out=[];
   try{
