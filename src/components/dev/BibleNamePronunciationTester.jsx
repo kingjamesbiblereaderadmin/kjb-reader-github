@@ -1174,7 +1174,7 @@ export default function BibleNamePronunciationTester() {
           {result==='pass'||result==='fix'?<><span className={"audit-decision "+(result==='pass'?'audit-decision-pass':'audit-decision-fix')}>{result==='pass'?'Passed':'Fix saved'}</span><button type="button" className={button+' audit-undo-review'} disabled={locked||!ready||!!applying||!!regenActive} onClick={()=>reopenReview(verse,row.word+'|'+occurrenceKey(verse))} title="Reopen this occurrence; keep saved audio">Undo review</button></>:null}
           {decision?.later&&<span className="audit-decision audit-decision-later">Marked for later</span>}
           {originalApproved&&<span className="audit-decision audit-decision-pass" title="Original Ryan pronunciation approved; existing recording unchanged">Original pronunciation approved</span>}
-          {reviewIpa&&<span className="text-xs font-semibold" title="Existing review target; existing recording unchanged">Review IPA /{reviewIpa}/</span>}
+          {reviewIpa&&!rpTarget&&<span className="text-xs font-semibold" title="Existing review target; existing recording unchanged">Review IPA /{reviewIpa}/</span>}
           {rpEntry&&<span className="text-xs font-semibold text-muted-foreground" title="Dictionary reference, not an audio analysis or listening approval">{commonRpLabel(rpEntry)}{rpTarget?' /'+rpTarget+'/':''}</span>}
           {approvedTarget&&<span className="audit-decision audit-decision-fix" title="Approved pronunciation for this occurrence; reader recording below shows actual saved audio">IPA approved /{approvedTarget}/</span>}
           {verse.occurrenceCount>1&&<span className="text-xs text-muted-foreground">#{verse.occurrence}/{verse.occurrenceCount}</span>}
