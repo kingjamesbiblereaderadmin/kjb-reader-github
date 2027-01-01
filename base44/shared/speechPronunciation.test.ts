@@ -404,3 +404,12 @@ test('Accursed and Accusation: all approved per-verse occurrences and surroundin
   const { verifyContextualTextApprovals } = await import('../../scripts/verify-contextual-text-approvals.ts');
   assert.equal(verifyContextualTextApprovals().total, 30);
 });
+
+test('Walker-approved neither uses long e in every context without changing printed text', () => {
+  for (const line of ['Neither shall ye touch it.', 'neither one nor the other', 'neither this, neither that.']) {
+    const expected = (line.match(/\bneither\b/gi) || []).length;
+    const result = speak(line);
+    assert.equal((result.match(/<phoneme alphabet="ipa" ph="ˈniːðə">neither<\/phoneme>/gi) || []).length, expected);
+  }
+  assert.ok(!speak('either').includes('ˈniːðə'));
+});

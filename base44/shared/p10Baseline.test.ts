@@ -13,7 +13,7 @@ test('active tables preserve historical p10 entries except explicit approvals', 
   assert.equal(expected.revision, 'p10');
   assert.equal(Object.keys(expected.ipa).length, 9158);
   const active = nativePronunciationTables();
-  assert.equal(active.revision, 'listener-2026-12-19-r3');
+  assert.equal(active.revision, 'listener-2027-01-01-r1');
   for (const key of ['ipa', 'plain', 'eth', 'est', 'respelled'] as const) {
     for (const [word, reading] of Object.entries(expected[key])) {
       if (!isApprovedWord(word)) assert.equal(active[key][word], reading, key + ':' + word);

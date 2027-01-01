@@ -1119,7 +1119,8 @@ export default function BibleNamePronunciationTester() {
     const prior=savedVerseMark(marks[row.word],verse.ref,verse.occurrence);
     const override=auditOverrideIndicator(row.word,verse.occurrence,prior,recordingEvidence);
     const savedReading=override?.reading||prior?.ipa||'';
-    const ipa=drafts[draftKey]??(savedReading.startsWith('direct:')||savedReading==='original:'?'':savedReading);
+    const approvedTarget=row.word==='neither'?'ˈniːðə':'';
+    const ipa=drafts[draftKey]??(approvedTarget||(savedReading.startsWith('direct:')||savedReading==='original:'?'':savedReading));
     const respellValue=respells[draftKey]??(savedReading.startsWith('direct:')?savedReading.slice(7):'');
     const mode=readingModes[draftKey]??(ipa?'ipa':'direct');
     const inputValue=mode==='ipa'?ipa:respellValue;
@@ -1163,6 +1164,7 @@ export default function BibleNamePronunciationTester() {
           {show==='all'&&rowKey!==anchorKey&&tally.remaining===0&&<span className={tally.passed===row.count?'audit-decision audit-decision-pass':'audit-decision audit-decision-fix'}>{tally.passed===row.count?'All passed':'All reviewed'}</span>}
           {result==='pass'||result==='fix'?<><span className={"audit-decision "+(result==='pass'?'audit-decision-pass':'audit-decision-fix')}>{result==='pass'?'Passed':'Fix saved'}</span><button type="button" className={button+' audit-undo-review'} disabled={locked||!ready||!!applying||!!regenActive} onClick={()=>reopenReview(verse,row.word+'|'+occurrenceKey(verse))} title="Reopen this occurrence; keep saved audio">Undo review</button></>:null}
           {decision?.later&&<span className="audit-decision audit-decision-later">Marked for later</span>}
+          {approvedTarget&&<span className="audit-decision audit-decision-fix" title="Approved Bible-wide pronunciation; reader recording below shows actual saved audio">IPA approved /{approvedTarget}/</span>}
           {verse.occurrenceCount>1&&<span className="text-xs text-muted-foreground">#{verse.occurrence}/{verse.occurrenceCount}</span>}
           {override&&<span className={'audit-override-tag audit-override-'+override.provenance} title={override.description}>{override.kind+(override.provenance==='recorded'?' saved':' audit')}</span>}
           {extra&&!automatic&&<span className="text-xs text-muted-foreground">Added</span>}

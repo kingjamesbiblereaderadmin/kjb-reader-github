@@ -2,6 +2,8 @@
 // Context rules target tested senses; unresolved senses are left to the voice.
 // Native apps consume these same ordered rules from the generated bundle.
 export const APPROVED_IPA_RULES = [
+  // User-approved Walker §252/469 long-e reading, all PCE contexts.
+  {"word":"neither","ipa":"ˈniːðə","before":"","after":""},
   {"word":"shewbread","ipa":"ˈʃəʊbred","before":"","after":""},
   {"word":"shewedst","ipa":"ˈʃəʊdɪst","before":"","after":""},
   {"word":"shewest","ipa":"ˈʃəʊɪst","before":"","after":""},
