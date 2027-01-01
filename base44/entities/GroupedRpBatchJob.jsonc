@@ -1,1 +1,85 @@
-{"name":"GroupedRpBatchJob","type":"object","properties":{"key":{"type":"string","maxLength":64},"cursor":{"type":"integer"},"published":{"type":"integer"},"skipped":{"type":"integer"},"status":{"type":"string","maxLength":32},"ref":{"type":"string","maxLength":32},"lease":{"type":"string","maxLength":40},"pending":{"type":"string","maxLength":2500000},"reason":{"type":"string","maxLength":1000},"attempts":{"type":"integer"}},"required":["key","cursor","published","skipped","status"],"rls":{"create":{"user_condition":{"role":"admin"}},"read":{"user_condition":{"role":"admin"}},"update":{"user_condition":{"role":"admin"}},"delete":{"user_condition":{"role":"admin"}}}}
+{
+  "name": "GroupedRpBatchJob",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "cursor": {
+      "type": "integer"
+    },
+    "published": {
+      "type": "integer"
+    },
+    "skipped": {
+      "type": "integer"
+    },
+    "status": {
+      "type": "string",
+      "maxLength": 32
+    },
+    "ref": {
+      "type": "string",
+      "maxLength": 32
+    },
+    "lease": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "pending": {
+      "type": "string",
+      "maxLength": 2500000
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "attempts": {
+      "type": "integer"
+    },
+    "backtrack_cursor": {
+      "type": "integer"
+    },
+    "backtrack_pending": {
+      "type": "string",
+      "maxLength": 1024
+    },
+    "backtrack_state": {
+      "type": "string",
+      "maxLength": 32
+    },
+    "backtrack_fixed": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "key",
+    "cursor",
+    "published",
+    "skipped",
+    "status"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

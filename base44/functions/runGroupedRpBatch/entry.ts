@@ -26,7 +26,7 @@ export default async function(req: Request): Promise<Response> {
   inFlight=true;
   try{
     if(!job)job=await jobs.create({key:KEY,cursor:0,published:0,skipped:0,status:'ready'});
-    if(['complete','blocked'].includes(job.status))return Response.json(report());
+    if(job.status==='blocked'||(job.status==='complete'&&(job.backtrack_cursor||0)>=job.cursor))return Response.json(report());
     if(job.lease&&Date.parse(job.lease)>Date.now())return Response.json({...report(),busy:true});
     const update=async(data:any)=>{await jobs.update(job.id,data);job={...job,...data};};
     // Conditional single-record claim: browser and scheduled workers cannot both acquire the same cursor.
@@ -56,8 +56,53 @@ export default async function(req: Request): Promise<Response> {
     const finish=async(status:string,reason:string,hash='',url='')=>{
       const item=plan[job.cursor];
       if(!rows(await results.filter({key:KEY,ref:item.ref},{limit:1})).length)await results.create({key:KEY,ref:item.ref,status,reason:reason.slice(0,1000),recording_hash:hash,url,trial_uri:status==='published'?'':(job.pending||'')});
-      await update({cursor:job.cursor+1,published:job.published+Number(status==='published'),skipped:job.skipped+Number(status!=='published'),status:'ready',pending:'',reason:'',ref:'',attempts:0});
+      await update({backtrack_cursor:(job.backtrack_cursor||0)===job.cursor?job.cursor+1:job.backtrack_cursor||0,cursor:job.cursor+1,published:job.published+Number(status==='published'),skipped:job.skipped+Number(status!=='published'),status:'ready',pending:'',reason:'',ref:'',attempts:0});
     };
+    // Reconcile the already processed prefix without moving the forward cursor.
+    // Never interrupt a retained forward trial.
+    if(!job.pending && job.status!=='synthesizing'){
+      for(let n=0;n<24&&(job.backtrack_cursor||0)<job.cursor&&Date.now()<deadline;n++){
+        const index=job.backtrack_cursor||0, item=plan[index];
+        const advance=async()=>update({backtrack_cursor:index+1,backtrack_pending:'',backtrack_state:'',ref:'',reason:''});
+        const row=rows(await results.filter({key:KEY,ref:item.ref},{limit:1}))[0];
+        if(!row||row.status!=='published'){await advance();continue;}
+        const corrections=rpCorrections(item.targets);
+        const latest=rows(await db.entities.TtsClip.filter({ref:item.ref+':p999999'},{sort:'-created_date',limit:1}))[0];
+        const overrides=JSON.parse(latest?.audit_ipa||'{}');
+        const missing=corrections.some((c:any)=>overrides[c.word.toLowerCase()+'#'+c.occurrence]!==c.ipa.trim().replace(/^\\/([^/]+)\\/$/,'$1').normalize('NFC'));
+        if(!missing&&!job.backtrack_pending){await advance();continue;}
+        await update({ref:item.ref,lease:new Date(Date.now()+330000).toISOString()});
+        if(job.backtrack_state==='synthesizing'){await update({status:'blocked',reason:'Backtrack synthesis response lost; retained audio unchanged. Manual reconciliation required.',lease:''});return Response.json(report());}
+        let saved=job.backtrack_pending?await loadTrial(job.backtrack_pending):null;
+        if(!saved){
+          const [bookCode,chapter,verse]=item.ref.split(':');
+          const edits=rows(await db.entities.BibleTextOverride.filter({book:BOOK_ORDER[BOOK_CODES.indexOf(bookCode)],chapter:Number(chapter),verse:verse==='sub'?0:Number(verse)},{limit:10}));
+          if(edits.some((e:any)=>e.text!==item.text)){await update({status:'blocked',reason:'Backtrack printed text differs: '+item.ref,lease:''});return Response.json(report());}
+          const request={ref:item.ref,text:item.text,corrections};
+          await update({backtrack_state:'synthesizing'});
+          const trial=await invoke({...request,action:'synthesize'});
+          if(trial.status===429){await update({backtrack_state:'',lease:'',reason:'Backtrack Azure rate limit'});return Response.json(report());}
+          if(trial.status!==200||!trial.data.pendingToken||!trial.data.audio||trial.data.parent!==(latest?.hash||'')){await update({status:'blocked',reason:'Backtrack synthesis failed or parent changed: '+item.ref,lease:''});return Response.json(report());}
+          saved={request,trial:trial.data};await update({backtrack_state:'measuring',backtrack_pending:await saveTrial(saved)});
+        }
+        if(!saved.trial.token){
+          const t=saved.trial;
+          const m=await invoke({...saved.request,action:'measure',audio:t.audio,token:t.pendingToken,parent:t.parent});
+          if(m.status!==200||!m.data.token){await update({reason:'Backtrack timing pending: '+item.ref,lease:''});return Response.json(report());}
+          if(m.data.audio!==t.audio||m.data.parent!==t.parent)throw new Error('Backtrack measurement changed audio');
+          saved.trial=m.data;await update({backtrack_state:'publishing',backtrack_pending:await saveTrial(saved)});
+        }
+        const t=saved.trial;
+        if(!buildWordClock(clean(item.text),t.timing)){await update({status:'blocked',reason:'Backtrack timing needs review: '+item.ref,lease:''});return Response.json(report());}
+        const a=await invoke({...saved.request,action:'apply',audio:t.audio,timing:t.timing,token:t.token,parent:t.parent});
+        if(a.status!==200||a.data.ref!==item.ref||!a.data.hash||!a.data.url){await update({status:'blocked',reason:'Backtrack publication needs reconciliation: '+item.ref,lease:''});return Response.json(report());}
+        await results.update(row.id,{recording_hash:a.data.hash,url:a.data.url,reason:'RP backtracked; awaiting listening review.'});
+        await update({backtrack_fixed:(job.backtrack_fixed||0)+1});
+        await advance();
+        await sleep(1200);
+      }
+      if((job.backtrack_cursor||0)<job.cursor){await update({lease:''});return Response.json(report());}
+    }
     // Each review item gets one fresh take. The marker is saved before synthesis,
     // so a lost response can never cause a second paid retry.
     const unretried=async()=>rows(await results.filter({key:KEY,status:'review'},{sort:'created_date',limit:500})).filter((r:any)=>!String(r.reason||'').startsWith(RETRY));
