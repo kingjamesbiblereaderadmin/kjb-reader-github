@@ -11,7 +11,7 @@ const readJob=async()=>{
 const leased=job=>Boolean(job?.lease&&Date.parse(job.lease)>Date.now());
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 // Pauses the worker can recover from safely when an admin asks it to.
-const resumable=job=>job?.status==='blocked'&&/^(Previous synthesis response was lost|Paused)/.test(job.reason||'');
+const resumable=job=>job?.status==='blocked'&&(/^(Previous synthesis response was lost|Paused)/.test(job.reason||'')||(!job.pending&&/^Synthesis did not return a signed recording: /i.test(job.reason||'')&&/timeout|timed out|aborted/i.test(job.reason||'')));
 
 export default function GroupedRpBatchControl({disabled=false}){
   const [job,setJob]=useState(null),[loaded,setLoaded]=useState(false),[running,setRunning]=useState(false),[error,setError]=useState(''),[requestError,setRequestError]=useState('');
