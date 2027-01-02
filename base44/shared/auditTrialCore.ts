@@ -351,39 +351,4 @@ export async function runAuthorizedAuditTrial(req: Request, client: any, actorId
     console.warn('Audit request failed', (e as Error)?.name || 'Error');
     return Response.json({error:'Pronunciation request failed: ' + String((e as Error)?.message || e).slice(0,200)},{status:500});
   }
-},'i').test(inner)?'<break time="300ms"/>'+part+'<break time="300ms"/>':part;}
-          return part.startsWith('<')?part:part.replace(re,'<break time="300ms"/>$1<break time="300ms"/>');
-        });
-      }
-    }
-    if(rpDistinctRecovery===true&&actorId.startsWith('grouped-rp-batch-')){
-      ssml=ssml.replace(/<(phoneme|sub)\b[^>]*>[^<]*<\/\1>|<[^>]+>|[^<]+/g,part=>part.startsWith('<')?part:part.replace(/\b(O|Ah|See|Well|in|of|that|thou|wild|ass|as)\b/gi,'<break time="180ms"/>$1<break time="180ms"/>'));
-    }
-    if(rpSlowRecovery===true&&actorId.startsWith('grouped-rp-batch-')){
-      ssml=ssml.replace(/<(phoneme|sub)\b[^>]*>[^<]*<\/\1>|<[^>]+>|[^<]+/g,part=>part.startsWith('<')?part:part.replace(/\b(in|of|thou|See|Well)\b(?=[\s,;:]|$)/gi,'$1<break time="100ms"/>'));
-    }
-    if(rpRecovery===true&&actorId.startsWith('grouped-rp-batch-')){
-      ssml=ssml.replace(/<(phoneme|sub)\b[^>]*>[^<]*<\/\1>|<[^>]+>|[^<]+/g,part=>part.startsWith('<')?part:part.replace(/([,;:])(?=\s)/g,'$1<break time="220ms"/>'));
-    }
-    const started=Date.now();
-    console.info('Audit synthesis started',ref);
-    const response = await fetch('https://southeastasia.tts.speech.microsoft.com/cognitiveservices/v1', {
-      method:'POST',
-      headers:{'Ocp-Apim-Subscription-Key':key,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3','User-Agent':'kjb-reader-admin'},
-      body:ssml,
-      signal:AbortSignal.timeout(30000),
-    });
-    if (!response.ok) return Response.json({error:'Azure synthesis failed: ' + response.status},{status:502});
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    let binary = '';
-    for (let i=0;i<bytes.length;i+=8192) binary += String.fromCharCode(...bytes.subarray(i,i+8192));
-    // Measure this take only, before listening/approval. No second synthesis.
-    const digest = await sha(bytes);
-    console.info('Audit synthesis completed',ref,Date.now()-started);
-    if(action==='synthesize')return await pendingTiming(btoa(binary),digest,ssml);
-    return await finishTiming(btoa(binary),bytes,digest,ssml);
-  } catch (e) {
-    console.warn('Audit request failed', (e as Error)?.name || 'Error');
-    return Response.json({error:'Pronunciation request failed: ' + String((e as Error)?.message || e).slice(0,200)},{status:500});
-  }
 }
