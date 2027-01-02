@@ -12,7 +12,8 @@ async function rpTargets(){
   return new Map(Object.entries(data?.targets||{}).map(([ref,targets])=>[ref,{targets}]));
 }
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function retryRead(fn){for(let i=0;;i++){try{return await fn();}catch(e){if(i>=7||!/429|rate limit|retry after/i.test(String(e?.message||e)))throw e;await pause(Math.max(5000,1000*(1+Number(String(e.message).match(/retry after\s+(\d+)/i)?.[1]||0)),Math.min(60000,2000*2**i)));}}}
+async function bounded(fn){let timer;try{return await Promise.race([Promise.resolve().then(fn),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Review history request timed out')),25000);})]);}finally{clearTimeout(timer);}}
+async function retryRead(fn){for(let i=0;;i++){try{return await bounded(fn);}catch(e){if(i>=7||!/429|rate limit|retry after/i.test(String(e?.message||e)))throw e;await pause(Math.max(5000,1000*(1+Number(String(e.message).match(/retry after\s+(\d+)/i)?.[1]||0)),Math.min(60000,2000*2**i)));}}}
 async function rpEvents(){
   const byRef=await retryRead(rpTargets);
   const events=[];
@@ -51,14 +52,14 @@ export default function useWordAuditReview(words){
     (async()=>{
       const store=reviewStore();
       try{
-        const user=await base44.auth.me();
+        const user=await bounded(()=>base44.auth.me());
         if(!user?.id||user.role!=='admin')throw new Error('Admin sign-in required.');
         owner.current=user.id;
         refreshing.current=true;
         const cached=store.localCopy(user.id,words);
         if(live&&cached){setMarks(cached);setReady(true);notify('Showing saved account copy · refreshing review history…');}
         else notify('Downloading account and RP review history…');
-        const recovered=await store.load(user.id,words);
+        const recovered=await bounded(()=>store.load(user.id,words));
         if(!live)return;
         refreshing.current=false;
         setMarks(recovered);setReady(true);
@@ -72,8 +73,9 @@ export default function useWordAuditReview(words){
         // completed review as Not reviewed.
         const saved=owner.current?store.localCopy(owner.current,words):null;
         if(saved){
+          refreshing.current=true;
           setMarks(saved);setReady(true);
-          notify('Using local account copy · sync unavailable. Select Retry sync.');
+          notify('Read-only saved account copy · '+String(error?.message||error).slice(0,160)+'. Select Retry sync.');
         }else notify('Could not load account review history: '+String(error?.message||error).slice(0,180)+'. Select Retry sync.');
       }
     })();
