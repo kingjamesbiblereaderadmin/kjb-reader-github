@@ -34,6 +34,18 @@ export async function invokeIndependentTrial(client,payload,{onQueued=()=>{},tim
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',encoded)),b=>b.toString(16).padStart(2,'0')).join('');
   const slot='kjb-independent-pending:'+user.id+':'+digest;
   let id=localStorage.getItem(slot);
+  if(id){
+    const previous=await readIndependentTrial(client,id);
+    if(previous?.status==='failed'){
+      const envelope=JSON.parse(await unpackQueue(client.entities.IndependentAuditRequest,user.id,id,'out',previous.result_json));
+      if(envelope.status===409 && envelope.result?.error==='Synthesis completed but result storage failed before audio was retained. No automatic retry; explicit reconciliation required.'){
+        if(!window.confirm('The previous recording was generated but could not be saved. Generate a new recording? This may incur another Azure charge.'))throw Error('Retry cancelled; previous request retained.');
+        id=crypto.randomUUID();
+        localStorage.setItem(slot,id);
+        await enqueueIndependentTrial(client,payload,id);
+      }
+    }
+  }
   const resumed=!!id;
   if(!id){id=crypto.randomUUID();localStorage.setItem(slot,id);}
   onQueued(id);
