@@ -31,7 +31,7 @@ export default async function(req: Request): Promise<Response> {
   inFlight=true;
   try{
     if(!job)job=await jobs.create({key:KEY,cursor:0,published:0,skipped:0,status:'ready'});
-    if(job.status==='blocked'&&!mayProceed(job,body.resume))return Response.json(report());
+    if(job.status==='blocked'&&!mayProceed(job,body.resume)&&!(body.resume===true&&job.cursor===plan.length&&job.skipped>0&&job.reason?.startsWith('Outstanding recordings require')))return Response.json(report());
     if(job.lease&&Date.parse(job.lease)>Date.now())return Response.json({...report(),busy:true});
     const update=async(data:any)=>{await jobs.update(job.id,data);job={...job,...data};};
     // Conditional single-record claim: browser and scheduled workers cannot both acquire the same cursor.
@@ -138,7 +138,8 @@ export default async function(req: Request): Promise<Response> {
       if((job.backtrack_cursor||0)<job.cursor){await update({lease:''});return Response.json(report());}
     }
     // Reuse signed audio before spending another synthesis request.
-    const marker='[recovery-v4] ';
+    const marker='[recovery-v5] ';
+    if(job.cursor===plan.length&&job.skipped>0&&body.resume===true&&['blocked','complete'].includes(job.status))await update({status:'ready',reason:''});
     const unretried=async()=>rows(await results.filter({key:KEY,status:'review'},{sort:'created_date',limit:500})).filter((r:any)=>!String(r.reason||'').startsWith(marker));
     for(const row of (job.cursor===plan.length?await unretried():[]).slice(0,2)){
       const item=plan.find((p:any)=>p.ref===row.ref);
@@ -171,7 +172,7 @@ export default async function(req: Request): Promise<Response> {
       if(!m){
         if(!await storageReady())return Response.json(report());
         await note('Fresh take started; do not automatically repeat if interrupted.');
-        const trial=await invoke({...request,action:'synthesize'});
+        const trial=await invoke({...request,action:'synthesize',rpRecovery:true});
         if(trial.status===429){await results.update(row.id,{reason:row.reason||''});break;}
         if(trial.status!==200||!trial.data.audio||!trial.data.pendingToken){await note(trial.data.error||'Fresh synthesis failed');continue;}
         await results.update(row.id,{trial_uri:await saveTrial({request,trial:trial.data})});
