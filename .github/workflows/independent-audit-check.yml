@@ -1,0 +1,43 @@
+name: Independent audit authentication check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Read-only credential check
+        env:
+          KJB_BASE44_ADMIN_TOKEN: ${{ secrets.KJB_BASE44_ADMIN_TOKEN }}
+          KJB_AZURE_SPEECH_KEY: ${{ secrets.KJB_AZURE_SPEECH_KEY }}
+          AUDIO_RELEASE_TOKEN: ${{ secrets.AUDIO_RELEASE_TOKEN }}
+        run: |
+          deno eval '
+          import {createClient} from "npm:@base44/sdk@0.8.63";
+          const token=Deno.env.get("KJB_BASE44_ADMIN_TOKEN");
+          if(!token || !Deno.env.get("KJB_AZURE_SPEECH_KEY") || !Deno.env.get("AUDIO_RELEASE_TOKEN")) throw Error("Missing secret");
+          console.log("All three secrets present");
+          const c=createClient({appId:"6a8011c360ff52dad38eb2f3",token,requiresAuth:true,analytics:{enabled:false}});
+          try {
+            const u=await c.auth.me();
+            if(u?.role!=="admin") throw Error("Not admin");
+            console.log("Admin authentication passed");
+            await c.entities.TtsClip.filter({ref:"GEN:1:1:p999999"},"-created_date",1);
+            console.log("Canonical clip read passed");
+            await c.entities.IndependentAuditRequest.filter({owner_id:u.id},"-created_date",1);
+            console.log("Queue read passed");
+          } catch(e) {
+            console.log("Authentication or entity check failed; HTTP status:",e?.response?.status || e?.status || "unknown");
+            Deno.exit(1);
+          }
+          '
+      - name: Import independent engine without synthesis
+        env:
+          KJB_TRIAL_REQUEST: '{"action":"smoke"}'
+        run: deno run --no-prompt --allow-env=KJB_TRIAL_REQUEST scripts/independent-audit-trial.ts
