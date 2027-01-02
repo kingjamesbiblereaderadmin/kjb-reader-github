@@ -138,7 +138,7 @@ export default async function(req: Request): Promise<Response> {
       if((job.backtrack_cursor||0)<job.cursor){await update({lease:''});return Response.json(report());}
     }
     // Reuse signed audio before spending another synthesis request.
-    const marker='[recovery-v8] ';
+    const marker='[recovery-v9] ';
     if(job.cursor===plan.length&&job.skipped>0&&body.resume===true&&['blocked','complete'].includes(job.status))await update({status:'ready',reason:''});
     const unretried=async()=>rows(await results.filter({key:KEY,status:'review'},{sort:'created_date',limit:500})).filter((r:any)=>!String(r.reason||'').startsWith(marker));
     for(const row of (job.cursor===plan.length?await unretried():[]).slice(0,2)){
@@ -161,15 +161,15 @@ export default async function(req: Request): Promise<Response> {
         if(t.token&&buildWordClock(clean(item.text),t.timing))return t;
         const pending=t.pendingToken||t.alignmentToken;
         if(!pending)return null;
-        const m=await invoke({...request,action:'measure',rpTimingHints:true,rpReference:false,audio:t.audio,token:pending,parent:t.parent});
+        const m=await invoke({...request,action:'measure',rpTimingHints:true,rpReference:true,audio:t.audio,token:pending,parent:t.parent});
         if(m.status===429||/temporarily limiting/i.test(m.data.timingError||''))return 'limited';
-        if(m.status!==200||!m.data.token)return null;
+        if(m.status!==200||!m.data.token){await note('Measurement rejected: '+String(m.data.error||m.data.timingError||m.status).slice(0,250));return null;}
         if(m.data.audio!==t.audio||m.data.parent!==t.parent)throw Error('Recovery measurement changed audio');
         return buildWordClock(clean(item.text),m.data.timing)?m.data:null;
       };
       let m=await measure(saved?.trial);
       if(m==='limited')break;
-      if(!m&&saved?.trial?.audio){await note('Vocabulary-assisted measurement failed; retained trial requires reference alignment.');continue;}
+      if(!m&&saved?.trial?.audio){await note('Reference and vocabulary-assisted measurement did not validate; retained trial preserved.');continue;}
       if(!m&&row.trial_uri){await note('Retained trial unavailable or incompatible; manual reconciliation required. No new synthesis.');continue;}
       if(!m){
         if(!await storageReady())return Response.json(report());
