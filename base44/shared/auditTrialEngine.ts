@@ -1,3 +1,4 @@
+import { MPEGDecoder } from 'npm:mpg123-decoder@1.0.3';
 import { secrets } from 'base44:runtime';
 import { buildSsml } from './speechSsml.ts';
 import { speechText, IPA_NAMES } from './speechText.ts';
@@ -68,7 +69,7 @@ const duplicateError=(phrase:string)=>Response.json({error:'The recognised words
 export async function runAuthorizedAuditTrial(req: Request, client: any, actorId: string) {
   const user = {id: actorId};
   try {
-    let {ref, text, word = '', ipa = '', respell = '', directRespell = '', original = false, regenerate = false, corrections, action = 'try', audio, timing, token, wav, manualWords, manualDuration, confirmed = false, parent = '', rpRecovery = false, rpTimingHints = false, occurrence: requestedOccurrence} = await req.json().catch(()=>({}));
+    let {ref, text, word = '', ipa = '', respell = '', directRespell = '', original = false, regenerate = false, corrections, action = 'try', audio, timing, token, wav, manualWords, manualDuration, confirmed = false, parent = '', rpRecovery = false, rpTimingHints = false, rpReference = false, occurrence: requestedOccurrence} = await req.json().catch(()=>({}));
     const combined=corrections!==undefined;
     if (combined&&(!Array.isArray(corrections)||corrections.length<1||corrections.length>40))return Response.json({error:'Choose between 1 and 40 individual word corrections.'},{status:400});
     if (typeof ref !== 'string' || !AUDIT_REF.test(ref) || typeof text !== 'string' || !text.trim() || text.length > 1000
@@ -171,6 +172,22 @@ export async function runAuthorizedAuditTrial(req: Request, client: any, actorId
       }
       if(measured.audio_hash!==digest||!Number.isFinite(measured.duration)||measured.duration<=0)throw new Error('Alignment did not match the trial audio. Try again.');
       const duplicate=unexpectedRepeatedPhrase(text,measured.words); if(duplicate)return duplicateError(duplicate);
+      if(rpReference===true&&actorId.startsWith('grouped-rp-batch-')){
+        const decoder=new MPEGDecoder();
+        try{
+          await decoder.ready;
+          const decoded=decoder.decode(bytes);
+          const input=decoded.channelData[0], rate=decoded.sampleRate;
+          if(!input?.length||!rate||decoded.errors?.length||input.length/rate>30)throw Error('Reference audio exceeds limits or decoding failed');
+          const n=Math.floor(input.length*16000/rate), wav=new Uint8Array(44+n*2), v=new DataView(wav.buffer);
+          for(const [offset,tag] of [[0,'RIFF'],[8,'WAVE'],[12,'fmt '],[36,'data']] as const)wav.set(new TextEncoder().encode(tag),offset);
+          v.setUint32(4,wav.length-8,true);v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);v.setUint32(40,n*2,true);
+          for(let i=0;i<n;i++){const p=i*rate/16000,j=Math.floor(p),f=p-j;const x=input[j]*(1-f)+(input[Math.min(j+1,input.length-1)]||0)*f;v.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,x))*32767),true);}
+          const assessed=await assessAuditReference(text,{bytes:wav,duration:n/16000},key);
+          if(assessed.words)measured={...measured,words:assessed.words,duration:n/16000,alignment_source:'azure_reference'};
+        }catch(e){console.warn('RP reference recovery unavailable',String(e).slice(0,150));}
+        finally{decoder.free();}
+      }
       const trialToken=await proof(key,[user.id,ref,text,word,occurrence,ipa,previousHash,digest,measured]);
       console.info('Audit timestamps completed',ref,Date.now()-started);
       const alignmentToken=await proof(key,['pending-timing',user.id,ref,text,word,occurrence,ipa,previousHash,digest]);
