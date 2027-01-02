@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@base44/sdk@0.8.63';
+import { AUDIO_REPO, githubHeaders, githubRequest } from '../base44/shared/audioArchive.ts';
 import { githubStoreReady } from '../base44/shared/rpGithubStore.ts';
 import { runAuthorizedAuditTrial } from '../base44/shared/auditTrialCore.ts';
 
@@ -18,6 +19,26 @@ if(requestId==='poll'){
   requestId=pending[0].request_id;
 }
 if (!requestId || !/^[a-zA-Z0-9-]{1,64}$/.test(requestId)) throw new Error('Explicit request ID required');
+if (requestId === 'storage-roundtrip') {
+  const credential=Deno.env.get('AUDIO_RELEASE_TOKEN');
+  if(!credential) throw Error('Missing release credential');
+  const headers=githubHeaders(credential);
+  const api='https://api.github.com/repos/'+AUDIO_REPO;
+  const id=crypto.randomUUID();
+  const bytes=new TextEncoder().encode('KJB independent storage diagnostic '+id);
+  const release=await (await githubRequest(api+'/releases',headers,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tag_name:'audit-diagnostic-'+id,name:'Temporary storage diagnostic',draft:true})})).json();
+  try {
+    const asset=await (await githubRequest(release.upload_url.replace(/\{.*$/,'')+'?name=diagnostic.txt',headers,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:bytes})).json();
+    const downloaded=await githubRequest(api+'/releases/assets/'+asset.id,{...headers,Accept:'application/octet-stream'});
+    const digest=async(b:BufferSource)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b))).join(',');
+    if(await digest(await downloaded.arrayBuffer())!==await digest(bytes))throw Error('Storage checksum mismatch');
+    console.log('Isolated asset upload and SHA-256 readback passed');
+  } finally {
+    await githubRequest(api+'/releases/'+release.id,headers,{method:'DELETE'});
+    console.log('Temporary draft release removed');
+  }
+  Deno.exit(0);
+}
 if (requestId === 'storage-smoke') {
   const storageToken=Deno.env.get('AUDIO_RELEASE_TOKEN');
   if(!storageToken || !await githubStoreReady(null,storageToken)) throw Error('GitHub storage write permission not verified');
