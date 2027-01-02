@@ -24,4 +24,4 @@ jobs:
           KJB_QUEUE_REQUEST_ID: ${{ inputs.request_id }}
           KJB_BASE44_ADMIN_TOKEN: ${{ secrets.KJB_BASE44_ADMIN_TOKEN }}
           KJB_AZURE_SPEECH_KEY: ${{ secrets.KJB_AZURE_SPEECH_KEY }}
-        run: deno run --node-modules-dir=auto --no-prompt --allow-env --allow-net scripts/independent-audit-queue.ts
+        run: deno run --no-config --node-modules-dir=none --no-prompt --allow-env --allow-net scripts/independent-audit-queue.ts
