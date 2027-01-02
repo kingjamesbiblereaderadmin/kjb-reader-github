@@ -33,13 +33,14 @@ export default function GroupedRpBatchControl({disabled=false}){
         if((latest?.status==='complete'&&(latest?.backtrack_cursor||0)>=(latest?.cursor||0))||(latest?.status==='blocked'&&!(resume&&resumable(latest))))break;
         if(leased(latest)){await sleep(3000);continue;}
         // An expired synthesis lease will be reconciled by the server, never re-synthesised blindly.
-        const before=(latest?.cursor||0)+(latest?.backtrack_cursor||0);
+        const before=(latest?.cursor||0)+(latest?.backtrack_cursor||0)+(latest?.published||0);
+        const repairing=(latest?.cursor||0)>=TOTAL&&(latest?.skipped||0)>0;
         let result;
         try{result=await base44.functions.invoke('runGroupedRpBatch',resume?{resume:true}:{});}
         catch(e){
           resume=false;
           const recovered=await refresh();
-          if(leased(recovered)||((recovered?.cursor||0)+(recovered?.backtrack_cursor||0))>before||['complete','blocked'].includes(recovered?.status)){await sleep(3000);continue;}
+          if(leased(recovered)||((recovered?.cursor||0)+(recovered?.backtrack_cursor||0)+(recovered?.published||0))>before||['complete','blocked'].includes(recovered?.status)){await sleep(3000);continue;}
           throw e;
         }
         resume=false;
@@ -47,8 +48,9 @@ export default function GroupedRpBatchControl({disabled=false}){
         const after=await refresh();
         if(after?.status==='blocked'||(after?.status==='complete'&&(after.backtrack_cursor||0)>=after.cursor))break;
         if(result?.data?.busy||leased(after)){await sleep(3000);continue;}
-        if(((after?.cursor||0)+(after?.backtrack_cursor||0))>before){stagnant=0;await sleep(1000);continue;}
+        if(((after?.cursor||0)+(after?.backtrack_cursor||0)+(after?.published||0))>before){stagnant=0;await sleep(1000);continue;}
         // Back off only for actual no-progress responses, e.g. Azure rate limits or timing retries.
+        if(repairing){await sleep(15000);continue;}
         if(++stagnant>=6)throw new Error('No progress after six attempts. The saved cursor and paid trials are preserved.');
         await sleep(Math.min(120000,15000*2**(stagnant-1)));
       }
@@ -67,7 +69,7 @@ export default function GroupedRpBatchControl({disabled=false}){
     {job?.reason&&<p className="text-xs text-muted-foreground">{job.reason}</p>}
     {(error||requestError)&&<p role="alert" className="text-xs text-destructive">{error||requestError}</p>}
     <div className="flex flex-wrap gap-2">
-      <button type="button" className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold bg-primary text-primary-foreground disabled:opacity-50" onClick={run} disabled={!loaded||disabled||running||complete||(blocked&&!resumable(job))}>{running?<Loader2 className="w-4 h-4 animate-spin"/>:<Play className="w-4 h-4"/>}{running?((job?.backtrack_cursor||0)<done?'Checking previous recordings':'Regenerating remaining recordings'):complete?'Batch complete':'Backtrack and continue RP batch'}</button>
+      <button type="button" className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold bg-primary text-primary-foreground disabled:opacity-50" onClick={run} disabled={!loaded||disabled||running||complete||(blocked&&!resumable(job))}>{running?<Loader2 className="w-4 h-4 animate-spin"/>:<Play className="w-4 h-4"/>}{running?((job?.backtrack_cursor||0)<done?'Checking previous recordings':(done>=TOTAL?'Repairing outstanding recordings':'Regenerating remaining recordings')):complete?'Batch complete':'Backtrack and continue RP batch'}</button>
       <button type="button" className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs" onClick={()=>refresh().catch(()=>{})}><RefreshCw className="w-3.5 h-3.5"/>Refresh</button>
     </div>
     <p className="text-xs text-muted-foreground">One press checks previously processed recordings for missing RP overrides, then continues the remaining recordings. If you close the page, the background schedule continues from the saved position. Validated recordings replace the reader audio; Conflicting earlier Word Audit marks are reopened on history reload; unrelated marks are retained.</p>
