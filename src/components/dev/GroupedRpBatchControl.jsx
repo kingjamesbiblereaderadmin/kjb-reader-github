@@ -36,7 +36,7 @@ function OutstandingReview({disabled,onDone}){
   {error&&<p role="alert" className="text-xs text-destructive">{error}</p>}</div>;
 }
 
-export default function GroupedRpBatchControl({disabled=false}){
+export default function GroupedRpBatchControl({disabled=false,onReview}){
   const [job,setJob]=useState(null),[loaded,setLoaded]=useState(false),[running,setRunning]=useState(false),[error,setError]=useState(''),[requestError,setRequestError]=useState('');
   const working=useRef(false), mounted=useRef(false), sequence=useRef(0);
   const refresh=useCallback(async()=>{
@@ -96,7 +96,7 @@ export default function GroupedRpBatchControl({disabled=false}){
       <button type="button" className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold bg-primary text-primary-foreground disabled:opacity-50" onClick={run} disabled={!loaded||disabled||active||complete||(blocked&&!resumable(job))}>{running?<Loader2 className="w-4 h-4 animate-spin"/>:<Play className="w-4 h-4"/>}{running?((job?.backtrack_cursor||0)<done?'Checking previous recordings':(done>=TOTAL?'Repairing outstanding recordings':'Regenerating remaining recordings')):complete?'Batch complete':'Backtrack and continue RP batch'}</button>
       <button type="button" className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs" onClick={()=>refresh().catch(()=>{})}><RefreshCw className="w-3.5 h-3.5"/>Refresh</button>
     </div>
-    {done>=TOTAL&&skipped>0&&<OutstandingReview disabled={disabled||active} onDone={refresh}/>}
+    {done>=TOTAL&&skipped>0&&<button type="button" className="rounded border px-3 py-2 text-xs" disabled={disabled||active} onClick={onReview}>Review outstanding RP recordings ({skipped})</button>}
     <p className="text-xs text-muted-foreground">One press checks previously processed recordings for missing RP overrides, then continues the remaining recordings. If you close the page, the background schedule continues from the saved position. Validated recordings replace the reader audio; Conflicting earlier Word Audit marks are reopened on history reload; unrelated marks are retained.</p>
   </section>;
 }
