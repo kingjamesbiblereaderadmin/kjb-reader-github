@@ -669,7 +669,7 @@ export default function BibleNamePronunciationTester() {
     if(!unit||applying||regenInFlight.current)return;
     if(corrections===null){const edits=pendingEdits(unit);if(edits.blocked){setStatus('Complete or discard every pending pronunciation edit before generating.');return;}corrections=edits.corrections;}
     if(timingDirty(unit)){setStatus('Save or discard the unsaved manual timestamps in Combined edits before replacing the trial.');return;}
-    const ref=unit.ref,request=combinedRequest(corrections),requestKey=JSON.stringify(request),cached=retainedTrialVariant(trialVariants.current,ref,requestKey);
+    const ref=unit.ref,request=combinedRequest(corrections),requestKey=JSON.stringify(request),retained=retainedTrialVariant(trialVariants.current,ref,requestKey),cached=retained&&!!retained.independent===independentPreview?retained:null;
     // Stop/navigation only stops playback; it cannot cancel the Azure request.
     // Keep one request in flight until it settles, even if the player is closed.
     regenInFlight.current=ref;setRegenActive(ref);
@@ -1482,7 +1482,7 @@ export default function BibleNamePronunciationTester() {
   </>;
   return (
     <section className="audit-workspace">
-      <div className="audit-filter-card"><label className="audit-check"><input type="checkbox" checked={independentPreview} disabled={!!applying||!!regenActive} onChange={e=>setIndependentPreview(e.target.checked)}/> Independent GitHub worker (experimental preview)</label>{independentPreview&&<p className="text-xs">Manual worker dispatch required for each request. Publishing preview recordings is disabled.</p>}{independentRequestId&&<p role="status" className="text-xs break-all">GitHub request ID: {independentRequestId}</p>}</div>
+      <div className="audit-filter-card"><label className="audit-check"><input type="checkbox" checked={independentPreview} disabled={!!applying||!!regenActive} onChange={e=>setIndependentPreview(e.target.checked)}/> Independent GitHub worker (experimental preview)</label>{independentPreview&&<p className="text-xs">GitHub checks queued requests every five minutes; runner delays are possible. Publishing preview recordings is disabled.</p>}{independentRequestId&&<p role="status" className="text-xs break-all">GitHub request ID: {independentRequestId}</p>}</div>
       {auditTab==='history'?<>{overview}
         <WordAuditHistory words={words} marks={marks} ready={ready} categoryOptions={categoryOptions.filter(([key])=>key!=='custom'||custom.trim())} selectCategory={selectHistoryCategory} excludedCategories={excludedCategories} excludedUnitRefs={excludedUnitRefs} onExclusionsChange={changeExclusions} exclusionPreview={exclusionPreview} onOpen={openSavedVerse}/>
       </>:<div className="audit-split">
