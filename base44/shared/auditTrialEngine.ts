@@ -68,7 +68,7 @@ const duplicateError=(phrase:string)=>Response.json({error:'The recognised words
 export async function runAuthorizedAuditTrial(req: Request, client: any, actorId: string) {
   const user = {id: actorId};
   try {
-    let {ref, text, word = '', ipa = '', respell = '', directRespell = '', original = false, regenerate = false, corrections, action = 'try', audio, timing, token, wav, manualWords, manualDuration, confirmed = false, parent = '', rpRecovery = false, occurrence: requestedOccurrence} = await req.json().catch(()=>({}));
+    let {ref, text, word = '', ipa = '', respell = '', directRespell = '', original = false, regenerate = false, corrections, action = 'try', audio, timing, token, wav, manualWords, manualDuration, confirmed = false, parent = '', rpRecovery = false, rpTimingHints = false, occurrence: requestedOccurrence} = await req.json().catch(()=>({}));
     const combined=corrections!==undefined;
     if (combined&&(!Array.isArray(corrections)||corrections.length<1||corrections.length>40))return Response.json({error:'Choose between 1 and 40 individual word corrections.'},{status:400});
     if (typeof ref !== 'string' || !AUDIT_REF.test(ref) || typeof text !== 'string' || !text.trim() || text.length > 1000
@@ -161,7 +161,7 @@ export async function runAuthorizedAuditTrial(req: Request, client: any, actorId
       console.info('Audit timestamps started',ref);
       let measured;
       try {
-        measured=await measureRecordedWords({ref:ref+AUDIT_SUFFIX,voice:VOICE,url:'data:audio/mpeg;base64,'+encoded},key,bytes.buffer,{maxAttempts:1});
+        measured=await measureRecordedWords({ref:ref+AUDIT_SUFFIX,voice:VOICE,url:'data:audio/mpeg;base64,'+encoded},key,bytes.buffer,{maxAttempts:1,phrases:rpTimingHints===true&&actorId.startsWith('grouped-rp-batch-')?[...new Set((text.match(/[A-Za-zÆæ]+(?:[-'][A-Za-zÆæ]+)*/g)||[]).filter(w=>w.length>=5||/^(thou|thee|hath|doth|saith|yea)$/i.test(w)))].slice(0,100):[]});
       } catch (error) {
         console.warn('Audit timestamps failed',ref,Date.now()-started,error.status||error.name);
         // The split workflow retains usable audio even if ASR stalls or fails.
