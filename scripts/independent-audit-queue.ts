@@ -1,0 +1,32 @@
+import { createClient } from 'npm:@base44/sdk@0.8.63';
+import { runAuthorizedAuditTrial } from '../base44/shared/auditTrialCore.ts';
+
+// Manual, serialized queue worker. Never retry a running request automatically.
+const token = Deno.env.get('KJB_BASE44_ADMIN_TOKEN');
+const key = Deno.env.get('KJB_AZURE_SPEECH_KEY');
+if (!token || !key) throw new Error('Configure worker credentials in GitHub Actions secrets');
+const client = createClient({appId:'6a8011c360ff52dad38eb2f3',token,requiresAuth:true,analytics:{enabled:false}});
+const user = await client.auth.me();
+if (user?.role !== 'admin' || !user.id) throw new Error('Worker credential must authenticate as an admin');
+const queue = client.entities.IndependentAuditRequest;
+const rows = (page:any) => Array.isArray(page) ? page : page?.items || [];
+const requestId = Deno.env.get('KJB_QUEUE_REQUEST_ID');
+if (!requestId || !/^[a-zA-Z0-9-]{1,64}$/.test(requestId)) throw new Error('Explicit request ID required');
+const matches = rows(await queue.filter({owner_id:user.id,request_id:requestId}));
+if (matches.length !== 1 || matches[0].status !== 'queued') throw new Error('Request missing, duplicated or already claimed; no synthesis started');
+const row = matches[0];
+const payload = JSON.parse(row.request_json);
+if (!['try','synthesize','measure','align-reference','align-manual'].includes(payload.action)) throw new Error('Publishing disabled');
+await queue.update(row.id,{status:'running'});
+try {
+  // Read canonical history using admin entity permissions, never a Base44 function.
+  const db = {entities:{TtsClip:{filter:(...args:any[])=>client.entities.TtsClip.filter(...args)}}};
+  const response = await runAuthorizedAuditTrial(new Request('https://worker.invalid/trial',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)}),{asServiceRole:db},user.id,key);
+  const result = JSON.stringify({status:response.status,result:await response.json()});
+  await queue.update(row.id,{status:response.ok?'finished':'failed',result_json:result});
+  console.log('Request completed with status',response.status);
+  if (!response.ok) Deno.exit(1);
+} catch {
+  // Leave ambiguous requests running for manual reconciliation, never resubmit.
+  throw new Error('Worker interrupted; inspect request before any retry');
+}

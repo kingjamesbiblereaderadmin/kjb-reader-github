@@ -1,0 +1,27 @@
+name: Independent audit queue (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      request_id:
+        description: Existing admin queue request ID
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: independent-audit-queue
+  cancel-in-progress: false
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Process one queued trial
+        env:
+          KJB_QUEUE_REQUEST_ID: ${{ inputs.request_id }}
+          KJB_BASE44_ADMIN_TOKEN: ${{ secrets.KJB_BASE44_ADMIN_TOKEN }}
+          KJB_AZURE_SPEECH_KEY: ${{ secrets.KJB_AZURE_SPEECH_KEY }}
+        run: deno run --no-prompt --allow-env --allow-net scripts/independent-audit-queue.ts
