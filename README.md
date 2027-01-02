@@ -17,7 +17,7 @@ Trust he is God, died, shed his blood, buried and rose again on the 3rd day for 
 
 ------------------------
 
-1. Believe you are a sinner that deserves hell:
+1. Believe that thou art a sinner that deserveth hell:
 
 “Therefore by the deeds of the law there shall no flesh be justified in his sight: for by the law is the knowledge of sin.”
 — Romans 3:20

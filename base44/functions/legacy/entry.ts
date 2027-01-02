@@ -911,7 +911,7 @@ Deno.serve(async (req) => {
     const gospelHtml = '<div class="doc">' +
         '<h1>How to be Saved</h1>' +
         '<p class="lead">The Gospel is the glad tidings of the Lord Jesus Christ: trust he is God, died, shed his blood, was buried and rose again on the 3rd day for our sins.</p>' +
-        '<h2>1. Believe you are a sinner that deserves hell</h2>' +
+        '<h2>1. Believe that thou art a sinner that deserveth hell</h2>' +
         '<blockquote>"Therefore by the deeds of the law there shall no flesh be justified in his sight: for by the law is the knowledge of sin." &mdash; Romans 3:20</blockquote>' +
         '<blockquote>"The wicked shall be turned into hell, and all the nations that forget God." &mdash; Psalm 9:17</blockquote>' +
         '<h2>2. Believe that Jesus is God manifested in the flesh</h2>' +
