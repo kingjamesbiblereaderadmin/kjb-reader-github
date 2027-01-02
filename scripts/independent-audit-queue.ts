@@ -17,6 +17,20 @@ if(requestId==='poll'){
   requestId=pending[0].request_id;
 }
 if (!requestId || !/^[a-zA-Z0-9-]{1,64}$/.test(requestId)) throw new Error('Explicit request ID required');
+if (requestId === 'audio-smoke') {
+  const payload={action:'synthesize',ref:'GEN:1:1',text:'In the beginning God created the heaven and the earth.',regenerate:true};
+  const db={entities:{TtsClip:{filter:(query:any,options:any={})=>client.entities.TtsClip.filter(query,options.sort||'-created_date',options.limit||1)}}};
+  const invoke=(body:any)=>runAuthorizedAuditTrial(new Request('https://worker.invalid/trial',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}),{asServiceRole:db},user.id,key);
+  const response=await invoke(payload);
+  const trial=await response.json();
+  if(!response.ok||!trial.audio||!trial.pendingToken) throw Error('Synthesis test failed: '+response.status+' '+String(trial.error||'missing audio or token').slice(0,200));
+  console.log('Ryan Dragon HD synthesis passed');
+  const measured=await invoke({...payload,action:'measure',audio:trial.audio,token:trial.pendingToken,parent:trial.parent});
+  const result=await measured.json();
+  if(!measured.ok||!result.token||!result.timing) throw Error('Measurement test failed: '+measured.status+' '+String(result.error||result.timingError||'missing timing').slice(0,200));
+  console.log('Timestamp measurement passed; no production changes');
+  Deno.exit(0);
+}
 if (requestId === 'smoke') {
   const id = crypto.randomUUID();
   const row = await queue.create({owner_id:user.id,request_id:id,status:'queued',request_json:JSON.stringify({action:'smoke'})});
