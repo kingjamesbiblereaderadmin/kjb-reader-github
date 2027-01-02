@@ -38,15 +38,15 @@ export default function GroupedRpBatchControl({disabled=false}){
         let result;
         try{result=await base44.functions.invoke('runGroupedRpBatch',resume?{resume:true}:{});}
         catch(e){
-          resume=false;
           const recovered=await refresh();
-          if(leased(recovered)||((recovered?.cursor||0)+(recovered?.backtrack_cursor||0)+(recovered?.published||0))>before||['complete','blocked'].includes(recovered?.status)){await sleep(3000);continue;}
+          if(leased(recovered)||((recovered?.cursor||0)+(recovered?.backtrack_cursor||0)+(recovered?.published||0))>before||recovered?.status==='complete'){await sleep(3000);continue;}
           throw e;
         }
         resume=false;
         if(result?.data?.error)throw new Error(result.data.error);
         const after=await refresh();
-        if(after?.status==='blocked'||(after?.status==='complete'&&(after.backtrack_cursor||0)>=after.cursor))break;
+        if(after?.status==='blocked'){setRequestError(after.reason||'Worker returned blocked without progress.');break;}
+        if((after?.status==='complete'&&(after.backtrack_cursor||0)>=after.cursor))break;
         if(result?.data?.busy||leased(after)){await sleep(3000);continue;}
         if(((after?.cursor||0)+(after?.backtrack_cursor||0)+(after?.published||0))>before){stagnant=0;await sleep(1000);continue;}
         // Back off only for actual no-progress responses, e.g. Azure rate limits or timing retries.
@@ -66,6 +66,7 @@ export default function GroupedRpBatchControl({disabled=false}){
     <p className="text-xs">Backtrack: {job?.backtrack_cursor||0} / {done} checked · {job?.backtrack_fixed||0} replaced</p>
     <progress className="audit-ipa-progress" max={TOTAL} value={published} aria-label="Grouped RP regeneration progress"/>
     <p className="text-xs text-muted-foreground capitalize">{phase}{job?.ref?' · '+job.ref:''}</p>
+    {disabled&&<p role="status" className="text-xs">Batch controls are temporarily disabled while another audit operation is active.</p>}
     {job?.reason&&<p className="text-xs text-muted-foreground">{job.reason}</p>}
     {(error||requestError)&&<p role="alert" className="text-xs text-destructive">{error||requestError}</p>}
     <div className="flex flex-wrap gap-2">
