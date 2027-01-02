@@ -1,3 +1,4 @@
+import {packQueue,unpackQueue} from '../src/lib/tts/independentQueueChunks.js';
 import { createClient } from 'npm:@base44/sdk@0.8.63';
 import { AUDIO_REPO, githubHeaders, githubRequest } from '../base44/shared/audioArchive.ts';
 import { githubStoreReady } from '../base44/shared/rpGithubStore.ts';
@@ -91,7 +92,7 @@ if (requestId === 'smoke') {
 const matches = rows(await queue.filter({owner_id:user.id,request_id:requestId}));
 if (matches.length !== 1 || matches[0].status !== 'queued') throw new Error('Request missing, duplicated or already claimed; no synthesis started');
 const row = matches[0];
-const payload = JSON.parse(row.request_json);
+const payload = JSON.parse(await unpackQueue(queue,user.id,requestId,'in',row.request_json));
 if (!['try','synthesize','measure','align-reference','align-manual','apply'].includes(payload.action)) throw new Error('Unsupported action');
 const storageToken=Deno.env.get('AUDIO_RELEASE_TOKEN');
 if(payload.action==='apply' && (!storageToken || !await githubStoreReady(null,storageToken)))throw Error('Publishing storage unavailable');
@@ -101,7 +102,7 @@ try {
   const db = {entities:{TtsClip:{filter:(query:any,options:any={})=>client.entities.TtsClip.filter(query,options.sort || '-created_date',options.limit || 1),create:(data:any)=>client.entities.TtsClip.create(data)},AudioTiming:{create:(data:any)=>client.entities.AudioTiming.create(data)}}};
   const response = await runAuthorizedAuditTrial(new Request('https://worker.invalid/trial',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)}),{asServiceRole:db},user.id,key,storageToken);
   const result = JSON.stringify({status:response.status,result:await response.json()});
-  await queue.update(row.id,{status:response.ok?'finished':'failed',result_json:result});
+  await queue.update(row.id,{status:response.ok?'finished':'failed',result_json:await packQueue(queue,user.id,requestId,'out',result)});
   console.log('Request completed with status',response.status);
   if (!response.ok) Deno.exit(1);
 } catch {

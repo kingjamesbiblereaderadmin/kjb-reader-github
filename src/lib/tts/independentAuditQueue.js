@@ -1,5 +1,6 @@
 // Experimental queue transport. Do not enable until an authenticated worker
 // is deployed. Never put a GitHub or Azure secret in this browser module.
+import {packQueue,unpackQueue} from './independentQueueChunks.js';
 export async function enqueueIndependentTrial(client, payload, requestId = crypto.randomUUID()) {
   const user = await client.auth.me();
   if (user?.role !== 'admin') throw new Error('Admin access required');
@@ -11,11 +12,11 @@ export async function enqueueIndependentTrial(client, payload, requestId = crypt
   if(rows.length>1) throw new Error('Duplicate queue request; reconcile before proceeding');
   const existing = rows[0];
   if (existing) {
-    if (existing.request_json !== JSON.stringify(payload)) throw new Error('Request ID already belongs to a different trial');
+    if (await unpackQueue(entity,user.id,requestId,'in',existing.request_json) !== JSON.stringify(payload)) throw new Error('Request ID already belongs to a different trial');
     return existing;
   }
   // A lost create response must be reconciled by request ID, not blindly retried.
-  return entity.create({...query,status:'queued',request_json:JSON.stringify(payload)});
+  return entity.create({...query,status:'queued',request_json:await packQueue(entity,user.id,requestId,'in',JSON.stringify(payload))});
 }
 export async function readIndependentTrial(client, requestId) {
   const user = await client.auth.me();
@@ -39,19 +40,19 @@ export async function invokeIndependentTrial(client,payload,{onQueued=()=>{},tim
   try {
     if(resumed){
       const existing=await readIndependentTrial(client,id);
-      if(!existing||existing.request_json!==JSON.stringify(payload))throw new Error('Pending request requires reconciliation');
+      if(!existing||await unpackQueue(client.entities.IndependentAuditRequest,user.id,id,'in',existing.request_json)!==JSON.stringify(payload))throw new Error('Pending request requires reconciliation');
     }else await enqueueIndependentTrial(client,payload,id);
   }
   catch(error) {
     const existing=await readIndependentTrial(client,id);
-    if(!existing || existing.request_json!==JSON.stringify(payload)) throw new Error('Queue submission uncertain; reconcile request '+id+' before retrying.');
+    if(!existing || await unpackQueue(client.entities.IndependentAuditRequest,user.id,id,'in',existing.request_json)!==JSON.stringify(payload)) throw new Error('Queue submission uncertain; reconcile request '+id+' before retrying.');
   }
   onQueued(id);
   const deadline=Date.now()+timeout;
   while(Date.now()<deadline){
     const row=await readIndependentTrial(client,id);
     if(row && ['finished','failed'].includes(row.status)){
-      const envelope=JSON.parse(row.result_json);
+      const envelope=JSON.parse(await unpackQueue(client.entities.IndependentAuditRequest,user.id,id,'out',row.result_json));
       // Keep failed or ambiguous paid requests pinned until explicitly reconciled.
       if(row.status==='failed'||envelope.status>=400){
         const error=new Error(envelope.result?.error||'Independent trial failed');
