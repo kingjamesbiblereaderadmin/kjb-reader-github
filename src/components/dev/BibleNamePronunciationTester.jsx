@@ -685,7 +685,22 @@ export default function BibleNamePronunciationTester() {
       };
       const save=trial=>retainTrial(ref,trial);
       try{
-        const trial=await prepareAuditTrial({invoke:payload=>invokeTrial(payload),request:{ref,text:unit.text,...request},cached,validate,save,schedule:independentPreview?work=>work():manualSchedule,onStage:message=>{update('pending',message);setStage(message);}});
+        let trial=await prepareAuditTrial({invoke:payload=>invokeTrial(payload),request:{ref,text:unit.text,...request},cached,validate,save,schedule:independentPreview?work=>work():manualSchedule,onStage:message=>{update('pending',message);setStage(message);}});
+        if(!trial.token&&(trial.alignmentToken||trial.pendingToken)&&!/repeated phrase|latest saved changes|temporarily limiting|429/i.test(trial.timingError||'')){
+          const message='Automatically aligning retained audio to printed text…';
+          update('pending',message);setStage(message);
+          try{
+            const token=trial.alignmentToken||trial.pendingToken;
+            const wav=await referenceWavForTrial(trial.audio);
+            const response=await (trial.independent?work=>work():manualSchedule)(()=>invokeTrial({...trial.request,action:'align-reference',ref,text:unit.text,audio:trial.audio,token,parent:trial.parent,timing:trial.timing,wav},!!trial.independent));
+            const data=response.data??response;
+            if(data.error||data.audio!==trial.audio||data.parent!==trial.parent)throw Error(data.error||'Alignment returned a different trial.');
+            const valid=!!data.token&&!!buildWordClock(printedText(unit.text),data.timing);
+            trial=save({...trial,token:valid?data.token:undefined,pendingToken:valid?undefined:trial.pendingToken,alignmentToken:data.alignmentToken||token,timing:valid?data.timing:trial.timing,referenceSuggestions:data.referenceSuggestions||[],timingError:valid?'':data.timingError||'Automatic reference alignment needs manual review.'});
+          }catch(error){
+            trial=save({...trial,timingError:(error.response?.data?.error||error.message||'Automatic alignment failed')+' Audio retained; adjust timestamps manually or retry alignment.'});
+          }
+        }
         update(trial.token?'success':'error',trial.token?(corrections.length?'Combined take ready: '+corrections.length+' corrections. Listen before pushing.':'Regenerated take ready. Listen and compare before pushing.'):(trial.timingError||'Audio ready; retry timestamps before pushing.'));
         return trial;
       }catch(e){
