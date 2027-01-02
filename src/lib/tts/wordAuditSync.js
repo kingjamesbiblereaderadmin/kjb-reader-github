@@ -74,13 +74,14 @@ export function createReviewStore({storage,entity,rpEvents=async()=>[],delay=wai
       }
     }
   }
-  async function serverEvents(id) {
+  async function serverEvents(id,notify) {
     const checkpoint=history.get(id)||{events:[],cursor:undefined,n:0,done:false};
     history.set(id,checkpoint);
     const events=checkpoint.events;
     if(checkpoint.done)return events;
     let cursor=checkpoint.cursor;
     for(let n=checkpoint.n;n<1000;n++){
+      notify('Downloading saved review decisions · page '+(n+1)+' · '+events.length+' events loaded');
       const result=await page({owner_id:id},{sort:'created_date',limit:500,...(cursor?{cursor}:{})});
       const rows=Array.isArray(result)?result:result?.items||[];
       for(const item of rows){try{const event=JSON.parse(item.review_json);if(event?.word===item.word)events.push(withAccountReviewTime(event,item.created_date));}catch{}}
@@ -92,11 +93,13 @@ export function createReviewStore({storage,entity,rpEvents=async()=>[],delay=wai
     throw new Error('Review history is too large to load safely.');
   }
 
-  async function loadInternal(id,words) {
+  async function loadInternal(id,words,notify) {
     // Read the queue before the server too: an earlier save may finish while
     // the history is downloading, leaving its events in neither later copy.
     const before=pending(id);
-    const events=[...await serverEvents(id),...await rpEvents()];
+    const accountEvents=await serverEvents(id,notify);
+    notify('Downloading RP recording history · '+accountEvents.length+' account events loaded');
+    const events=[...accountEvents,...await rpEvents()];
     let waiting=pending(id);
     if(!read(importedKey(id),false)){
       const legacy=migrateMarks(read(LEGACY,{}),words);
@@ -107,16 +110,16 @@ export function createReviewStore({storage,entity,rpEvents=async()=>[],delay=wai
       }
       write(importedKey(id),true);
     }
-    const {marks}=await replayReviewEventsAsync([...events,...before,...waiting,...(session.get(id)||[])],createReviewUpgrader(words));
+    const {marks}=await replayReviewEventsAsync([...events,...before,...waiting,...(session.get(id)||[])],createReviewUpgrader(words),(i,total)=>notify('Applying review decisions · '+i+' / '+total));
     const synced=new Set(events.map(x=>x.id));
     queue(id,pending(id).filter(e=>!synced.has(e.id)));
     cache(id,marks);
     history.delete(id);
     return marks;
   }
-  function load(id,words){
+  function load(id,words,notify=()=>{}){
     if(loading.has(id))return loading.get(id);
-    const work=loadInternal(id,words).finally(()=>loading.delete(id));
+    const work=loadInternal(id,words,notify).finally(()=>loading.delete(id));
     loading.set(id,work);
     return work;
   }
