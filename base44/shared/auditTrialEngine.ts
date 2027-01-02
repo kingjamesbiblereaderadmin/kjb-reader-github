@@ -3,6 +3,7 @@ import { buildSsml } from './speechSsml.ts';
 import { speechText, IPA_NAMES } from './speechText.ts';
 import { respellToIpa } from './respellToIpa.ts';
 import { measureRecordedWords } from './recordedWordTiming.ts';
+import { storeOnGithub } from './rpGithubStore.ts';
 import { checkedAuditIntervals, checkedAssessmentWav, assessAuditReference } from './auditReferenceTiming.ts';
 
 // Admin-only word audit: voices one PCE verse with Ryan Dragon HD exactly as
@@ -229,15 +230,22 @@ export async function runAuthorizedAuditTrial(req: Request, client: any, actorId
       if (parent !== previousHash) return Response.json({error:'Another correction was published for this verse. Try IPA again to include it.'},{status:409});
       // Publish the very bytes the admin tested. No call to Azure here, and
       // previous library takes remain intact as restore points.
-      const file = new File([bytes], 'kjb-audit-'+hash.slice(0,16)+'.mp3', {type:'audio/mpeg'});
-      const upload = await db.integrations.Core.UploadPublicFile({file});
-      if (!/^https:\/\//.test(upload?.file_url || '')) throw new Error('Audio upload did not return a permanent URL');
+      // The bulk RP worker files on GitHub so it needs no integration credits.
+      let fileUrl = '';
+      if (actorId.startsWith('grouped-rp-batch-')) {
+        fileUrl = await storeOnGithub(db, 'rp-' + ref.split(':')[0], ref.replace(/:/g,'_') + '_' + hash.slice(0,16) + '.mp3', bytes);
+      } else {
+        const file = new File([bytes], 'kjb-audit-'+hash.slice(0,16)+'.mp3', {type:'audio/mpeg'});
+        const upload = await db.integrations.Core.UploadPublicFile({file});
+        fileUrl = upload?.file_url || '';
+      }
+      if (!/^https:\/\//.test(fileUrl)) throw new Error('Audio upload did not return a permanent URL');
       const current = await latestAudit(db,ref);
       if ((current?.hash || '') !== parent) return Response.json({error:'Verse changed during upload. Try IPA again.'},{status:409});
       // Store exact-audio timing before making the recording visible.
-      await db.entities.AudioTiming.create({...timing, audio_url:upload.file_url});
-      const savedClip=await db.entities.TtsClip.create({hash,voice:VOICE,chars:0,url:upload.file_url,ref:ref+AUDIT_SUFFIX,audit_ipa:JSON.stringify(overrides),timing_version:1});
-      return Response.json({ref,url:upload.file_url,recordingRef:ref+AUDIT_SUFFIX,voice:VOICE,createdAt:savedClip?.created_date||null,timingVersion:1,hash,overrides,metadataAvailable:true});
+      await db.entities.AudioTiming.create({...timing, audio_url:fileUrl});
+      const savedClip=await db.entities.TtsClip.create({hash,voice:VOICE,chars:0,url:fileUrl,ref:ref+AUDIT_SUFFIX,audit_ipa:JSON.stringify(overrides),timing_version:1});
+      return Response.json({ref,url:fileUrl,recordingRef:ref+AUDIT_SUFFIX,voice:VOICE,createdAt:savedClip?.created_date||null,timingVersion:1,hash,overrides,metadataAvailable:true});
     }
     if (action !== 'try' && action !== 'synthesize') return Response.json({error:'Invalid audit action'},{status:400});
     if (Date.now() - lastRequest < 1000) return Response.json({error:'Wait a second between requests'},{status:429});

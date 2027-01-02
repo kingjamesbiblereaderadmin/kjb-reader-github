@@ -1,4 +1,5 @@
 import {createClientFromRequest} from 'npm:@base44/sdk@0.8.77';
+import {githubStoreReady,storeOnGithub} from '../../shared/rpGithubStore.ts';
 import {runAuthorizedAuditTrial} from '../../shared/auditTrialEngine.ts';
 import plan from '../../shared/groupedRpBatch/index.ts';
 import {BOOK_CODES} from '../../shared/bibleBookCodes.ts';
@@ -54,36 +55,37 @@ export default async function(req: Request): Promise<Response> {
       await update({status:'ready',reason:'',lost_streak:0});
     }
     // Azure must not be charged for audio that cannot be saved, so prove that
-    // private storage accepts a file before the first synthesis of each run.
+    // GitHub storage is writable before the first synthesis of each run.
     let storageOk=false;
     const storageReady=async()=>{
       if(storageOk)return true;
-      try{
-        const probe=await db.integrations.Core.UploadPrivateFile({file:new File(['ok'],'grouped-rp-storage-check.txt',{type:'text/plain'})});
-        storageOk=Boolean(probe?.file_uri);
-      }catch(e){console.warn('Private storage check failed',String((e as Error).message).slice(0,180));}
+      try{storageOk=await githubStoreReady(db);}
+      catch(e){console.warn('GitHub storage check failed',String((e as Error).message).slice(0,180));}
       if(!storageOk)await update({status:'blocked',reason:NO_STORAGE,lease:''});
       return storageOk;
     };
     const deadline=Date.now()+180000;
     const invoke=async(payload:any)=>{const response=await runAuthorizedAuditTrial(new Request(req.url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)}),client,ACTOR);return {status:response.status,data:await response.json()};};
-    const saveTrial=async(saved:any)=>{
-      // Never place a large MP3 in an entity field. Private storage retains
-      // the exact signed trial (including measured timestamps) between runs.
-      const file=new File([JSON.stringify(saved)],'grouped-rp-'+job.ref.replace(/:/g,'-')+'-'+crypto.randomUUID()+'.json',{type:'application/json'});
-      const upload=await db.integrations.Core.UploadPrivateFile({file});
-      if(!upload?.file_uri)throw new Error('Private trial storage returned no file URI');
-      return upload.file_uri;
-    };
+    // Signed trials are kept as release assets. Never place a large MP3 in an entity field.
+    const saveTrial=async(saved:any)=>storeOnGithub(db,'rp-trials','trial_'+saved.request.ref.replace(/:/g,'_')+'_'+crypto.randomUUID()+'.json',new TextEncoder().encode(JSON.stringify(saved)));
     const loadTrial=async(uri:string)=>{
-      const link=await db.integrations.Core.CreateFileSignedUrl({file_uri:uri,expires_in:300});
-      if(!link?.signed_url)throw new Error('Private trial storage returned no signed URL');
-      const response=await fetch(link.signed_url,{signal:AbortSignal.timeout(30000)});
+      // Trials saved before the move to GitHub are still private Base44 files.
+      let url=uri;
+      if(!uri.startsWith('https://github.com/')){
+        const link=await db.integrations.Core.CreateFileSignedUrl({file_uri:uri,expires_in:300});
+        if(!link?.signed_url)throw new Error('Private trial storage returned no signed URL');
+        url=link.signed_url;
+      }
+      const response=await fetch(url,{signal:AbortSignal.timeout(30000)});
       if(!response.ok)throw new Error('Could not retrieve retained trial: '+response.status);
       return await response.json();
     };
+    let held:any=null;
+    const keepTrial=async()=>{if(held&&!job.pending)await update({pending:await saveTrial(held)});};
     const finish=async(status:string,reason:string,hash='',url='')=>{
       const item=plan[job.cursor];
+      if(status!=='published')await keepTrial();
+      held=null;
       if(!rows(await results.filter({key:KEY,ref:item.ref},{limit:1})).length)await results.create({key:KEY,ref:item.ref,status,reason:reason.slice(0,1000),recording_hash:hash,url,trial_uri:status==='published'?'':(job.pending||'')});
       await update({backtrack_cursor:(job.backtrack_cursor||0)===job.cursor?job.cursor+1:job.backtrack_cursor||0,cursor:job.cursor+1,published:job.published+Number(status==='published'),skipped:job.skipped+Number(status!=='published'),status:'ready',pending:'',reason:'',ref:'',attempts:0,lost_streak:0});
     };
@@ -186,6 +188,7 @@ export default async function(req: Request): Promise<Response> {
       const prior=rows(await results.filter({key:KEY,ref:item.ref},{limit:1}))[0];
       if(prior){await update({cursor:job.cursor+1,published:job.published+Number(prior.status==='published'),skipped:job.skipped+Number(prior.status!=='published'),status:'ready',pending:'',reason:'',ref:'',attempts:0});continue;}
       let saved=job.pending?await loadTrial(job.pending):null;
+      held=null;
       if(!saved){
         const [bookCode,chapter,verse]=item.ref.split(':');
         const edits=rows(await db.entities.BibleTextOverride.filter({book:BOOK_ORDER[BOOK_CODES.indexOf(bookCode)],chapter:Number(chapter),verse:verse==='sub'?0:Number(verse)},{limit:10}));
@@ -200,21 +203,22 @@ export default async function(req: Request): Promise<Response> {
         if(trial.status===429){await update({status:'ready',lease:'',reason:'Azure rate limit before synthesis'});return Response.json(report());}
         if(trial.status!==200||!trial.data.audio||!trial.data.pendingToken){await update({status:'blocked',reason:'Synthesis did not return a signed recording: '+(trial.data.error||trial.status),lease:''});return Response.json(report());}
         if(trial.data.parent!==(latest?.hash||'')){await finish('review','Recording changed during synthesis; previous recording retained.');continue;}
-        saved={request,trial:trial.data};await update({status:'measuring',pending:await saveTrial(saved)});
+        saved={request,trial:trial.data};held=saved;
       }
       if(!saved.trial.token){
         const t=saved.trial;
         const measured=await invoke({...saved.request,action:'measure',audio:t.audio,token:t.pendingToken,parent:t.parent});
         if(measured.status===409||measured.status===422){await finish('review',measured.data.error||'Alignment conflict');continue;}
-        if(measured.status!==200||!measured.data.token){const reason=(measured.data.timingError||measured.data.error||'Timestamp retry needed').slice(0,1000);const attempts=(job.attempts||0)+1;if(attempts>=3){await finish('review',reason+'; paid trial retained privately. Existing recording unchanged.');continue;}await update({status:'measuring',attempts,reason,lease:''});return Response.json(report());}
+        if(measured.status!==200||!measured.data.token){const reason=(measured.data.timingError||measured.data.error||'Timestamp retry needed').slice(0,1000);const attempts=(job.attempts||0)+1;if(attempts>=3){await finish('review',reason+'; paid trial retained privately. Existing recording unchanged.');continue;}await keepTrial();await update({status:'measuring',attempts,reason,lease:''});return Response.json(report());}
         if(measured.data.audio!==t.audio||measured.data.parent!==t.parent)throw new Error('Measurement returned a different recording.');
-        saved.trial=measured.data;await update({status:'publishing',pending:await saveTrial(saved),attempts:0});
+        saved.trial=measured.data;held=saved;
+        if(job.pending)await update({status:'publishing',pending:await saveTrial(saved),attempts:0});
       }
       const t=saved.trial;
       if(!buildWordClock(clean(item.text),t.timing)){await finish('review','Recognised words do not match the printed text reliably. Original recording retained.');continue;}
       const applied=await invoke({...saved.request,action:'apply',audio:t.audio,timing:t.timing,token:t.token,parent:t.parent});
       if(applied.status===409||applied.status===422){await finish('review',applied.data.error||'Publication conflict');continue;}
-      if(applied.status!==200||applied.data.ref!==item.ref||!applied.data.hash||!applied.data.url){const reason=(applied.data.error||'Publication retry needed').slice(0,1000);const attempts=(job.attempts||0)+1;if(attempts>=3){await finish('review',reason+'; signed trial retained privately for reconciliation.');continue;}await update({status:'publishing',attempts,reason,lease:''});return Response.json(report());}
+      if(applied.status!==200||applied.data.ref!==item.ref||!applied.data.hash||!applied.data.url){const reason=(applied.data.error||'Publication retry needed').slice(0,1000);const limited=/\((403|429)\)|rate limit/i.test(reason);const attempts=(job.attempts||0)+(limited?0:1);if(attempts>=3){await finish('review',reason+'; signed trial retained privately for reconciliation.');continue;}await keepTrial();await update({status:'publishing',attempts,reason,lease:''});return Response.json(report());}
       await finish('published','Awaiting listening review; no Word Audit mark changed.',applied.data.hash,applied.data.url);
       await sleep(1200);
     }

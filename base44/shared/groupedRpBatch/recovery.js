@@ -1,7 +1,7 @@
 // Recovery decisions for the grouped RP batch. A lost synthesis may already have
 // been charged, so the verse is queued for review and never synthesised again here.
 export const LOST = 'Previous synthesis response was lost; no automatic paid retry.';
-export const NO_STORAGE = 'Paused: private storage is unavailable (check Base44 integration credits). No synthesis was requested.';
+export const NO_STORAGE = 'Paused: GitHub audio storage is unavailable (check the GitHub connector). No synthesis was requested.';
 export const REPEATED = 'Paused after 3 interrupted recordings in a row. Check storage and Azure, then resume.';
 export const MAX_LOST_STREAK = 3;
 
