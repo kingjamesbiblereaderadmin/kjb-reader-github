@@ -4,6 +4,14 @@ import {auditEventTime} from './auditReviewTime.js';
 // Append-only events: retries of the same operation and simultaneous browser
 // tabs cannot overwrite an older word-wide record with a stale snapshot.
 export function applyReviewEvent(marks,event,mutable=false) {
+  if(event?.action==='resetListening'&&event.word==='__listening_reset__'){
+    const next=mutable?marks:{...marks};
+    const reopen=entries=>Object.fromEntries(Object.entries(entries||{}).map(([key,m])=>[key,['pass','fix'].includes(m.result)?{...m,reviewReset:true}:m]));
+    for(const [word,mark] of Object.entries(next)){
+      next[word]={...mark,allPassed:false,verses:reopen(mark.verses),occurrences:reopen(mark.occurrences)};
+    }
+    return next;
+  }
   // Narrow an earlier automated review batch, without rewriting history or
   // changing previous approvals. Later individual flags still replay normally.
   if(event?.action==='clearLaterBatch'&&event.word==='__pce_later_clear__'){
