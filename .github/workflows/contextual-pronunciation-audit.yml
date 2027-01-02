@@ -2,6 +2,7 @@ name: Contextual pronunciation evidence audit
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - '.github/workflows/contextual-pronunciation-audit.yml'
 permissions:

@@ -2,6 +2,7 @@ name: RP evidence usage reconciliation
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - '.github/workflows/rp-usage-reconciliation.yml'
 permissions:

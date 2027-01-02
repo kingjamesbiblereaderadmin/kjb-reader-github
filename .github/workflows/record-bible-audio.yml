@@ -15,6 +15,7 @@ on:
   # A commit that touches .github/record-trigger starts a recording run straight
   # away, so the chain can be set going without waiting for the schedule.
   push:
+    branches: [main]
     paths:
       - '.github/record-trigger'
   schedule:

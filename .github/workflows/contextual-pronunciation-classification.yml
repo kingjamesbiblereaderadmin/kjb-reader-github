@@ -2,6 +2,7 @@ name: PCE contextual pronunciation classification
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - '.github/workflows/contextual-pronunciation-classification.yml'
 permissions:
