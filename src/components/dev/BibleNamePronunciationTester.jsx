@@ -32,6 +32,7 @@ import AuditFilterExplanation from '@/components/dev/AuditFilterExplanation';
 import RecordedVersePlayer from '@/components/dev/RecordedVersePlayer';
 import ReaderPushNotice from '@/components/dev/ReaderPushNotice';
 import {combinedUnitEdits,combinedRequest,matchesCombinedTrial,changedVerse,groupReviewCards} from '@/lib/tts/auditCombinedReview';
+import {invokeIndependentTrial} from '@/lib/tts/independentAuditQueue';
 import {prepareAuditTrial,retainedTrialVariant,rememberTrialVariant,forgetTrialVariants,latestTrialForReading,replayOrGenerateAuditTrial} from '@/lib/tts/auditTrialRequest';
 import {retainPushCards} from '@/lib/tts/auditPushFeedback';
 import {resolveAuditWordPosition,auditScopedNeighbours,auditOccurrenceNeighbours,auditFilteredPosition,isAuditOutsideFilter,selectAuditNavigationAnchor,auditWordTarget,auditCounterText,auditReadingScope,auditScopedPosition} from '@/lib/tts/auditWordBrowse';
@@ -77,6 +78,9 @@ const validCopyIpa=value=>/^[a-z\u00e6\u00f0\u00f8\u014b\u0250-\u02af\u02b0-\u02
 
 export default function BibleNamePronunciationTester() {
   const [words, setWords] = useState([]);
+  const [independentPreview,setIndependentPreview]=useState(false);
+  const [independentRequestId,setIndependentRequestId]=useState('');
+  const invokeTrial=(payload,independent=independentPreview)=>independent?invokeIndependentTrial(base44,payload,{onQueued:setIndependentRequestId}):base44.functions.invoke('testPronunciation',payload);
   const {marks,ready,record,recordBatch,syncStatus,retry}=useWordAuditReview(words);
   const [auditTab,setAuditTab]=useState(()=>['history','readthrough'].includes(readView().auditTab)?readView().auditTab:'review');
   const sectionMode=auditTab==='readthrough';
@@ -677,11 +681,11 @@ export default function BibleNamePronunciationTester() {
         if(previous&&previous.audio!==data.audio)throw new Error('Timestamp service returned different audio.');
         const mismatch=!!data.token&&!buildWordClock(printedText(unit.text),data.timing);
         const retryToken=data.pendingToken||(mismatch?previous?.pendingToken:undefined);
-        return {url:previous?.url||trialUrl(data.audio),audio:data.audio,token:mismatch?undefined:data.token,pendingToken:retryToken,alignmentToken:data.alignmentToken||data.pendingToken||previous?.alignmentToken||previous?.pendingToken,parent:data.parent,timing:data.timing,timingError:mismatch?'The recognised words do not match the printed text reliably. '+(retryToken?'Audio retained. Try Align to printed text or Adjust timestamps manually below.':'Generate a new trial to obtain valid timestamps.'):data.timingError,request,requestKey,corrections:data.corrections||[]};
+        return {independent:independentPreview,url:previous?.url||trialUrl(data.audio),audio:data.audio,token:mismatch?undefined:data.token,pendingToken:retryToken,alignmentToken:data.alignmentToken||data.pendingToken||previous?.alignmentToken||previous?.pendingToken,parent:data.parent,timing:data.timing,timingError:mismatch?'The recognised words do not match the printed text reliably. '+(retryToken?'Audio retained. Try Align to printed text or Adjust timestamps manually below.':'Generate a new trial to obtain valid timestamps.'):data.timingError,request,requestKey,corrections:data.corrections||[]};
       };
       const save=trial=>retainTrial(ref,trial);
       try{
-        const trial=await prepareAuditTrial({invoke:payload=>base44.functions.invoke('testPronunciation',payload),request:{ref,text:unit.text,...request},cached,validate,save,schedule:manualSchedule,onStage:message=>{update('pending',message);setStage(message);}});
+        const trial=await prepareAuditTrial({invoke:payload=>invokeTrial(payload),request:{ref,text:unit.text,...request},cached,validate,save,schedule:manualSchedule,onStage:message=>{update('pending',message);setStage(message);}});
         update(trial.token?'success':'error',trial.token?(corrections.length?'Combined take ready: '+corrections.length+' corrections. Listen before pushing.':'Regenerated take ready. Listen and compare before pushing.'):(trial.timingError||'Audio ready; retry timestamps before pushing.'));
         return trial;
       }catch(e){
@@ -725,7 +729,7 @@ export default function BibleNamePronunciationTester() {
     update('pending',method==='reference'?'Aligning retained audio to printed text…':'Validating your checked timestamps…');
     try{
       const fields=method==='reference'?{wav:await referenceWavForTrial(trial.audio)}:{manualWords,manualDuration,confirmed:true};
-      const response=await manualSchedule(()=>base44.functions.invoke('testPronunciation',{...trial.request,action:'align-'+method,ref,text:unit.text,audio:trial.audio,token,parent:trial.parent,timing:trial.timing,...fields}));
+      const response=await manualSchedule(()=>invokeTrial({...trial.request,action:'align-'+method,ref,text:unit.text,audio:trial.audio,token,parent:trial.parent,timing:trial.timing,...fields},!!trial.independent));
       const data=response.data??response;
       if(data.error)throw new Error(data.error);
       if(data.audio!==trial.audio||data.parent!==trial.parent)throw new Error('Alignment returned a different trial.');
@@ -746,6 +750,7 @@ export default function BibleNamePronunciationTester() {
     if(rejectPendingEdit(unit.ref))return;
     const ref=unit.ref,trial=regenerated[ref];
     if(!trial?.token||applying||regenInFlight.current||timingDirty(unit,trial)||!matchesCombinedTrial(trial,pendingEdits(unit)))return;
+    if(trial.independent){setStatus('Independent preview publishing is disabled until verification is complete.');return;}
     const position=renderCards.findIndex(c=>c.key===rowKey),card=renderCards[position];
     const wasSelectedUnit=selectedUnit?.ref===ref;
     const update=(phase,message)=>{
@@ -1477,6 +1482,7 @@ export default function BibleNamePronunciationTester() {
   </>;
   return (
     <section className="audit-workspace">
+      <div className="audit-filter-card"><label className="audit-check"><input type="checkbox" checked={independentPreview} disabled={!!applying||!!regenActive} onChange={e=>setIndependentPreview(e.target.checked)}/> Independent GitHub worker (experimental preview)</label>{independentPreview&&<p className="text-xs">Manual worker dispatch required for each request. Publishing preview recordings is disabled.</p>}{independentRequestId&&<p role="status" className="text-xs break-all">GitHub request ID: {independentRequestId}</p>}</div>
       {auditTab==='history'?<>{overview}
         <WordAuditHistory words={words} marks={marks} ready={ready} categoryOptions={categoryOptions.filter(([key])=>key!=='custom'||custom.trim())} selectCategory={selectHistoryCategory} excludedCategories={excludedCategories} excludedUnitRefs={excludedUnitRefs} onExclusionsChange={changeExclusions} exclusionPreview={exclusionPreview} onOpen={openSavedVerse}/>
       </>:<div className="audit-split">
