@@ -13,6 +13,26 @@ const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 // Pauses the worker can recover from safely when an admin asks it to.
 const resumable=job=>job?.status==='blocked'&&(/^(Previous synthesis response was lost|Paused|Outstanding recordings require)/.test(job.reason||'')||(!job.pending&&/^Synthesis did not return a signed recording: /i.test(job.reason||'')&&/timeout|timed out|aborted/i.test(job.reason||'')));
 
+function OutstandingReview({disabled,onDone}){
+  const [rows,setRows]=useState([]),[trial,setTrial]=useState(null),[bounds,setBounds]=useState([]),[duration,setDuration]=useState(0),[confirmed,setConfirmed]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  const audio=useRef(null);
+  const run=async(fn)=>{setBusy(true);setError('');try{await fn();}catch(e){setError(e.response?.data?.error||e.message);}finally{setBusy(false);}};
+  const list=async()=>{const p=await base44.entities.GroupedRpBatchResult.filter({key:KEY,status:'review'},{limit:100});setRows(Array.isArray(p)?p:p.items||[]);};
+  const load=ref=>run(async()=>{const {data}=await base44.functions.invoke('runGroupedRpBatch',{reviewRef:ref,reviewAction:'load'});if(!data?.audio)throw Error(data?.error||'No retained audio');setTrial(data);setBounds([]);setDuration(0);setConfirmed(false);});
+  const tokens=trial?.text.match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu)||[];
+  const stamp=()=>{if(!audio.current||bounds.length>=tokens.length+1)return;const t=audio.current.currentTime;if(bounds.length&&t<=bounds[bounds.length-1]){setError('Move forward before marking the next boundary.');return;}setBounds([...bounds,t]);};
+  const publish=()=>run(async()=>{const words=tokens.map((text,i)=>({text,start:bounds[i],end:bounds[i+1]}));const {data}=await base44.functions.invoke('runGroupedRpBatch',{reviewRef:trial.ref,reviewAction:'manual',confirmed:true,words,duration});if(data?.error)throw Error(data.error);setTrial(null);await list();await onDone();});
+  return <div className="space-y-2 border-t pt-2"><button type="button" disabled={disabled||busy} onClick={()=>run(list)} className="rounded border px-3 py-2 text-xs">Load outstanding recordings</button>
+  {rows.map(r=><button key={r.ref} type="button" disabled={disabled||busy} onClick={()=>load(r.ref)} className="block text-xs underline">{r.ref}</button>)}
+  {trial&&<div className="space-y-2"><b>{trial.ref}</b><p>{trial.text}</p><audio key={trial.ref} ref={audio} controls src={'data:audio/mpeg;base64,'+trial.audio} onLoadedMetadata={e=>setDuration(e.currentTarget.duration)}/>
+  <p className="text-xs">Seek or play the recording, then mark the start of each word and the end of the final word. No estimated timings are inserted.</p>
+  <p>{bounds.length<tokens.length?'Mark start: '+tokens[bounds.length]:'Mark final end'} · {bounds.length}/{tokens.length+1}</p>
+  <button type="button" disabled={disabled||busy||bounds.length>=tokens.length+1} onClick={stamp} className="border rounded px-2 py-1">Mark current time</button> <button type="button" onClick={()=>setBounds(bounds.slice(0,-1))}>Undo boundary</button>
+  <label className="block text-xs"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/> I listened to the full recording and verified every word and boundary.</label>
+  <button type="button" disabled={disabled||busy||!confirmed||bounds.length!==tokens.length+1||!duration} onClick={publish} className="border rounded px-3 py-2">Publish validated recording</button></div>}
+  {error&&<p role="alert" className="text-xs text-destructive">{error}</p>}</div>;
+}
+
 export default function GroupedRpBatchControl({disabled=false}){
   const [job,setJob]=useState(null),[loaded,setLoaded]=useState(false),[running,setRunning]=useState(false),[error,setError]=useState(''),[requestError,setRequestError]=useState('');
   const working=useRef(false), mounted=useRef(false), sequence=useRef(0);
@@ -73,6 +93,7 @@ export default function GroupedRpBatchControl({disabled=false}){
       <button type="button" className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold bg-primary text-primary-foreground disabled:opacity-50" onClick={run} disabled={!loaded||disabled||active||complete||(blocked&&!resumable(job))}>{running?<Loader2 className="w-4 h-4 animate-spin"/>:<Play className="w-4 h-4"/>}{running?((job?.backtrack_cursor||0)<done?'Checking previous recordings':(done>=TOTAL?'Repairing outstanding recordings':'Regenerating remaining recordings')):complete?'Batch complete':'Backtrack and continue RP batch'}</button>
       <button type="button" className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs" onClick={()=>refresh().catch(()=>{})}><RefreshCw className="w-3.5 h-3.5"/>Refresh</button>
     </div>
+    {done>=TOTAL&&skipped>0&&<OutstandingReview disabled={disabled||active} onDone={refresh}/>}
     <p className="text-xs text-muted-foreground">One press checks previously processed recordings for missing RP overrides, then continues the remaining recordings. If you close the page, the background schedule continues from the saved position. Validated recordings replace the reader audio; Conflicting earlier Word Audit marks are reopened on history reload; unrelated marks are retained.</p>
   </section>;
 }
