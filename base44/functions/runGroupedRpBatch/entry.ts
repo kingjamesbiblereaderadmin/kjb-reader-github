@@ -7,7 +7,7 @@ import {BOOK_ORDER} from '../../shared/biblePceData.ts';
 import {buildWordClock} from '../../shared/groupedRpBatch/wordClock.js';
 import {rpCorrections} from '../../shared/groupedRpBatch/corrections.js';
 import {NO_STORAGE,REPEATED,isInterrupted,mayProceed,recoveryPatch} from '../../shared/groupedRpBatch/recovery.js';
-const KEY='grouped-rp-20270101-v1', ACTOR='grouped-rp-batch-20270101';
+const KEY='grouped-rp-20270101-v1', ACTOR='grouped-rp-batch-20270101', RECOVERY_VERSION='v16';
 const rows=(x:any)=>Array.isArray(x)?x:x?.items||[];
 const sleep=(ms:number)=>new Promise(r=>setTimeout(r,ms));
 const clean=(s:string)=>s.replace(/[[\]]/g,'').replace(/([A-Za-z])[¶\uFFFD\u000F]/g,"$1'").replace(/(^|[\s(])[¶\uFFFD\u000F](?=[a-z])/g,'$1Æ').replace(/[¶\uFFFD\u000F]/g,' ').replace(/[\u2019\u2018\u02bc]/g,"'");
@@ -21,7 +21,7 @@ export default async function(req: Request): Promise<Response> {
   const db=client.asServiceRole, jobs=db.entities.GroupedRpBatchJob, results=db.entities.GroupedRpBatchResult;
   const body=await req.json().catch(()=>({}));
   let job=rows(await jobs.filter({key:KEY},{limit:1}))[0];
-  const report=()=>({backtrack_cursor:job?.backtrack_cursor||0,backtrack_fixed:job?.backtrack_fixed||0,total:plan.length,cursor:job?.cursor||0,published:job?.published||0,skipped:job?.skipped||0,status:job?.status||'not_started',ref:job?.ref||'',reason:job?.reason||'',complete:job?.status==='complete'&&job?.skipped===0});
+  const report=()=>({recovery_version:RECOVERY_VERSION,backtrack_cursor:job?.backtrack_cursor||0,backtrack_fixed:job?.backtrack_fixed||0,total:plan.length,cursor:job?.cursor||0,published:job?.published||0,skipped:job?.skipped||0,status:job?.status||'not_started',ref:job?.ref||'',reason:job?.reason||'',complete:job?.status==='complete'&&job?.skipped===0});
   // The Word Audit needs to know which reviewed words each published take
   // covers. The plan itself is far too large to hand a browser, so the audit
   // asks for just those targets in one read-only call.
@@ -138,7 +138,7 @@ export default async function(req: Request): Promise<Response> {
       if((job.backtrack_cursor||0)<job.cursor){await update({lease:''});return Response.json(report());}
     }
     // Reuse signed audio before spending another synthesis request.
-    const marker='[recovery-v15] ';
+    const marker='[recovery-v16] ';
     if(job.cursor===plan.length&&job.skipped>0&&body.resume===true&&['blocked','complete'].includes(job.status))await update({status:'ready',reason:''});
     const unretried=async()=>rows(await results.filter({key:KEY,status:'review'},{sort:'created_date',limit:500})).filter((r:any)=>!String(r.reason||'').startsWith(marker));
     for(const row of (job.cursor===plan.length?await unretried():[]).slice(0,2)){
@@ -170,7 +170,7 @@ export default async function(req: Request): Promise<Response> {
         diagnostic='Word clock rejected; printed '+JSON.stringify(clean(item.text))+'; measured '+(m.data.timing?.words?.length||0)+' words; invalid intervals '+JSON.stringify((m.data.timing?.words||[]).filter((w:any,i:number,a:any[])=>!Number.isFinite(w.start)||!Number.isFinite(w.end)||w.start<0||w.end<w.start||(i>0&&w.start<a[i-1].start))).slice(0,180)+'; transcript: '+(m.data.timing?.words||[]).map((w:any)=>w.text).join(' ').slice(0,350);return null;
       };
       let m=await measure(saved?.trial);
-      if(m==='limited')break;
+      if(m==='limited'){await update({status:'ready',reason:'v16: timestamp service rate limited; retained audio preserved',lease:''});return Response.json(report());}
       if(!m&&saved?.trial?.audio&&!['REV:12:6','ROM:2:17','JHN:4:9','LUK:13:9','ZEC:11:16','AMO:7:6','AMO:2:4','DAN:5:27','EZK:24:14','JER:23:32','SNG:8:1','JOB:14:13','JOB:10:4','JOB:5:26','2SA:3:13','DEU:1:33'].includes(item.ref)){await note(diagnostic+'; retained trial preserved; no further synthesis.');continue;}
       if(!m&&!saved?.trial?.audio){await note(diagnostic+'; no new synthesis.');continue;}
       if(!m){
@@ -233,7 +233,7 @@ export default async function(req: Request): Promise<Response> {
       await sleep(1200);
     }
     const exhausted=job.cursor===plan.length&&!(await unretried()).length;
-    await update({status:exhausted?(job.skipped===0?'complete':'blocked'):job.status,reason:exhausted&&job.skipped>0?'Outstanding recordings require reference alignment or listening review; retained paid trials preserved.':'',ref:'',lease:''});
+    await update({status:exhausted?(job.skipped===0?'complete':'blocked'):job.status,reason:exhausted&&job.skipped>0?'Outstanding recordings require reference alignment or listening review; retained paid trials preserved. Recovery '+RECOVERY_VERSION:'',ref:'',lease:''});
     return Response.json(report());
   }catch(e){console.warn('Grouped RP batch stopped',String((e as Error).message).slice(0,180));return Response.json({...report(),error:String((e as Error).message).slice(0,240)},{status:500});}
   finally{inFlight=false;}
