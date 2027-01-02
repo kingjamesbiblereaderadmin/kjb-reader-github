@@ -122,8 +122,16 @@ export default async function(req: Request): Promise<Response> {
         const row=rows(await results.filter({key:KEY,ref:item.ref},{limit:1}))[0];
         if(!row||row.status!=='published'){await advance();continue;}
         const corrections=rpCorrections(item.targets);
-        const latest=rows(await db.entities.TtsClip.filter({ref:item.ref+':p999999'},{sort:'-created_date',limit:1}))[0];
+        const history=rows(await db.entities.TtsClip.filter({ref:item.ref+':p999999'},{sort:'-created_date',limit:100}));
+        const latest=history[0];
         const overrides=JSON.parse(latest?.audit_ipa||'{}');
+        // Compare the immediate predecessor of the RP recording, not superseded historical decisions.
+        const rpIndex=history.findIndex((clip:any)=>clip.hash===row.recording_hash);
+        const predecessor=rpIndex>=0?history[rpIndex+1]:null;
+        const prior=JSON.parse(predecessor?.audit_ipa||'{}');
+        const rpKeys=new Set(corrections.map((c:any)=>c.word.toLowerCase()+'#'+c.occurrence));
+        const lost=Object.keys(prior).filter(k=>!rpKeys.has(k)&&!(k in overrides));
+        if(lost.length){await update({status:'blocked',reason:'Earlier pronunciation overrides missing at '+item.ref+': '+lost.join(', ')+'; manual reconciliation required before synthesis.',lease:''});return Response.json(report());}
         const missing=corrections.some((c:any)=>overrides[c.word.toLowerCase()+'#'+c.occurrence]!==c.ipa.trim().replace(/^[/\[]|[/\]]$/g,'').normalize('NFC'));
         if(!missing&&!job.backtrack_pending&&!job.backtrack_state){await advance();continue;}
         await update({ref:item.ref,lease:new Date(Date.now()+330000).toISOString()});
