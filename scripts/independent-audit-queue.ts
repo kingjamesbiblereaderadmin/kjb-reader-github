@@ -20,7 +20,7 @@ if (!['try','synthesize','measure','align-reference','align-manual'].includes(pa
 await queue.update(row.id,{status:'running'});
 try {
   // Read canonical history using admin entity permissions, never a Base44 function.
-  const db = {entities:{TtsClip:{filter:(...args:any[])=>client.entities.TtsClip.filter(...args)}}};
+  const db = {entities:{TtsClip:{filter:(query:any,options:any={})=>client.entities.TtsClip.filter(query,options.sort || '-created_date',options.limit || 1)}}};
   const response = await runAuthorizedAuditTrial(new Request('https://worker.invalid/trial',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)}),{asServiceRole:db},user.id,key);
   const result = JSON.stringify({status:response.status,result:await response.json()});
   await queue.update(row.id,{status:response.ok?'finished':'failed',result_json:result});
