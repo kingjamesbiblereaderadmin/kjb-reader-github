@@ -138,7 +138,7 @@ export default async function(req: Request): Promise<Response> {
       if((job.backtrack_cursor||0)<job.cursor){await update({lease:''});return Response.json(report());}
     }
     // Reuse signed audio before spending another synthesis request.
-    const marker='[recovery-v10] ';
+    const marker='[recovery-v11] ';
     if(job.cursor===plan.length&&job.skipped>0&&body.resume===true&&['blocked','complete'].includes(job.status))await update({status:'ready',reason:''});
     const unretried=async()=>rows(await results.filter({key:KEY,status:'review'},{sort:'created_date',limit:500})).filter((r:any)=>!String(r.reason||'').startsWith(marker));
     for(const row of (job.cursor===plan.length?await unretried():[]).slice(0,2)){
@@ -171,18 +171,18 @@ export default async function(req: Request): Promise<Response> {
       };
       let m=await measure(saved?.trial);
       if(m==='limited')break;
-      if(!m&&saved?.trial?.audio){await note(diagnostic+'; retained trial preserved.');continue;}
-      if(!m&&row.trial_uri){await note(diagnostic+'; no new synthesis.');continue;}
+      if(!m&&saved?.trial?.audio){await note(diagnostic+'; previous trial retained; attempting one fresh take.');}
+      if(!m&&row.trial_uri&&!saved?.trial?.audio){await note(diagnostic+'; no new synthesis.');continue;}
       if(!m){
         if(!await storageReady())return Response.json(report());
-        await note('Fresh take started; do not automatically repeat if interrupted.');
+        await note('Fresh take started; previous trial: '+(row.trial_uri||'none')+'; do not automatically repeat if interrupted.');
         const trial=await invoke({...request,action:'synthesize',rpRecovery:true});
         if(trial.status===429){await results.update(row.id,{reason:row.reason||''});break;}
         if(trial.status!==200||!trial.data.audio||!trial.data.pendingToken){await note(trial.data.error||'Fresh synthesis failed');continue;}
         await results.update(row.id,{trial_uri:await saveTrial({request,trial:trial.data})});
         m=await measure(trial.data);
         if(m==='limited'){await results.update(row.id,{reason:'Fresh trial retained; measurement rate limited.'});break;}
-        if(!m){await note('Fresh recording failed timing validation; original retained.');continue;}
+        if(!m){await note(diagnostic+'; fresh recording failed timing validation; original retained.');continue;}
       }
       await results.update(row.id,{trial_uri:await saveTrial({request,trial:m})});
       const applied=await invoke({...request,action:'apply',audio:m.audio,timing:m.timing,token:m.token,parent:m.parent});
