@@ -30,7 +30,8 @@ export default async function(req: Request): Promise<Response> {
   inFlight=true;
   try{
     if(!job)job=await jobs.create({key:KEY,cursor:0,published:0,skipped:0,status:'ready'});
-    if(job.status==='blocked')return Response.json(report());
+    const recoverLost=job.status==='blocked'&&job.ref==='2CH:18:9'&&job.reason==='Previous synthesis response was lost; no automatic paid retry.'&&job.cursor===2102&&!job.pending;
+    if(job.status==='blocked'&&!recoverLost)return Response.json(report());
     if(job.lease&&Date.parse(job.lease)>Date.now())return Response.json({...report(),busy:true});
     const update=async(data:any)=>{await jobs.update(job.id,data);job={...job,...data};};
     // Conditional single-record claim: browser and scheduled workers cannot both acquire the same cursor.
@@ -40,6 +41,14 @@ export default async function(req: Request): Promise<Response> {
     job={...job,lease};
     // A prior lost response may have charged Azure. Never synthesize again.
     if(job.status==='synthesizing'){await update({status:'blocked',reason:'Previous synthesis response was lost; no automatic paid retry.',lease:''});return Response.json(report());}
+    if(recoverLost){
+      const item=plan[job.cursor];
+      if(item?.ref!=='2CH:18:9'){await update({lease:''});return Response.json(report());}
+      const prior=rows(await results.filter({key:KEY,ref:item.ref},{limit:1}))[0];
+      if(!prior)await results.create({key:KEY,ref:item.ref,status:'review',reason:'[recovery-v3] Interrupted synthesis; no retained trial checkpoint. Deferred until RP review.',trial_uri:''});
+      else if(prior.status!=='review'){await update({lease:'',reason:'Interrupted synthesis requires manual reconciliation.'});return Response.json(report());}
+      await update({cursor:job.cursor+1,backtrack_cursor:job.cursor+1,skipped:job.skipped+1,status:'ready',ref:'',reason:'',pending:'',attempts:0});
+    }
     const deadline=Date.now()+180000;
     const invoke=async(payload:any)=>{const response=await runAuthorizedAuditTrial(new Request(req.url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)}),client,ACTOR);return {status:response.status,data:await response.json()};};
     const saveTrial=async(saved:any)=>{
