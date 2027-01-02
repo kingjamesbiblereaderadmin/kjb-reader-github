@@ -5,11 +5,13 @@ export const NO_STORAGE = 'Paused: GitHub audio storage is unavailable (check th
 export const REPEATED = 'Paused after 3 interrupted recordings in a row. Check storage and Azure, then resume.';
 export const MAX_LOST_STREAK = 3;
 
-export const isInterrupted = (job) => job.status === 'synthesizing' || (job.status === 'blocked' && job.reason === LOST);
+const timedOut = (job) => !job.pending && /^Synthesis did not return a signed recording: /i.test(job.reason || '') && /timeout|timed out|aborted/i.test(job.reason || '');
+
+export const isInterrupted = (job) => job.status === 'synthesizing' || (job.status === 'blocked' && (job.reason === LOST || timedOut(job)));
 
 // A storage or repeated-failure pause stays until an admin asks to resume.
 export const mayProceed = (job, resume) => job.status !== 'blocked'
-  || job.reason === LOST || (resume === true && [NO_STORAGE, REPEATED].includes(job.reason));
+  || isInterrupted(job) || (resume === true && [NO_STORAGE, REPEATED].includes(job.reason));
 
 export function recoveryPatch(job, resultStatus) {
   const streak = (job.lost_streak || 0) + 1;
