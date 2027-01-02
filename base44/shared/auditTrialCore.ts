@@ -66,7 +66,7 @@ function unexpectedRepeatedPhrase(text: string, words: {text:string}[]) {
 const duplicateError=(phrase:string)=>Response.json({error:'The recognised words do not match the printed text: repeated phrase "'+phrase+'". Generate a new recording; do not adjust timestamps to hide extra speech.'},{status:422});
 // Internal recording engine. The public handler above always checks the admin;
 // the fixed-scope bulk worker authenticates its existing recording token first.
-export async function runAuthorizedAuditTrial(req: Request, client: any, actorId: string, azureKey: string) {
+export async function runAuthorizedAuditTrial(req: Request, client: any, actorId: string, azureKey: string, githubToken?: string) {
   const user = {id: actorId};
   try {
     let {ref, text, word = '', ipa = '', respell = '', directRespell = '', original = false, regenerate = false, corrections, action = 'try', audio, timing, token, wav, manualWords, manualDuration, confirmed = false, parent = '', rpRecovery = false, rpSlowRecovery = false, rpDistinctRecovery = false, rpFinalRecovery = false, rpTimingHints = false, rpReference = false, occurrence: requestedOccurrence} = await req.json().catch(()=>({}));
@@ -251,7 +251,7 @@ export async function runAuthorizedAuditTrial(req: Request, client: any, actorId
       // previous library takes remain intact as restore points.
       // The bulk RP worker files on GitHub so it needs no integration credits.
       // All audit recordings use immutable GitHub assets, never Core.UploadPublicFile.
-      const fileUrl = await storeOnGithub(db, 'rp-' + ref.split(':')[0], ref.replace(/:/g,'_') + '_' + hash.slice(0,16) + '.mp3', bytes);
+      const fileUrl = await storeOnGithub(db, 'rp-' + ref.split(':')[0], ref.replace(/:/g,'_') + '_' + hash.slice(0,16) + '.mp3', bytes, githubToken);
       if (!/^https:\/\//.test(fileUrl)) throw new Error('Audio upload did not return a permanent URL');
       const current = await latestAudit(db,ref);
       if ((current?.hash || '') !== parent) return Response.json({error:'Verse changed during upload. Try IPA again.'},{status:409});
