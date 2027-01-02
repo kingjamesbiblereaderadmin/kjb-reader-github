@@ -43,12 +43,14 @@ export default function useWordAuditReview(words){
   const [retryCount,setRetryCount]=useState(0);
   const refreshing=useRef(false);
   const owner=useRef('');
+  const saveNotify=useCallback(message=>{if(alive.current&&!refreshing.current)setSyncStatus(message);},[]);
   const alive=useRef(true);
   const notify=useCallback(message=>{if(alive.current)setSyncStatus(message);},[]);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
   useEffect(()=>{
     if(!words.length)return;
     let live=true;
+    refreshing.current=true;
     (async()=>{
       const store=reviewStore();
       try{
@@ -64,7 +66,7 @@ export default function useWordAuditReview(words){
         refreshing.current=false;
         setMarks(recovered);setReady(true);
         notify('Review history restored · '+Object.keys(recovered).length+' marked words');
-        store.flush(user.id,notify);
+        store.flush(user.id,saveNotify);
       }catch(error){
         if(!live)return;
         refreshing.current=false;
@@ -80,16 +82,16 @@ export default function useWordAuditReview(words){
       }
     })();
     return()=>{live=false;};
-  },[words,retryCount,notify]);
+  },[words,retryCount,notify,saveNotify]);
   useEffect(()=>{
     if(ready&&owner.current)reviewStore().cache(owner.current,marks);
   },[marks,ready]);
   useEffect(()=>{
-    const resume=()=>{if(owner.current&&document.visibilityState!=='hidden')reviewStore().flush(owner.current,notify);};
+    const resume=()=>{if(owner.current&&document.visibilityState!=='hidden')reviewStore().flush(owner.current,saveNotify);};
     window.addEventListener('online',resume);
     document.addEventListener('visibilitychange',resume);
     return()=>{window.removeEventListener('online',resume);document.removeEventListener('visibilitychange',resume);};
-  },[notify]);
+  },[saveNotify]);
 
   const recordBatch=decisions=>{
     const id=owner.current;
@@ -102,10 +104,10 @@ export default function useWordAuditReview(words){
       return false;
     }
     setMarks(prev=>events.reduce((m,event)=>applyReviewEvent(m,event,true),{...prev}));
-    reviewStore().flush(id,notify);
+    reviewStore().flush(id,saveNotify);
     return true;
   };
   const record=(word,action,payload)=>recordBatch([{word,action,payload}]);
-  const retry=()=>{if(owner.current&&ready){reviewStore().flush(owner.current,notify).then(()=>{setRetryCount(x=>x+1);});}else setRetryCount(x=>x+1);};
+  const retry=()=>{if(owner.current&&ready){reviewStore().flush(owner.current,saveNotify).then(()=>{setRetryCount(x=>x+1);});}else setRetryCount(x=>x+1);};
   return {marks,ready,record,recordBatch,syncStatus,retry};
 }
