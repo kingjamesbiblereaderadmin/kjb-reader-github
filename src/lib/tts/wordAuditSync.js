@@ -17,6 +17,8 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 // so reloads and new sessions can be tested without a browser.
 export function createReviewStore({storage,entity,rpEvents=async()=>[],delay=wait}) {
   const running=new Map();
+  const loading=new Map();
+  const history=new Map();
   // Everything decided while this page is open, so a reload of the history
   // cannot miss a decision which was saved while pages were downloading.
   const session=new Map();
@@ -64,25 +66,33 @@ export function createReviewStore({storage,entity,rpEvents=async()=>[],delay=wai
     for(let attempt=0;;attempt++){
       try{return await entity.filter(query,options);}
       catch(error){
-        if(attempt>=3)throw error;
-        await delay(1000*2**attempt);
+        const message=String(error?.message||error);
+        const limited=error?.status===429||error?.response?.status===429||/rate limit|retry after|429/i.test(message);
+        if(attempt>=(limited?8:3))throw error;
+        const seconds=Number(message.match(/retry after\s+(\d+(?:\.\d+)?)\s*s/i)?.[1]||0);
+        await delay(limited?Math.max(5000,seconds*1000+1000,Math.min(60000,2000*2**attempt)):1000*2**attempt);
       }
     }
   }
   async function serverEvents(id) {
-    const events=[];
-    let cursor;
-    for(let n=0;n<1000;n++){
+    const checkpoint=history.get(id)||{events:[],cursor:undefined,n:0,done:false};
+    history.set(id,checkpoint);
+    const events=checkpoint.events;
+    if(checkpoint.done)return events;
+    let cursor=checkpoint.cursor;
+    for(let n=checkpoint.n;n<1000;n++){
       const result=await page({owner_id:id},{sort:'created_date',limit:500,...(cursor?{cursor}:{})});
       const rows=Array.isArray(result)?result:result?.items||[];
       for(const item of rows){try{const event=JSON.parse(item.review_json);if(event?.word===item.word)events.push(withAccountReviewTime(event,item.created_date));}catch{}}
       cursor=result?.next_cursor;
-      if(!cursor||!rows.length)return events;
+      checkpoint.cursor=cursor;checkpoint.n=n+1;
+      if(!cursor||!rows.length){checkpoint.done=true;return events;}
+      await delay(350);
     }
     throw new Error('Review history is too large to load safely.');
   }
 
-  async function load(id,words) {
+  async function loadInternal(id,words) {
     // Read the queue before the server too: an earlier save may finish while
     // the history is downloading, leaving its events in neither later copy.
     const before=pending(id);
@@ -101,7 +111,14 @@ export function createReviewStore({storage,entity,rpEvents=async()=>[],delay=wai
     const synced=new Set(events.map(x=>x.id));
     queue(id,pending(id).filter(e=>!synced.has(e.id)));
     cache(id,marks);
+    history.delete(id);
     return marks;
+  }
+  function load(id,words){
+    if(loading.has(id))return loading.get(id);
+    const work=loadInternal(id,words).finally(()=>loading.delete(id));
+    loading.set(id,work);
+    return work;
   }
   // The last account copy plus anything still queued, or null if there is none.
   function localCopy(id,words) {
