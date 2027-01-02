@@ -1,4 +1,4 @@
-import { MPEGDecoder } from 'npm:mpg123-decoder@1.0.3';
+
 import { secrets } from 'base44:runtime';
 import { buildSsml } from './speechSsml.ts';
 import { speechText, IPA_NAMES } from './speechText.ts';
@@ -173,8 +173,10 @@ export async function runAuthorizedAuditTrial(req: Request, client: any, actorId
       if(measured.audio_hash!==digest||!Number.isFinite(measured.duration)||measured.duration<=0)throw new Error('Alignment did not match the trial audio. Try again.');
       const duplicate=unexpectedRepeatedPhrase(text,measured.words); if(duplicate)return duplicateError(duplicate);
       if(rpReference===true&&actorId.startsWith('grouped-rp-batch-')){
-        const decoder=new MPEGDecoder();
+        let decoder:any;
         try{
+          const {MPEGDecoder}=await import('npm:mpg123-decoder@1.0.3');
+          decoder=new MPEGDecoder();
           await decoder.ready;
           const decoded=decoder.decode(bytes);
           const input=decoded.channelData[0], rate=decoded.sampleRate;
@@ -186,7 +188,7 @@ export async function runAuthorizedAuditTrial(req: Request, client: any, actorId
           const assessed=await assessAuditReference(text,{bytes:wav,duration:n/16000},key);
           if(assessed.words)measured={...measured,words:assessed.words,duration:n/16000,alignment_source:'azure_reference'};
         }catch(e){console.warn('RP reference recovery unavailable',String(e).slice(0,150));}
-        finally{decoder.free();}
+        finally{decoder?.free();}
       }
       const trialToken=await proof(key,[user.id,ref,text,word,occurrence,ipa,previousHash,digest,measured]);
       console.info('Audit timestamps completed',ref,Date.now()-started);
