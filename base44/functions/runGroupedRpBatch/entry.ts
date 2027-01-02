@@ -138,7 +138,7 @@ export default async function(req: Request): Promise<Response> {
       if((job.backtrack_cursor||0)<job.cursor){await update({lease:''});return Response.json(report());}
     }
     // Reuse signed audio before spending another synthesis request.
-    const marker='[recovery-v11] ';
+    const marker='[recovery-v12] ';
     if(job.cursor===plan.length&&job.skipped>0&&body.resume===true&&['blocked','complete'].includes(job.status))await update({status:'ready',reason:''});
     const unretried=async()=>rows(await results.filter({key:KEY,status:'review'},{sort:'created_date',limit:500})).filter((r:any)=>!String(r.reason||'').startsWith(marker));
     for(const row of (job.cursor===plan.length?await unretried():[]).slice(0,2)){
@@ -167,12 +167,12 @@ export default async function(req: Request): Promise<Response> {
         if(m.status!==200||!m.data.token){diagnostic='Measurement rejected ('+m.status+'): '+String(m.data.error||m.data.timingError||'No signed timing token').slice(0,250);return null;}
         if(m.data.audio!==t.audio||m.data.parent!==t.parent)throw Error('Recovery measurement changed audio');
         if(buildWordClock(clean(item.text),m.data.timing))return m.data;
-        diagnostic='Word clock rejected; measured '+(m.data.timing?.words?.length||0)+' words; transcript: '+(m.data.timing?.words||[]).map((w:any)=>w.text).join(' ').slice(0,350);return null;
+        diagnostic='Word clock rejected; printed '+JSON.stringify(clean(item.text))+'; measured '+(m.data.timing?.words?.length||0)+' words; invalid intervals '+JSON.stringify((m.data.timing?.words||[]).filter((w:any,i:number,a:any[])=>!Number.isFinite(w.start)||!Number.isFinite(w.end)||w.start<0||w.end<w.start||(i>0&&w.start<a[i-1].start))).slice(0,180)+'; transcript: '+(m.data.timing?.words||[]).map((w:any)=>w.text).join(' ').slice(0,350);return null;
       };
       let m=await measure(saved?.trial);
       if(m==='limited')break;
-      if(!m&&saved?.trial?.audio){await note(diagnostic+'; previous trial retained; attempting one fresh take.');}
-      if(!m&&row.trial_uri&&!saved?.trial?.audio){await note(diagnostic+'; no new synthesis.');continue;}
+      if(!m&&saved?.trial?.audio){await note(diagnostic+'; retained trial preserved; no further synthesis.');continue;}
+      if(!m){await note(diagnostic+'; no new synthesis.');continue;}
       if(!m){
         if(!await storageReady())return Response.json(report());
         await note('Fresh take started; previous trial: '+(row.trial_uri||'none')+'; do not automatically repeat if interrupted.');
