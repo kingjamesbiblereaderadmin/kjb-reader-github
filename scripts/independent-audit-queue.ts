@@ -77,6 +77,21 @@ if (requestId === 'audio-smoke' || requestId === 'publish-success-smoke') {
   }
   Deno.exit(0);
 }
+if(requestId==='chunk-smoke'){
+ const id=crypto.randomUUID();
+ const sample=JSON.stringify({audio:'ABCD'.repeat(40000),timing:{test:true}});
+ for(const kind of ['in','out']){
+  const packed=await packQueue(queue,user.id,id,kind,sample);
+  if(await unpackQueue(queue,user.id,id,kind,packed)!==sample)throw Error('Chunk roundtrip failed');
+  const manifest=JSON.parse(packed);
+  for(let i=0;i<manifest.count;i++){
+   const found=rows(await queue.filter({owner_id:user.id,request_id:id+'-'+kind+'-'+i}));
+   if(found.length===1)await queue.delete(found[0].id);
+  }
+ }
+ console.log('160 KB input and output chunk roundtrip passed; no Azure or production writes');
+ Deno.exit(0);
+}
 if (requestId === 'smoke') {
   const id = crypto.randomUUID();
   const row = await queue.create({owner_id:user.id,request_id:id,status:'queued',request_json:JSON.stringify({action:'smoke'})});
