@@ -1,5 +1,7 @@
-name: Independent audit queue (manual)
+name: Independent audit queue
 on:
+  schedule:
+    - cron: '*/5 * * * *'
   workflow_dispatch:
     inputs:
       request_id:
@@ -21,7 +23,7 @@ jobs:
           deno-version: v2.x
       - name: Process one queued trial
         env:
-          KJB_QUEUE_REQUEST_ID: ${{ inputs.request_id }}
+          KJB_QUEUE_REQUEST_ID: ${{ inputs.request_id || 'poll' }}
           KJB_BASE44_ADMIN_TOKEN: ${{ secrets.KJB_BASE44_ADMIN_TOKEN }}
           KJB_AZURE_SPEECH_KEY: ${{ secrets.KJB_AZURE_SPEECH_KEY }}
         run: deno run --no-config --node-modules-dir=none --no-prompt --allow-env --allow-net scripts/independent-audit-queue.ts
