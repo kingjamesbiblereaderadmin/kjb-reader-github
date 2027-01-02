@@ -23,3 +23,28 @@ export async function readIndependentTrial(client, requestId) {
   if (rows.length > 1) throw new Error('Duplicate queue request; worker must not synthesize');
   return rows[0] || null;
 }
+
+export async function invokeIndependentTrial(client,payload,{onQueued=()=>{},timeout=600000}={}) {
+  const id=crypto.randomUUID();
+  try { await enqueueIndependentTrial(client,payload,id); }
+  catch(error) {
+    const existing=await readIndependentTrial(client,id);
+    if(!existing || existing.request_json!==JSON.stringify(payload)) throw new Error('Queue submission uncertain; reconcile request '+id+' before retrying.');
+  }
+  onQueued(id);
+  const deadline=Date.now()+timeout;
+  while(Date.now()<deadline){
+    const row=await readIndependentTrial(client,id);
+    if(row && ['finished','failed'].includes(row.status)){
+      const envelope=JSON.parse(row.result_json);
+      if(row.status==='failed'||envelope.status>=400){
+        const error=new Error(envelope.result?.error||'Independent trial failed');
+        error.response={status:envelope.status,data:envelope.result};
+        throw error;
+      }
+      return {data:envelope.result};
+    }
+    await new Promise(resolve=>setTimeout(resolve,5000));
+  }
+  throw new Error('Request '+id+' may still be pending. Do not regenerate until reconciled.');
+}
