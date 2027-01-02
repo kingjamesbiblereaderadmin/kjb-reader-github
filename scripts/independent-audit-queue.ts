@@ -14,7 +14,8 @@ if (user?.role !== 'admin' || !user.id) throw new Error('Worker credential must 
 const queue = client.entities.IndependentAuditRequest;
 const rows = (page:any) => Array.isArray(page) ? page : page?.items || [];
 let requestId = Deno.env.get('KJB_QUEUE_REQUEST_ID');
-if(requestId==='poll'){
+const polling=requestId==='poll';
+if(polling){
   const pending=rows(await queue.filter({owner_id:user.id,status:'queued'},'created_date',1));
   if(!pending.length){console.log('No queued requests');Deno.exit(0);}
   requestId=pending[0].request_id;
@@ -104,6 +105,8 @@ if (requestId === 'smoke') {
   console.log('Queue create, claim, finish and readback passed; no synthesis');
   Deno.exit(0);
 }
+const deadline=Date.now()+7*60*1000;
+for(let processed=0;processed<8;processed++){
 const matches = rows(await queue.filter({owner_id:user.id,request_id:requestId}));
 if (matches.length !== 1 || matches[0].status !== 'queued') throw new Error('Request missing, duplicated or already claimed; no synthesis started');
 const row = matches[0];
@@ -119,8 +122,15 @@ try {
   const result = JSON.stringify({status:response.status,result:await response.json()});
   await queue.update(row.id,{status:response.ok?'finished':'failed',result_json:await packQueue(queue,user.id,requestId,'out',result)});
   console.log('Request completed with status',response.status);
-  if (!response.ok) Deno.exit(1);
+  if (!response.ok && !polling) Deno.exit(1);
 } catch {
   // Leave ambiguous requests running for manual reconciliation, never resubmit.
   throw new Error('Worker interrupted; inspect request before any retry');
+}
+
+  if(!polling||Date.now()>deadline)break;
+  const pending=rows(await queue.filter({owner_id:user.id,status:'queued'},'created_date',1));
+  if(!pending.length)break;
+  requestId=pending[0].request_id;
+  if(!requestId||!/^[a-zA-Z0-9-]{1,64}$/.test(requestId))throw Error('Invalid queued request ID');
 }
