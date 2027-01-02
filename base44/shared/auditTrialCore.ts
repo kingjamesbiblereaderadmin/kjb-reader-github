@@ -1,3 +1,6 @@
+import rpPlan from './groupedRpBatch/index.ts';
+import {rpCorrections} from './groupedRpBatch/corrections.js';
+const rpByRef = new Map(rpPlan.map(item=>[item.ref,item]));
 
 
 import { buildSsml } from './speechSsml.ts';
@@ -148,6 +151,19 @@ export async function runAuthorizedAuditTrial(req: Request, client: any, actorId
     // signed proof below uses a distinct regeneration marker, not a fake word.
     if(combined){for(const c of combinedReadings)overrides[c.word+'#'+c.occurrence]=c.reading;}
     else if(!regenerate)overrides[targetWord+'#'+occurrence]=ipa;
+    // Apply approved RP defaults to full regeneration, preserving unrelated readings.
+    // Explicit individual trials remain available for listening comparisons.
+    if(regenerate){
+      const item=rpByRef.get(ref);
+      if(item&&item.text===text){
+        for(const c of rpCorrections(item.targets)){
+          const w=c.word.toLowerCase();
+          if(c.occurrence<=printedCount(text,w))overrides[w+'#'+c.occurrence]=c.ipa.trim().replace(/^[/\[]|[/\]]$/g,'').normalize('NFC');
+        }
+      }
+      // Latest Walker approval supersedes the earlier saved saith reading.
+      for(let n=1;n<=printedCount(text,'saith');n++)overrides['saith#'+n]='sɛθ';
+    }
     // A throttled aligner must not discard a paid synthesis. This pending
     // proof binds the exact bytes and pronunciation to this admin, verse
     // and parent revision. Retrying alignment cannot publish audio.
