@@ -1,3 +1,4 @@
+import {approvedIpaFor} from '../../../base44/shared/approvedContextSsml.ts';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { getBibleData } from '@/lib/bibleCache';
@@ -1164,7 +1165,8 @@ export default function BibleNamePronunciationTester() {
     const rpEntry=walkerCursed?null:(groupedRp.words[row.word]||commonRp.words[row.word]);
     const rpTarget=commonRpTarget(rpEntry,occurrenceKey(verse));
     const rpDraft=commonRpDraft(rpEntry,occurrenceKey(verse),!!prior||!!override||originalApproved);
-    const approvedTarget=row.word==='neither'?'ˈniːðə':row.word==='either'?'ˈiːðə':row.word==='bowing'?'ˈbaʊɪŋ':row.word==='refuse'?(['1SA:15:9','LAM:3:45','AMO:8:6'].includes(verse.ref)?'ˈrɛfjuːs':'rɪˈfjuːz'):'';
+    const canonicalIpa=approvedIpaFor(row.word,printedText(verse.text).slice(0,verse.start),printedText(verse.text).slice(verse.end));
+    const approvedTarget=canonicalIpa||(row.word==='neither'?'ˈniːðə':row.word==='either'?'ˈiːðə':row.word==='bowing'?'ˈbaʊɪŋ':row.word==='refuse'?(['1SA:15:9','LAM:3:45','AMO:8:6'].includes(verse.ref)?'ˈrɛfjuːs':'rɪˈfjuːz'):'');
     const savedIpa=savedReading.startsWith('direct:')||savedReading==='original:'?'':savedReading;
     const ipa=drafts[draftKey]??(savedIpa||approvedTarget||(rpEntry?.kind==='context_verified'?rpDraft:reviewIpa)||rpDraft);
     const respellValue=respells[draftKey]??(savedReading.startsWith('direct:')?savedReading.slice(7):'');
