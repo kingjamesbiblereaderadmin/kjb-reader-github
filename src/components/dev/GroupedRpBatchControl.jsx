@@ -58,18 +58,18 @@ export default function GroupedRpBatchControl({disabled=false}){
     finally{working.current=false;if(mounted.current){setRunning(false);refresh().catch(()=>{});}}
   };
   const done=job?.cursor||0, published=job?.published||0, skipped=job?.skipped||0;
-  const active=running||leased(job), complete=job?.status==='complete'&&(job?.backtrack_cursor||0)>=(job?.cursor||0), blocked=job?.status==='blocked';
-  const phase=complete?'Finished':blocked?'Blocked':active?(job?.status==='ready'?'Processing':job?.status||'Processing'):job?.status==='synthesizing'?'Waiting for worker reconciliation':loaded?'Background schedule active':'Loading…';
+  const active=running||leased(job), complete=skipped===0&&job?.status==='complete'&&(job?.backtrack_cursor||0)>=(job?.cursor||0), blocked=job?.status==='blocked';
+  const phase=complete?'Finished':done>=TOTAL&&skipped>0&&['complete','blocked'].includes(job?.status)?'Outstanding recordings need alignment review':blocked?'Blocked':active?(job?.status==='ready'?'Processing':job?.status||'Processing'):job?.status==='synthesizing'?'Waiting for worker reconciliation':loaded?'Background schedule active':'Loading…';
   return <section className="audit-progress-card space-y-2" aria-label="Grouped RP regeneration batch">
     <h3 className="text-sm font-semibold">Grouped RP regeneration batch</h3>
     <p className="text-xs tabular-nums" role="status"><b>{formatter.format(done)} / {formatter.format(TOTAL)}</b> recordings processed · {formatter.format(published)} replaced · {formatter.format(skipped)} need review</p>
     <p className="text-xs">Backtrack: {job?.backtrack_cursor||0} / {done} checked · {job?.backtrack_fixed||0} replaced</p>
-    <progress className="audit-ipa-progress" max={TOTAL} value={done} aria-label="Grouped RP regeneration progress"/>
+    <progress className="audit-ipa-progress" max={TOTAL} value={published} aria-label="Grouped RP regeneration progress"/>
     <p className="text-xs text-muted-foreground capitalize">{phase}{job?.ref?' · '+job.ref:''}</p>
     {job?.reason&&<p className="text-xs text-muted-foreground">{job.reason}</p>}
     {(error||requestError)&&<p role="alert" className="text-xs text-destructive">{error||requestError}</p>}
     <div className="flex flex-wrap gap-2">
-      <button type="button" className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold bg-primary text-primary-foreground disabled:opacity-50" onClick={run} disabled={!loaded||disabled||running||complete||(blocked&&!resumable(job))}>{running?<Loader2 className="w-4 h-4 animate-spin"/>:<Play className="w-4 h-4"/>}{running?((job?.backtrack_cursor||0)<done?'Checking previous recordings':(done>=TOTAL?'Repairing outstanding recordings':'Regenerating remaining recordings')):complete?'Batch complete':'Backtrack and continue RP batch'}</button>
+      <button type="button" className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold bg-primary text-primary-foreground disabled:opacity-50" onClick={run} disabled={!loaded||disabled||active||complete||(job?.status==='complete'&&skipped>0)||(blocked&&!resumable(job))}>{running?<Loader2 className="w-4 h-4 animate-spin"/>:<Play className="w-4 h-4"/>}{running?((job?.backtrack_cursor||0)<done?'Checking previous recordings':(done>=TOTAL?'Repairing outstanding recordings':'Regenerating remaining recordings')):complete?'Batch complete':'Backtrack and continue RP batch'}</button>
       <button type="button" className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs" onClick={()=>refresh().catch(()=>{})}><RefreshCw className="w-3.5 h-3.5"/>Refresh</button>
     </div>
     <p className="text-xs text-muted-foreground">One press checks previously processed recordings for missing RP overrides, then continues the remaining recordings. If you close the page, the background schedule continues from the saved position. Validated recordings replace the reader audio; Conflicting earlier Word Audit marks are reopened on history reload; unrelated marks are retained.</p>
