@@ -3,7 +3,7 @@
 export async function enqueueIndependentTrial(client, payload, requestId = crypto.randomUUID()) {
   const user = await client.auth.me();
   if (user?.role !== 'admin') throw new Error('Admin access required');
-  if (!['synthesize','try','measure','align-reference','align-manual'].includes(payload.action)) throw new Error('Publishing is not enabled for the independent queue');
+  if (!['synthesize','try','measure','align-reference','align-manual','apply'].includes(payload.action)) throw new Error('Unsupported independent queue action');
   const entity = client.entities.IndependentAuditRequest;
   const query = {owner_id:user.id,request_id:requestId};
   const page = await entity.filter(query);

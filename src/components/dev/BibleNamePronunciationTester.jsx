@@ -750,7 +750,6 @@ export default function BibleNamePronunciationTester() {
     if(rejectPendingEdit(unit.ref))return;
     const ref=unit.ref,trial=regenerated[ref];
     if(!trial?.token||applying||regenInFlight.current||timingDirty(unit,trial)||!matchesCombinedTrial(trial,pendingEdits(unit)))return;
-    if(trial.independent){setStatus('Independent preview publishing is disabled until verification is complete.');return;}
     const position=renderCards.findIndex(c=>c.key===rowKey),card=renderCards[position];
     const wasSelectedUnit=selectedUnit?.ref===ref;
     const update=(phase,message)=>{
@@ -760,7 +759,10 @@ export default function BibleNamePronunciationTester() {
     if(!trial.timing||!buildWordClock(printedText(unit.text),trial.timing)){update('error','Word timestamps could not be matched reliably. Align to printed text or adjust timestamps manually before pushing.');return;}
     setApplying('regenerate|'+ref);update('pending','Pushing regenerated recording and word timestamps…');
     try{
-      const response=await manualSchedule(()=>base44.functions.invoke('testPronunciation',{action:'apply',...trial.request,ref,text:unit.text,audio:trial.audio,timing:trial.timing,token:trial.token,parent:trial.parent}));
+      const publishPayload={action:'apply',...trial.request,ref,text:unit.text,audio:trial.audio,timing:trial.timing,token:trial.token,parent:trial.parent};
+      const response=trial.independent
+        ?await invokeTrial(publishPayload,true)
+        :await manualSchedule(()=>base44.functions.invoke('testPronunciation',publishPayload));
       const data=response.data??response;
       if(!data.url||data.ref!==ref)throw new Error(data.error||'Recording was not published.');
       rememberAuditRecording(ref,data.url);invalidateSavedAuditRecording(ref);setAudioRevisions(old=>({...old,[ref]:data.url}));
@@ -1482,7 +1484,7 @@ export default function BibleNamePronunciationTester() {
   </>;
   return (
     <section className="audit-workspace">
-      <div className="audit-filter-card"><label className="audit-check"><input type="checkbox" checked={independentPreview} disabled={!!applying||!!regenActive} onChange={e=>setIndependentPreview(e.target.checked)}/> Independent GitHub worker (experimental preview)</label>{independentPreview&&<p className="text-xs">GitHub checks queued requests every five minutes; runner delays are possible. Publishing preview recordings is disabled.</p>}{independentRequestId&&<p role="status" className="text-xs break-all">GitHub request ID: {independentRequestId}</p>}</div>
+      <div className="audit-filter-card"><label className="audit-check"><input type="checkbox" checked={independentPreview} disabled={!!applying||!!regenActive} onChange={e=>setIndependentPreview(e.target.checked)}/> Independent GitHub worker (experimental preview)</label>{independentPreview&&<p className="text-xs">GitHub checks queued requests every five minutes; runner delays are possible. Push to reader uses the independent worker for verified recordings.</p>}{independentRequestId&&<p role="status" className="text-xs break-all">GitHub request ID: {independentRequestId}</p>}</div>
       {auditTab==='history'?<>{overview}
         <WordAuditHistory words={words} marks={marks} ready={ready} categoryOptions={categoryOptions.filter(([key])=>key!=='custom'||custom.trim())} selectCategory={selectHistoryCategory} excludedCategories={excludedCategories} excludedUnitRefs={excludedUnitRefs} onExclusionsChange={changeExclusions} exclusionPreview={exclusionPreview} onOpen={openSavedVerse}/>
       </>:<div className="audit-split">
