@@ -138,7 +138,7 @@ export default async function(req: Request): Promise<Response> {
       if((job.backtrack_cursor||0)<job.cursor){await update({lease:''});return Response.json(report());}
     }
     // Reuse signed audio before spending another synthesis request.
-    const marker='[recovery-v6] ';
+    const marker='[recovery-v7] ';
     if(job.cursor===plan.length&&job.skipped>0&&body.resume===true&&['blocked','complete'].includes(job.status))await update({status:'ready',reason:''});
     const unretried=async()=>rows(await results.filter({key:KEY,status:'review'},{sort:'created_date',limit:500})).filter((r:any)=>!String(r.reason||'').startsWith(marker));
     for(const row of (job.cursor===plan.length?await unretried():[]).slice(0,2)){
@@ -161,7 +161,7 @@ export default async function(req: Request): Promise<Response> {
         if(t.token&&buildWordClock(clean(item.text),t.timing))return t;
         const pending=t.pendingToken||t.alignmentToken;
         if(!pending)return null;
-        const m=await invoke({...request,action:'measure',rpTimingHints:true,audio:t.audio,token:pending,parent:t.parent});
+        const m=await invoke({...request,action:'measure',rpTimingHints:true,rpReference:true,audio:t.audio,token:pending,parent:t.parent});
         if(m.status===429||/temporarily limiting/i.test(m.data.timingError||''))return 'limited';
         if(m.status!==200||!m.data.token)return null;
         if(m.data.audio!==t.audio||m.data.parent!==t.parent)throw Error('Recovery measurement changed audio');
