@@ -138,7 +138,7 @@ export default async function(req: Request): Promise<Response> {
       if((job.backtrack_cursor||0)<job.cursor){await update({lease:''});return Response.json(report());}
     }
     // Reuse signed audio before spending another synthesis request.
-    const marker='[recovery-v9] ';
+    const marker='[recovery-v10] ';
     if(job.cursor===plan.length&&job.skipped>0&&body.resume===true&&['blocked','complete'].includes(job.status))await update({status:'ready',reason:''});
     const unretried=async()=>rows(await results.filter({key:KEY,status:'review'},{sort:'created_date',limit:500})).filter((r:any)=>!String(r.reason||'').startsWith(marker));
     for(const row of (job.cursor===plan.length?await unretried():[]).slice(0,2)){
@@ -152,25 +152,27 @@ export default async function(req: Request): Promise<Response> {
       const corrections=rpCorrections(item.targets);
       const request={ref:item.ref,text:item.text,...(corrections.length?{corrections}:{regenerate:true})};
       let saved:any=null;
+      let diagnostic='No retained trial loaded';
       if(row.trial_uri){
-        try{saved=await loadTrial(row.trial_uri);}catch{}
-        if(saved&&(saved.request?.ref!==request.ref||saved.request?.text!==request.text||JSON.stringify(saved.request.corrections||[])!==JSON.stringify(corrections)))saved=null;
+        try{saved=await loadTrial(row.trial_uri);diagnostic='Retained trial loaded';}catch(e){diagnostic='Trial download failed: '+String(e).slice(0,200);}
+        if(saved&&(saved.request?.ref!==request.ref||saved.request?.text!==request.text||JSON.stringify(saved.request.corrections||[])!==JSON.stringify(corrections))){diagnostic='Retained trial request differs from current corrections or printed text';saved=null;}
       }
       const measure=async(t:any)=>{
-        if(!t?.audio)return null;
+        if(!t?.audio){diagnostic+='; audio missing';return null;}
         if(t.token&&buildWordClock(clean(item.text),t.timing))return t;
         const pending=t.pendingToken||t.alignmentToken;
-        if(!pending)return null;
+        if(!pending){diagnostic='Retained trial has no alignment token';return null;}
         const m=await invoke({...request,action:'measure',rpTimingHints:true,rpReference:true,audio:t.audio,token:pending,parent:t.parent});
         if(m.status===429||/temporarily limiting/i.test(m.data.timingError||''))return 'limited';
-        if(m.status!==200||!m.data.token){await note('Measurement rejected: '+String(m.data.error||m.data.timingError||m.status).slice(0,250));return null;}
+        if(m.status!==200||!m.data.token){diagnostic='Measurement rejected ('+m.status+'): '+String(m.data.error||m.data.timingError||'No signed timing token').slice(0,250);return null;}
         if(m.data.audio!==t.audio||m.data.parent!==t.parent)throw Error('Recovery measurement changed audio');
-        return buildWordClock(clean(item.text),m.data.timing)?m.data:null;
+        if(buildWordClock(clean(item.text),m.data.timing))return m.data;
+        diagnostic='Word clock rejected; measured '+(m.data.timing?.words?.length||0)+' words; transcript: '+(m.data.timing?.words||[]).map((w:any)=>w.text).join(' ').slice(0,350);return null;
       };
       let m=await measure(saved?.trial);
       if(m==='limited')break;
-      if(!m&&saved?.trial?.audio){await note('Reference and vocabulary-assisted measurement did not validate; retained trial preserved.');continue;}
-      if(!m&&row.trial_uri){await note('Retained trial unavailable or incompatible; manual reconciliation required. No new synthesis.');continue;}
+      if(!m&&saved?.trial?.audio){await note(diagnostic+'; retained trial preserved.');continue;}
+      if(!m&&row.trial_uri){await note(diagnostic+'; no new synthesis.');continue;}
       if(!m){
         if(!await storageReady())return Response.json(report());
         await note('Fresh take started; do not automatically repeat if interrupted.');
