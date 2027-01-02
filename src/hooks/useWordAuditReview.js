@@ -7,20 +7,20 @@ import {createReviewStore} from '@/lib/tts/wordAuditSync';
 let shared;
 // The reviewed targets for each take come from the batch function: the plan
 // behind it is backend-only data and is not served to the browser.
-async function rpTargets(){
-  const {data}=await base44.functions.invoke('runGroupedRpBatch',{targets:true});
+async function rpTargets(refs){
+  const {data}=await base44.functions.invoke('getWordAuditRpTargets',{refs});
   return new Map(Object.entries(data?.targets||{}).map(([ref,targets])=>[ref,{targets}]));
 }
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function bounded(fn){let timer;try{return await Promise.race([Promise.resolve().then(fn),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Review history request timed out')),90000);})]);}finally{clearTimeout(timer);}}
 async function retryRead(fn){for(let i=0;;i++){try{return await bounded(fn);}catch(e){if(i>=7||!/429|rate limit|retry after/i.test(String(e?.message||e)))throw e;await pause(Math.max(5000,1000*(1+Number(String(e.message).match(/retry after\s+(\d+)/i)?.[1]||0)),Math.min(60000,2000*2**i)));}}}
 async function rpEvents(){
-  const byRef=await retryRead(rpTargets);
   const events=[];
   let cursor;
   do{
     const page=await retryRead(()=>base44.entities.GroupedRpBatchResult.filter({key:'grouped-rp-20270101-v1',status:'published'},{sort:'created_date',limit:500,...(cursor?{cursor}:{})}));
     const rows=Array.isArray(page)?page:page.items||[];
+    const byRef=await retryRead(()=>rpTargets(rows.map(row=>row.ref)));
     for(const row of rows){
       for(const target of byRef.get(row.ref)?.targets||[]){
         if(target.keep)continue;
