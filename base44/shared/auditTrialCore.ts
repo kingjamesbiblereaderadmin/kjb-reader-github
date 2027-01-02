@@ -299,6 +299,22 @@ export async function runAuthorizedAuditTrial(req: Request, client: any, actorId
         return Response.json({error:'"'+spelling+'" cannot be mapped safely from the printed verse to the spoken tokens. No audio was generated.'},{status:422});
       ssml=result.out;
     }
+    // Keep the two printed words distinct in Song of Solomon 8:1.
+    // Match complete text or phoneme/sub nodes, never XML attributes.
+    if(ref==='SNG:8:1'){
+      const nodes=ssml.match(/<(phoneme|sub)\b[^>]*>[^<]*<\/\1>|<[^>]+>|[^<]+/g)||[];
+      let afterWert=false;
+      ssml=nodes.map(node=>{
+        const wrapped=/^<(phoneme|sub)\b/.test(node);
+        if(node.startsWith('<')&&!wrapped)return node;
+        const plain=wrapped?node.replace(/<[^>]+>/g,''):node;
+        let out=node;
+        if(afterWert&&/^\s*as\b/i.test(plain))out=wrapped?'<break time="100ms"/>'+node:node.replace(/^(\s*)(as\b)/i,'$1<break time="100ms"/>$2');
+        if(!wrapped)out=out.replace(/\b(wert)(\s+)(as)\b/gi,'$1$2<break time="100ms"/>$3');
+        if(plain.trim())afterWert=/\bwert\s*$/i.test(plain);
+        return out;
+      }).join('');
+    }
     // Give Dragon HD an explicit clause boundary for the reported repeated ending.
     // No spoken words or saved IPA are changed.
     if(['2KI:5:18','2KI:2:16','1KI:18:36','2SA:15:2','JDG:19:9','DEU:7:1'].includes(ref)){
