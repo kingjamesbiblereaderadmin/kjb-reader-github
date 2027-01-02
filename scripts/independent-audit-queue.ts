@@ -10,7 +10,12 @@ const user = await client.auth.me();
 if (user?.role !== 'admin' || !user.id) throw new Error('Worker credential must authenticate as an admin');
 const queue = client.entities.IndependentAuditRequest;
 const rows = (page:any) => Array.isArray(page) ? page : page?.items || [];
-const requestId = Deno.env.get('KJB_QUEUE_REQUEST_ID');
+let requestId = Deno.env.get('KJB_QUEUE_REQUEST_ID');
+if(requestId==='poll'){
+  const pending=rows(await queue.filter({owner_id:user.id,status:'queued'},'created_date',1));
+  if(!pending.length){console.log('No queued requests');Deno.exit(0);}
+  requestId=pending[0].request_id;
+}
 if (!requestId || !/^[a-zA-Z0-9-]{1,64}$/.test(requestId)) throw new Error('Explicit request ID required');
 if (requestId === 'smoke') {
   const id = crypto.randomUUID();
