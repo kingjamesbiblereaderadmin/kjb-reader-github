@@ -14,3 +14,11 @@ jobs:
           node-version: '24'
       - run: npm ci
       - run: npm run build
+        env:
+          VITE_BASE44_APP_ID: '6a8011c360ff52dad38eb2f3'
+      - run: npm audit --omit=dev --json > production-audit.json || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: production-dependency-audit
+          path: production-audit.json
+          retention-days: 3
