@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@base44/sdk@0.8.63';
+import { githubStoreReady } from '../base44/shared/rpGithubStore.ts';
 import { runAuthorizedAuditTrial } from '../base44/shared/auditTrialCore.ts';
 
 // Manual, serialized queue worker. Never retry a running request automatically.
@@ -17,6 +18,12 @@ if(requestId==='poll'){
   requestId=pending[0].request_id;
 }
 if (!requestId || !/^[a-zA-Z0-9-]{1,64}$/.test(requestId)) throw new Error('Explicit request ID required');
+if (requestId === 'storage-smoke') {
+  const storageToken=Deno.env.get('AUDIO_RELEASE_TOKEN');
+  if(!storageToken || !await githubStoreReady(null,storageToken)) throw Error('GitHub storage write permission not verified');
+  console.log('GitHub audio repository push permission verified; no assets written');
+  Deno.exit(0);
+}
 if (requestId === 'audio-smoke') {
   const payload={action:'synthesize',ref:'GEN:1:1',text:'In the beginning God created the heaven and the earth.',regenerate:true};
   const db={entities:{TtsClip:{filter:(query:any,options:any={})=>client.entities.TtsClip.filter(query,options.sort||'-created_date',options.limit||1)}}};
