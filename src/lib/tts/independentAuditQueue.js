@@ -7,7 +7,9 @@ export async function enqueueIndependentTrial(client, payload, requestId = crypt
   const entity = client.entities.IndependentAuditRequest;
   const query = {owner_id:user.id,request_id:requestId};
   const page = await entity.filter(query);
-  const existing = (page.items || page)[0];
+  const rows = page.items || page;
+  if(rows.length>1) throw new Error('Duplicate queue request; reconcile before proceeding');
+  const existing = rows[0];
   if (existing) {
     if (existing.request_json !== JSON.stringify(payload)) throw new Error('Request ID already belongs to a different trial');
     return existing;
@@ -25,8 +27,21 @@ export async function readIndependentTrial(client, requestId) {
 }
 
 export async function invokeIndependentTrial(client,payload,{onQueued=()=>{},timeout=600000}={}) {
-  const id=crypto.randomUUID();
-  try { await enqueueIndependentTrial(client,payload,id); }
+  const user=await client.auth.me();
+  if(user?.role!=='admin')throw new Error('Admin access required');
+  const encoded=new TextEncoder().encode(JSON.stringify(payload));
+  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',encoded)),b=>b.toString(16).padStart(2,'0')).join('');
+  const slot='kjb-independent-pending:'+user.id+':'+digest;
+  let id=localStorage.getItem(slot);
+  const resumed=!!id;
+  if(!id){id=crypto.randomUUID();localStorage.setItem(slot,id);}
+  onQueued(id);
+  try {
+    if(resumed){
+      const existing=await readIndependentTrial(client,id);
+      if(!existing||existing.request_json!==JSON.stringify(payload))throw new Error('Pending request requires reconciliation');
+    }else await enqueueIndependentTrial(client,payload,id);
+  }
   catch(error) {
     const existing=await readIndependentTrial(client,id);
     if(!existing || existing.request_json!==JSON.stringify(payload)) throw new Error('Queue submission uncertain; reconcile request '+id+' before retrying.');
@@ -37,11 +52,13 @@ export async function invokeIndependentTrial(client,payload,{onQueued=()=>{},tim
     const row=await readIndependentTrial(client,id);
     if(row && ['finished','failed'].includes(row.status)){
       const envelope=JSON.parse(row.result_json);
+      // Keep failed or ambiguous paid requests pinned until explicitly reconciled.
       if(row.status==='failed'||envelope.status>=400){
         const error=new Error(envelope.result?.error||'Independent trial failed');
         error.response={status:envelope.status,data:envelope.result};
         throw error;
       }
+      localStorage.removeItem(slot);
       return {data:envelope.result};
     }
     await new Promise(resolve=>setTimeout(resolve,5000));
