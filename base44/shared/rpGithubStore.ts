@@ -23,6 +23,17 @@ export async function githubStoreReady(db: any, githubToken?: string) {
 export async function storeOnGithub(db: any, group: string, name: string, bytes: Uint8Array, githubToken?: string) {
   const headers = await headersFor(db, githubToken);
   const release = await loadClipRelease(headers, group);
+  if (githubToken !== undefined) {
+    // Independent writes use a fresh immutable asset name; never replace a prior take.
+    const uniqueName = name.replace(/\.mp3$/i, '') + '-' + crypto.randomUUID() + '.mp3';
+    const asset = await uploadClip(headers, release, uniqueName, bytes);
+    const url = clipUrl(release.tag_name, uniqueName);
+    const downloaded = await fetch(url, {signal:AbortSignal.timeout(60000)});
+    if (!downloaded.ok) throw new Error('Published asset readback failed ('+downloaded.status+')');
+    const digest = async (value:BufferSource) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',value))).join(',');
+    if (await digest(await downloaded.arrayBuffer()) !== await digest(bytes)) throw new Error('Published asset checksum mismatch');
+    return url;
+  }
   await uploadClip(headers, release, name, bytes);
   return clipUrl(release.tag_name, name);
 }
