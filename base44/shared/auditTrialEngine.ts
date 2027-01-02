@@ -69,7 +69,7 @@ const duplicateError=(phrase:string)=>Response.json({error:'The recognised words
 export async function runAuthorizedAuditTrial(req: Request, client: any, actorId: string) {
   const user = {id: actorId};
   try {
-    let {ref, text, word = '', ipa = '', respell = '', directRespell = '', original = false, regenerate = false, corrections, action = 'try', audio, timing, token, wav, manualWords, manualDuration, confirmed = false, parent = '', rpRecovery = false, rpSlowRecovery = false, rpDistinctRecovery = false, rpTimingHints = false, rpReference = false, occurrence: requestedOccurrence} = await req.json().catch(()=>({}));
+    let {ref, text, word = '', ipa = '', respell = '', directRespell = '', original = false, regenerate = false, corrections, action = 'try', audio, timing, token, wav, manualWords, manualDuration, confirmed = false, parent = '', rpRecovery = false, rpSlowRecovery = false, rpDistinctRecovery = false, rpFinalRecovery = false, rpTimingHints = false, rpReference = false, occurrence: requestedOccurrence} = await req.json().catch(()=>({}));
     const combined=corrections!==undefined;
     if (combined&&(!Array.isArray(corrections)||corrections.length<1||corrections.length>40))return Response.json({error:'Choose between 1 and 40 individual word corrections.'},{status:400});
     if (typeof ref !== 'string' || !AUDIT_REF.test(ref) || typeof text !== 'string' || !text.trim() || text.length > 1000
@@ -313,6 +313,47 @@ export async function runAuthorizedAuditTrial(req: Request, client: any, actorId
     }
     if(ref==='JDG:11:35')ssml=ssml.replace('trouble me: for I have opened','trouble me: <break time="350ms"/>for I have opened');
     // Recovery only: add clause boundaries in text nodes, never inside IPA or XML attributes.
+    if(rpFinalRecovery===true&&actorId.startsWith('grouped-rp-batch-')){
+      const targets:Record<string,string>={'REV:12:6':'thousand|two|hundred|and|threescore','ROM:2:17':'Jew','JHN:4:9':'Jew','LUK:13:9':'well|thou|shalt','ZEC:11:16':'For|lo|that','AMO:7:6':'this','AMO:2:4':'err','DAN:5:27':'TEKEL','EZK:24:14':'it','JER:23:32':'err|by','SNG:8:1':'O','JOB:14:13':'O','JOB:10:4':'seest|thou|as|seeth','JOB:5:26':'in','2SA:3:13':'Well','DEU:1:33':'in'};
+      const pattern=targets[ref];
+      if(pattern){
+        const re=new RegExp('\\b('+pattern+')\\b','gi');
+        ssml=ssml.replace(/<(phoneme|sub)\b[^>]*>[^<]*<\/\1>|<[^>]+>|[^<]+/g,part=>{
+          if(/^<(phoneme|sub)\b/.test(part)){const inner=part.replace(/<[^>]+>/g,'');return new RegExp('^(?:'+pattern+')
+      ssml=ssml.replace(/<(phoneme|sub)\b[^>]*>[^<]*<\/\1>|<[^>]+>|[^<]+/g,part=>part.startsWith('<')?part:part.replace(/\b(O|Ah|See|Well|in|of|that|thou|wild|ass|as)\b/gi,'<break time="180ms"/>$1<break time="180ms"/>'));
+    }
+    if(rpSlowRecovery===true&&actorId.startsWith('grouped-rp-batch-')){
+      ssml=ssml.replace(/<(phoneme|sub)\b[^>]*>[^<]*<\/\1>|<[^>]+>|[^<]+/g,part=>part.startsWith('<')?part:part.replace(/\b(in|of|thou|See|Well)\b(?=[\s,;:]|$)/gi,'$1<break time="100ms"/>'));
+    }
+    if(rpRecovery===true&&actorId.startsWith('grouped-rp-batch-')){
+      ssml=ssml.replace(/<(phoneme|sub)\b[^>]*>[^<]*<\/\1>|<[^>]+>|[^<]+/g,part=>part.startsWith('<')?part:part.replace(/([,;:])(?=\s)/g,'$1<break time="220ms"/>'));
+    }
+    const started=Date.now();
+    console.info('Audit synthesis started',ref);
+    const response = await fetch('https://southeastasia.tts.speech.microsoft.com/cognitiveservices/v1', {
+      method:'POST',
+      headers:{'Ocp-Apim-Subscription-Key':key,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3','User-Agent':'kjb-reader-admin'},
+      body:ssml,
+      signal:AbortSignal.timeout(30000),
+    });
+    if (!response.ok) return Response.json({error:'Azure synthesis failed: ' + response.status},{status:502});
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    let binary = '';
+    for (let i=0;i<bytes.length;i+=8192) binary += String.fromCharCode(...bytes.subarray(i,i+8192));
+    // Measure this take only, before listening/approval. No second synthesis.
+    const digest = await sha(bytes);
+    console.info('Audit synthesis completed',ref,Date.now()-started);
+    if(action==='synthesize')return await pendingTiming(btoa(binary),digest,ssml);
+    return await finishTiming(btoa(binary),bytes,digest,ssml);
+  } catch (e) {
+    console.warn('Audit request failed', (e as Error)?.name || 'Error');
+    return Response.json({error:'Pronunciation request failed: ' + String((e as Error)?.message || e).slice(0,200)},{status:500});
+  }
+},'i').test(inner)?'<break time="300ms"/>'+part+'<break time="300ms"/>':part;}
+          return part.startsWith('<')?part:part.replace(re,'<break time="300ms"/>$1<break time="300ms"/>');
+        });
+      }
+    }
     if(rpDistinctRecovery===true&&actorId.startsWith('grouped-rp-batch-')){
       ssml=ssml.replace(/<(phoneme|sub)\b[^>]*>[^<]*<\/\1>|<[^>]+>|[^<]+/g,part=>part.startsWith('<')?part:part.replace(/\b(O|Ah|See|Well|in|of|that|thou|wild|ass|as)\b/gi,'<break time="180ms"/>$1<break time="180ms"/>'));
     }
