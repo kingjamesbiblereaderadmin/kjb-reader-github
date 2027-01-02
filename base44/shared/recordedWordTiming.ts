@@ -2,7 +2,7 @@ import { timingReference } from './timingScope.ts';
 
 // Only stored, approved Bible recordings reach this helper. Inline recordings
 // are decoded in memory, never sent back to the database as oversized queries.
-export async function measureRecordedWords(row, key, recordedBytes?: ArrayBuffer, {maxAttempts=3} = {}) {
+export async function measureRecordedWords(row, key, recordedBytes?: ArrayBuffer, {maxAttempts=3, phrases=[] as string[]} = {}) {
   const inline = /^data:audio\/mpeg;base64,[A-Za-z0-9+/=]+$/.test(row.url);
   if (row.url.length > 2100000) throw new Error('Recording exceeds alignment bounds');
   // github.com is a clip's public release address; it redirects to
@@ -18,12 +18,12 @@ export async function measureRecordedWords(row, key, recordedBytes?: ArrayBuffer
   const audioHash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
   const form = new FormData();
   form.append('audio', new Blob([bytes], { type: 'audio/mpeg' }), 'verse.mp3');
-  form.append('definition', JSON.stringify({ locales: ['en-GB'], wordLevelTimestampsEnabled: true, profanityFilterMode: 'None' }));
+  form.append('definition', JSON.stringify({ locales: ['en-GB'], wordLevelTimestampsEnabled: true, profanityFilterMode: 'None', ...(phrases.length?{phraseList:{phrases,biasingWeight:1.2}}:{}) }));
   let result: Response;
   // Throttling is an alignment-service error, not a synthesis error.
   // Retry the same MP3, honoring Retry-After when the delay fits this request.
   for (let attempt=0;;attempt++) {
-    result = await fetch('https://southeastasia.api.cognitive.microsoft.com/speechtotext/transcriptions:transcribe?api-version=2024-11-15', {
+    result = await fetch('https://southeastasia.api.cognitive.microsoft.com/speechtotext/transcriptions:transcribe?api-version='+(phrases.length?'2025-10-15':'2024-11-15'), {
       method: 'POST', headers: { 'Ocp-Apim-Subscription-Key': key }, body: form, signal: AbortSignal.timeout(30000),
     });
     if (result.ok) break;
