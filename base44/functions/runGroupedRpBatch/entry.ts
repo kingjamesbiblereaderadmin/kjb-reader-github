@@ -5,7 +5,7 @@ import {BOOK_CODES} from '../../shared/bibleBookCodes.ts';
 import {BOOK_ORDER} from '../../shared/biblePceData.ts';
 import {buildWordClock} from '../../shared/groupedRpBatch/wordClock.js';
 import {rpCorrections} from '../../shared/groupedRpBatch/corrections.js';
-const RETRY='[retried] ';
+import {NO_STORAGE,REPEATED,isInterrupted,mayProceed,recoveryPatch} from '../../shared/groupedRpBatch/recovery.js';
 const KEY='grouped-rp-20270101-v1', ACTOR='grouped-rp-batch-20270101';
 const rows=(x:any)=>Array.isArray(x)?x:x?.items||[];
 const sleep=(ms:number)=>new Promise(r=>setTimeout(r,ms));
@@ -30,8 +30,7 @@ export default async function(req: Request): Promise<Response> {
   inFlight=true;
   try{
     if(!job)job=await jobs.create({key:KEY,cursor:0,published:0,skipped:0,status:'ready'});
-    const recoverLost=job.status==='blocked'&&job.ref==='2CH:18:9'&&job.reason==='Previous synthesis response was lost; no automatic paid retry.'&&job.cursor===2102&&!job.pending;
-    if(job.status==='blocked'&&!recoverLost)return Response.json(report());
+    if(job.status==='blocked'&&!mayProceed(job,body.resume))return Response.json(report());
     if(job.lease&&Date.parse(job.lease)>Date.now())return Response.json({...report(),busy:true});
     const update=async(data:any)=>{await jobs.update(job.id,data);job={...job,...data};};
     // Conditional single-record claim: browser and scheduled workers cannot both acquire the same cursor.
@@ -39,16 +38,33 @@ export default async function(req: Request): Promise<Response> {
     const claim=await jobs.updateMany({id:job.id,cursor:job.cursor,status:job.status,lease:job.lease===undefined?{$exists:false}:job.lease},{$set:{lease}});
     if(claim.updated!==1){job=rows(await jobs.filter({key:KEY},{limit:1}))[0];return Response.json({...report(),busy:true});}
     job={...job,lease};
-    // A prior lost response may have charged Azure. Never synthesize again.
-    if(job.status==='synthesizing'){await update({status:'blocked',reason:'Previous synthesis response was lost; no automatic paid retry.',lease:''});return Response.json(report());}
-    if(recoverLost){
+    // A lost response may have charged Azure: queue that verse for review, move on,
+    // and never synthesise it again here. The lease check above protects live work.
+    if(isInterrupted(job)){
       const item=plan[job.cursor];
-      if(item?.ref!=='2CH:18:9'){await update({lease:''});return Response.json(report());}
+      if(!item){await update({status:'ready',reason:'',lease:''});return Response.json(report());}
       const prior=rows(await results.filter({key:KEY,ref:item.ref},{limit:1}))[0];
-      if(!prior)await results.create({key:KEY,ref:item.ref,status:'review',reason:'[recovery-v3] Interrupted synthesis; no retained trial checkpoint. Deferred until RP review.',trial_uri:''});
-      else if(prior.status!=='review'){await update({lease:'',reason:'Interrupted synthesis requires manual reconciliation.'});return Response.json(report());}
-      await update({cursor:job.cursor+1,backtrack_cursor:job.cursor+1,skipped:job.skipped+1,status:'ready',ref:'',reason:'',pending:'',attempts:0});
+      if(!prior)await results.create({key:KEY,ref:item.ref,status:'review',reason:'[recovery-v3] Interrupted synthesis; no new recording was retained. Existing recording unchanged. Deferred until RP review.',trial_uri:job.pending||''});
+      const patch=recoveryPatch(job,prior?.status||'review');
+      const moved=await jobs.updateMany({id:job.id,cursor:job.cursor,lease},{$set:patch});
+      if(moved.updated!==1)return Response.json({...report(),busy:true});
+      job={...job,...patch};
+      if(job.status==='blocked'){await update({lease:''});return Response.json(report());}
+    }else if(job.status==='blocked'&&[NO_STORAGE,REPEATED].includes(job.reason)){
+      await update({status:'ready',reason:'',lost_streak:0});
     }
+    // Azure must not be charged for audio that cannot be saved, so prove that
+    // private storage accepts a file before the first synthesis of each run.
+    let storageOk=false;
+    const storageReady=async()=>{
+      if(storageOk)return true;
+      try{
+        const probe=await db.integrations.Core.UploadPrivateFile({file:new File(['ok'],'grouped-rp-storage-check.txt',{type:'text/plain'})});
+        storageOk=Boolean(probe?.file_uri);
+      }catch(e){console.warn('Private storage check failed',String((e as Error).message).slice(0,180));}
+      if(!storageOk)await update({status:'blocked',reason:NO_STORAGE,lease:''});
+      return storageOk;
+    };
     const deadline=Date.now()+180000;
     const invoke=async(payload:any)=>{const response=await runAuthorizedAuditTrial(new Request(req.url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)}),client,ACTOR);return {status:response.status,data:await response.json()};};
     const saveTrial=async(saved:any)=>{
@@ -69,7 +85,7 @@ export default async function(req: Request): Promise<Response> {
     const finish=async(status:string,reason:string,hash='',url='')=>{
       const item=plan[job.cursor];
       if(!rows(await results.filter({key:KEY,ref:item.ref},{limit:1})).length)await results.create({key:KEY,ref:item.ref,status,reason:reason.slice(0,1000),recording_hash:hash,url,trial_uri:status==='published'?'':(job.pending||'')});
-      await update({backtrack_cursor:(job.backtrack_cursor||0)===job.cursor?job.cursor+1:job.backtrack_cursor||0,cursor:job.cursor+1,published:job.published+Number(status==='published'),skipped:job.skipped+Number(status!=='published'),status:'ready',pending:'',reason:'',ref:'',attempts:0});
+      await update({backtrack_cursor:(job.backtrack_cursor||0)===job.cursor?job.cursor+1:job.backtrack_cursor||0,cursor:job.cursor+1,published:job.published+Number(status==='published'),skipped:job.skipped+Number(status!=='published'),status:'ready',pending:'',reason:'',ref:'',attempts:0,lost_streak:0});
     };
     // Reconcile the already processed prefix without moving the forward cursor.
     // Never interrupt a retained forward trial.
@@ -94,6 +110,7 @@ export default async function(req: Request): Promise<Response> {
           const edits=rows(await db.entities.BibleTextOverride.filter({book:BOOK_ORDER[BOOK_CODES.indexOf(bookCode)],chapter:Number(chapter),verse:verse==='sub'?0:Number(verse)},{limit:10}));
           if(edits.some((e:any)=>e.text!==item.text)){await update({status:'blocked',reason:'Backtrack printed text differs: '+item.ref,lease:''});return Response.json(report());}
           const request={ref:item.ref,text:item.text,corrections};
+          if(!await storageReady())return Response.json(report());
           await update({backtrack_state:'synthesizing'});
           const trial=await invoke({...request,action:'synthesize'});
           if(trial.status===429){await update({backtrack_state:'',lease:'',reason:'Backtrack Azure rate limit'});return Response.json(report());}
@@ -121,7 +138,7 @@ export default async function(req: Request): Promise<Response> {
     // Reuse signed audio before spending another synthesis request.
     const marker='[recovery-v3] ';
     const unretried=async()=>rows(await results.filter({key:KEY,status:'review'},{sort:'created_date',limit:500})).filter((r:any)=>!String(r.reason||'').startsWith(marker));
-    for(const row of (await unretried()).slice(0,2)){
+    for(const row of (job.cursor===plan.length?await unretried():[]).slice(0,2)){
       const item=plan.find((p:any)=>p.ref===row.ref);
       if(!item||Date.now()>=deadline)break;
       const note=(msg:string)=>results.update(row.id,{reason:(marker+msg+' | Earlier: '+(row.reason||'')).slice(0,1000)});
@@ -139,6 +156,7 @@ export default async function(req: Request): Promise<Response> {
       const repeated=/repeated phrase/i.test(row.reason||'');
       if(!saved||repeated){
         if(!saved && /Fresh take started|response lost/i.test(row.reason||'') && row.ref!=='JDG:18:10'){await note('Interrupted synthesis requires manual reconciliation.');continue;}
+        if(!await storageReady())return Response.json(report());
         await note('Fresh take started; do not automatically repeat if interrupted.');
         const trial=await invoke({...request,action:'synthesize'});
         if(trial.status===429){await results.update(row.id,{reason:row.reason||''});break;}
@@ -175,6 +193,7 @@ export default async function(req: Request): Promise<Response> {
         const latest=rows(await db.entities.TtsClip.filter({ref:item.ref+':p999999'},{sort:'-created_date',limit:1}))[0];
         const corrections=rpCorrections(item.targets);
         const request={ref:item.ref,text:item.text,...(corrections.length?{corrections}:{regenerate:true})};
+        if(!await storageReady())return Response.json(report());
         await update({status:'synthesizing',reason:''});
         const trial=await invoke({...request,action:'synthesize'});
         if(trial.status===422){await finish('review',trial.data.error||'Text mapping failed');continue;}

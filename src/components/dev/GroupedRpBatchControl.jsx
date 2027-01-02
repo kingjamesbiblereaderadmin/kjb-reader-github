@@ -10,6 +10,8 @@ const readJob=async()=>{
 };
 const leased=job=>Boolean(job?.lease&&Date.parse(job.lease)>Date.now());
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+// Pauses the worker can recover from safely when an admin asks it to.
+const resumable=job=>job?.status==='blocked'&&/^(Previous synthesis response was lost|Paused)/.test(job.reason||'');
 
 export default function GroupedRpBatchControl({disabled=false}){
   const [job,setJob]=useState(null),[loaded,setLoaded]=useState(false),[running,setRunning]=useState(false),[error,setError]=useState(''),[requestError,setRequestError]=useState('');
@@ -24,21 +26,23 @@ export default function GroupedRpBatchControl({disabled=false}){
     if(working.current||disabled)return;
     working.current=true;setRunning(true);setRequestError('');
     try{
-      let stagnant=0;
+      let stagnant=0, resume=true;
       // Process every remaining recording through the same durable worker, without waiting for the cron interval.
       while(mounted.current){
         const latest=await refresh();
-        if((latest?.status==='complete'&&(latest?.backtrack_cursor||0)>=(latest?.cursor||0))||latest?.status==='blocked')break;
+        if((latest?.status==='complete'&&(latest?.backtrack_cursor||0)>=(latest?.cursor||0))||(latest?.status==='blocked'&&!(resume&&resumable(latest))))break;
         if(leased(latest)){await sleep(3000);continue;}
         // An expired synthesis lease will be reconciled by the server, never re-synthesised blindly.
         const before=(latest?.cursor||0)+(latest?.backtrack_cursor||0);
         let result;
-        try{result=await base44.functions.invoke('runGroupedRpBatch',{});}
+        try{result=await base44.functions.invoke('runGroupedRpBatch',resume?{resume:true}:{});}
         catch(e){
+          resume=false;
           const recovered=await refresh();
           if(leased(recovered)||((recovered?.cursor||0)+(recovered?.backtrack_cursor||0))>before||['complete','blocked'].includes(recovered?.status)){await sleep(3000);continue;}
           throw e;
         }
+        resume=false;
         if(result?.data?.error)throw new Error(result.data.error);
         const after=await refresh();
         if(after?.status==='blocked'||(after?.status==='complete'&&(after.backtrack_cursor||0)>=after.cursor))break;
@@ -63,7 +67,7 @@ export default function GroupedRpBatchControl({disabled=false}){
     {job?.reason&&<p className="text-xs text-muted-foreground">{job.reason}</p>}
     {(error||requestError)&&<p role="alert" className="text-xs text-destructive">{error||requestError}</p>}
     <div className="flex flex-wrap gap-2">
-      <button type="button" className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold bg-primary text-primary-foreground disabled:opacity-50" onClick={run} disabled={!loaded||disabled||running||complete||blocked}>{running?<Loader2 className="w-4 h-4 animate-spin"/>:<Play className="w-4 h-4"/>}{running?((job?.backtrack_cursor||0)<done?'Checking previous recordings':'Regenerating remaining recordings'):complete?'Batch complete':'Backtrack and continue RP batch'}</button>
+      <button type="button" className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold bg-primary text-primary-foreground disabled:opacity-50" onClick={run} disabled={!loaded||disabled||running||complete||(blocked&&!resumable(job))}>{running?<Loader2 className="w-4 h-4 animate-spin"/>:<Play className="w-4 h-4"/>}{running?((job?.backtrack_cursor||0)<done?'Checking previous recordings':'Regenerating remaining recordings'):complete?'Batch complete':'Backtrack and continue RP batch'}</button>
       <button type="button" className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs" onClick={()=>refresh().catch(()=>{})}><RefreshCw className="w-3.5 h-3.5"/>Refresh</button>
     </div>
     <p className="text-xs text-muted-foreground">One press checks previously processed recordings for missing RP overrides, then continues the remaining recordings. If you close the page, the background schedule continues from the saved position. Validated recordings replace the reader audio; Conflicting earlier Word Audit marks are reopened on history reload; unrelated marks are retained.</p>

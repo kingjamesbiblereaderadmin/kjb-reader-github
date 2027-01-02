@@ -51,6 +51,9 @@
     },
     "backtrack_fixed": {
       "type": "integer"
+    },
+    "lost_streak": {
+      "type": "integer"
     }
   },
   "required": [
