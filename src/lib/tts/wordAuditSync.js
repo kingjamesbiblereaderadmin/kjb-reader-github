@@ -1,5 +1,5 @@
 import {migrateMarks} from './wordAudit.js';
-import {applyReviewEvent,replayReviewEvents} from './wordAuditEvents.js';
+import {applyReviewEvent,replayReviewEventsAsync} from './wordAuditEvents.js';
 import {withAccountReviewTime} from './auditReviewTime.js';
 import {createReviewUpgrader,WORD_IDENTITY_VERSION} from './wordAuditLegacy.js';
 
@@ -107,7 +107,7 @@ export function createReviewStore({storage,entity,rpEvents=async()=>[],delay=wai
       }
       write(importedKey(id),true);
     }
-    const {marks}=replayReviewEvents([...events,...before,...waiting,...(session.get(id)||[])],createReviewUpgrader(words));
+    const {marks}=await replayReviewEventsAsync([...events,...before,...waiting,...(session.get(id)||[])],createReviewUpgrader(words));
     const synced=new Set(events.map(x=>x.id));
     queue(id,pending(id).filter(e=>!synced.has(e.id)));
     cache(id,marks);
