@@ -24,7 +24,7 @@ export const APPROVED_IPA_RULES = [
   {"word":"chooseth","ipa":"ˈtʃuːzəθ","before":"","after":""},
   {"word":"cleanseth","ipa":"ˈklenzəθ","before":"","after":""},
   {"word":"clotheth","ipa":"ˈkləʊðəθ","before":"","after":""},
-  {"word":"saith","ipa":"ˈseɪəθ","before":"","after":""},
+  {"word":"saith","ipa":"sɛθ","before":"","after":""},
   {"word":"filthiness","ipa":"ˈfɪlθɪnəs","before":"","after":""},
   {"word":"defaming","ipa":"dɪˈfeɪmɪŋ","before":"","after":""},
   {"word":"sheweth","ipa":"ˈʃəʊəθ","before":"","after":""},
