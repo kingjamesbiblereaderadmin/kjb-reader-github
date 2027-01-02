@@ -1,7 +1,13 @@
 // Match recorded words to the printed words, never divide audio time by text length.
 export const wordClockTokens = (text) => [...String(text || '').matchAll(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu)];
 const tokens = text => wordClockTokens(text).map(m=>m[0]);
-const normal = (word) => String(word || '').normalize('NFKD').toLowerCase().replace(/æ/g, 'ae').replace(/[^\p{L}\p{N}]/gu, '');
+const ordinals=Object.fromEntries('first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth sixteenth seventeenth eighteenth nineteenth twentieth'.split(' ').map((w,i)=>[w,String(i+1)+'ordinal']));
+const normal = (word) => {
+  const w=String(word || '').normalize('NFKD').toLowerCase().replace(/æ/g, 'ae').replace(/[^\p{L}\p{N}]/gu, '');
+  const match=w.match(/^(\d+)(st|nd|rd|th)$/);
+  if(match){const n=Number(match[1]),suffix=n%100>=11&&n%100<=13?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th');if(match[2]===suffix)return String(n)+'ordinal';}
+  return ordinals[w]||w;
+};
 
 // Speech recognition may write numbers as digits and join printed words
 // ("round about" -> "roundabout", "ill favoured" -> "ill-favored"). A single
