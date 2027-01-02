@@ -281,7 +281,10 @@ export async function runAuthorizedAuditTrial(req: Request, client: any, actorId
     lastRequest = Date.now();
 
     // Verse tone is mapped by verse reference; a note has no verse of its own.
-    let ssml = buildSsml(speechText(text).text, VOICE, IPA_NAMES, VERSE_REF.test(ref) ? ref : '');
+    // Review synthesis starts from printed words, not automatic name pins or
+    // speech-normalisation respellings. Canonical approved contextual rules
+    // are still applied by buildSsml, followed by saved occurrence overrides.
+    let ssml = buildSsml(text.replace(/[[\]]/g,'').replace(/¶/g,' '), VOICE, {}, VERSE_REF.test(ref) ? ref : '');
     // Legacy word-wide fixes go first, then exact overrides. Each trial
     // keeps every previously approved contextual pronunciation.
     for (const [target, reading] of Object.entries(overrides).sort(([a],[b])=>Number(a.includes('#'))-Number(b.includes('#')))) {
