@@ -250,14 +250,8 @@ export async function runAuthorizedAuditTrial(req: Request, client: any, actorId
       // Publish the very bytes the admin tested. No call to Azure here, and
       // previous library takes remain intact as restore points.
       // The bulk RP worker files on GitHub so it needs no integration credits.
-      let fileUrl = '';
-      if (actorId.startsWith('grouped-rp-batch-')) {
-        fileUrl = await storeOnGithub(db, 'rp-' + ref.split(':')[0], ref.replace(/:/g,'_') + '_' + hash.slice(0,16) + '.mp3', bytes);
-      } else {
-        const file = new File([bytes], 'kjb-audit-'+hash.slice(0,16)+'.mp3', {type:'audio/mpeg'});
-        const upload = await db.integrations.Core.UploadPublicFile({file});
-        fileUrl = upload?.file_url || '';
-      }
+      // All audit recordings use immutable GitHub assets, never Core.UploadPublicFile.
+      const fileUrl = await storeOnGithub(db, 'rp-' + ref.split(':')[0], ref.replace(/:/g,'_') + '_' + hash.slice(0,16) + '.mp3', bytes);
       if (!/^https:\/\//.test(fileUrl)) throw new Error('Audio upload did not return a permanent URL');
       const current = await latestAudit(db,ref);
       if ((current?.hash || '') !== parent) return Response.json({error:'Verse changed during upload. Try IPA again.'},{status:409});
