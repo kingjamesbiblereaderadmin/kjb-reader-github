@@ -86,6 +86,8 @@ export default function BibleNamePronunciationTester() {
   const [readAutoNext,setReadAutoNext]=useState(()=>readView().readAutoNext!==false);
   const [reviewAutoNext,setReviewAutoNext]=useState(()=>readView().reviewAutoNext!==false);
   const [readCursor,setReadCursor]=useState('');
+  const [rpReviewRefs,setRpReviewRefs]=useState(null);
+  const [rpQueueError,setRpQueueError]=useState('');
   const [readRevisit,setReadRevisit]=useState(false);
   const [heard,setHeard]=useState(()=>new Set());
   const [flagged,setFlagged]=useState(()=>new Set());
@@ -241,12 +243,13 @@ export default function BibleNamePronunciationTester() {
   },[sectionMode,units,readBook,readChapter,readFilters.testament]);
   const readOverall=useMemo(()=>auditReviewScopeProgress(readInventory,bookProgress,excludedUnitRefs),[readInventory,bookProgress,excludedUnitRefs]);
   const readScope=useMemo(()=>{
+    if(rpReviewRefs)return units.filter(u=>rpReviewRefs.has(u.ref));
     const scope=readInventory.filter(u=>matchesAuditSection(u.ref,readFilters.section)&&matchesAuditReference(u,readFilters.reference,BIBLE_BOOKS));
     const refs=auditWordSearchRefs(readRows,readTerms,readFilters.exact,new Set(scope.map(u=>u.ref)));
     const categoryRefs=category==='all'?refs:auditReviewRefs(readRows,refs,()=>true);
     return scope.filter(u=>categoryRefs.has(u.ref)&&!excludedUnitRefs.has(u.ref));
-  },[readInventory,readFilters,readRows,readTerms,category,excludedUnitRefs]);
-  const readUnits=useMemo(()=>sectionMode&&ready?filterBookReviewUnits(readScope,readRows,marks,{status:readFilters.status,byUnit:bookProgress.byUnit,terms:readTerms,exact:readFilters.exact}):[],[sectionMode,ready,readScope,readRows,marks,readFilters.status,bookProgress,readTerms,readFilters.exact]);
+  },[readInventory,readFilters,readRows,readTerms,category,excludedUnitRefs,rpReviewRefs,units]);
+  const readUnits=useMemo(()=>sectionMode&&ready?(rpReviewRefs?readScope:filterBookReviewUnits(readScope,readRows,marks,{status:readFilters.status,byUnit:bookProgress.byUnit,terms:readTerms,exact:readFilters.exact})):[],[sectionMode,ready,readScope,readRows,marks,readFilters.status,bookProgress,readTerms,readFilters.exact,rpReviewRefs]);
   const readCurrent=ready?((readRevisit?readScope.find(u=>u.ref===readCursor):null)||selectBookReviewUnit(readScope,readUnits,active?.ref||readCursor)):undefined;
   const readIndex=readUnits.findIndex(u=>u.ref===readCurrent?.ref);
   const readScopeIndex=readScope.findIndex(u=>u.ref===readCurrent?.ref);
@@ -1457,7 +1460,9 @@ export default function BibleNamePronunciationTester() {
           <button type="button" className={button} disabled={!!applying||!!regenActive} onClick={()=>saveBulkReading(null)}>Close batch view</button></div>
           <p className="text-xs text-muted-foreground">Every occurrence is included, even outside filters. The same word in one recording is tried together; each recording needs listening and checked timestamps before publishing.</p></>:<p className="text-xs text-muted-foreground">Enter IPA or a respelling in any word editor and choose Apply Bible-wide. Previous approvals can be reopened without replacing saved audio until the new take is pushed.</p>}
       </div>}
-      <GroupedRpBatchControl disabled={!ready||!!applying||!!regenActive||hastBackgroundActive}/>
+      <GroupedRpBatchControl disabled={!ready||!!applying||!!regenActive||hastBackgroundActive} onReview={async()=>{try{setRpQueueError('');const page=await base44.entities.GroupedRpBatchResult.filter({key:'grouped-rp-20270101-v1',status:'review'},{limit:500});const rows=Array.isArray(page)?page:page.items||[];resetSection(()=>{setRpReviewRefs(new Set(rows.map(r=>r.ref)));setAuditTab('readthrough');setReadBook('all');setReadChapter('all');setReadFilters({...DEFAULT_BOOK_FILTERS,status:'all'});setCategory('all');setExcludedCategories([]);});}catch(e){setRpQueueError(e.message);}}}/>
+      {rpQueueError&&<p role="alert">{rpQueueError}</p>}
+      {rpReviewRefs&&<div className="flex gap-2 items-center"><b>RP — Needs review ({rpReviewRefs.size})</b><button className={button} onClick={()=>resetSection(()=>setRpReviewRefs(null))}>Exit RP review</button></div>}
       <details className="audit-progress-card space-y-2">
         <summary className="font-semibold">Common RP backtrack · {commonRp.totalWords.toLocaleString()} words</summary>
         <p className="text-xs tabular-nums">{commonRp.totalOccurrences.toLocaleString()} occurrences · {commonRp.summary.direct_rp} direct RP/standard UK · {commonRp.summary.existing_uk_reference+commonRp.summary.common_reference} British/common references · {commonRp.summary.derived} derived forms · {commonRp.summary.context_verified} context checked · {commonRp.summary.context} context pending · {commonRp.summary.retain_original} retain original · {commonRp.summary.absent} not in text</p>
