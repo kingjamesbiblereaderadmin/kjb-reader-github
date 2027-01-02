@@ -685,7 +685,7 @@ export default function BibleNamePronunciationTester() {
       };
       const save=trial=>retainTrial(ref,trial);
       try{
-        const trial=await prepareAuditTrial({invoke:payload=>invokeTrial(payload),request:{ref,text:unit.text,...request},cached,validate,save,schedule:manualSchedule,onStage:message=>{update('pending',message);setStage(message);}});
+        const trial=await prepareAuditTrial({invoke:payload=>invokeTrial(payload),request:{ref,text:unit.text,...request},cached,validate,save,schedule:independentPreview?work=>work():manualSchedule,onStage:message=>{update('pending',message);setStage(message);}});
         update(trial.token?'success':'error',trial.token?(corrections.length?'Combined take ready: '+corrections.length+' corrections. Listen before pushing.':'Regenerated take ready. Listen and compare before pushing.'):(trial.timingError||'Audio ready; retry timestamps before pushing.'));
         return trial;
       }catch(e){
@@ -729,7 +729,7 @@ export default function BibleNamePronunciationTester() {
     update('pending',method==='reference'?'Aligning retained audio to printed text…':'Validating your checked timestamps…');
     try{
       const fields=method==='reference'?{wav:await referenceWavForTrial(trial.audio)}:{manualWords,manualDuration,confirmed:true};
-      const response=await manualSchedule(()=>invokeTrial({...trial.request,action:'align-'+method,ref,text:unit.text,audio:trial.audio,token,parent:trial.parent,timing:trial.timing,...fields},!!trial.independent));
+      const response=await (trial.independent?work=>work():manualSchedule)(()=>invokeTrial({...trial.request,action:'align-'+method,ref,text:unit.text,audio:trial.audio,token,parent:trial.parent,timing:trial.timing,...fields},!!trial.independent));
       const data=response.data??response;
       if(data.error)throw new Error(data.error);
       if(data.audio!==trial.audio||data.parent!==trial.parent)throw new Error('Alignment returned a different trial.');
