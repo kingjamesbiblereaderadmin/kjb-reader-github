@@ -21,7 +21,7 @@ jobs:
         env:
           KJB_TRIAL_REQUEST: ${{ inputs.request }}
           KJB_AZURE_SPEECH_KEY: ${{ secrets.KJB_AZURE_SPEECH_KEY }}
-        run: deno run --no-prompt --allow-env=KJB_TRIAL_REQUEST,KJB_AZURE_SPEECH_KEY --allow-net=southeastasia.tts.speech.microsoft.com,southeastasia.stt.speech.microsoft.com --allow-write=audit-worker-result scripts/independent-audit-trial.ts
+        run: deno run --node-modules-dir=auto --no-prompt --allow-env=KJB_TRIAL_REQUEST,KJB_AZURE_SPEECH_KEY --allow-net=southeastasia.tts.speech.microsoft.com,southeastasia.stt.speech.microsoft.com --allow-write=audit-worker-result scripts/independent-audit-trial.ts
       - uses: actions/upload-artifact@v4
         if: always()
         with:

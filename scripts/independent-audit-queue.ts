@@ -1,4 +1,4 @@
-import { createClient } from 'npm:@base44/sdk@0.8.63';
+import { createClient } from 'npm:@base44/sdk@0.8.78';
 import { runAuthorizedAuditTrial } from '../base44/shared/auditTrialCore.ts';
 
 // Manual, serialized queue worker. Never retry a running request automatically.
