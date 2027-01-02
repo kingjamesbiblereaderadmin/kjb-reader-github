@@ -39,6 +39,17 @@ if (requestId === 'storage-roundtrip') {
   }
   Deno.exit(0);
 }
+if (requestId === 'publish-guard-smoke') {
+  let writes=0;
+  const db={entities:{
+    TtsClip:{filter:()=>Promise.resolve([]),create:()=>{writes++;throw Error('Unexpected clip write');}},
+    AudioTiming:{create:()=>{writes++;throw Error('Unexpected timing write');}}
+  }};
+  const response=await runAuthorizedAuditTrial(new Request('https://worker.invalid/trial',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'apply',ref:'GEN:1:1',text:'In the beginning God created the heaven and the earth.',audio:'invalid',token:'invalid'})}),{asServiceRole:db},user.id,key,'');
+  if(response.status!==400||writes!==0)throw Error('Publishing guard failed: '+response.status);
+  console.log('Invalid publishing proof rejected; zero production writes');
+  Deno.exit(0);
+}
 if (requestId === 'storage-smoke') {
   const storageToken=Deno.env.get('AUDIO_RELEASE_TOKEN');
   if(!storageToken || !await githubStoreReady(null,storageToken)) throw Error('GitHub storage write permission not verified');
