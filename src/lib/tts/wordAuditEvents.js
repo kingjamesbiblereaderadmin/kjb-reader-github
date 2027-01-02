@@ -79,3 +79,15 @@ export function replayReviewEvents(events,upgrade=event=>[event]) {
   }
   return {marks,seen};
 }
+
+// Yield between batches so large histories do not lock the browser UI.
+export async function replayReviewEventsAsync(events,upgrade=event=>[event],progress=()=>{}) {
+  let marks={};const seen=new Set();
+  const ordered=[...events.filter(e=>e.action==='import'),...events.filter(e=>e.action!=='import').sort((a,b)=>madeAt(a)-madeAt(b))];
+  for(let i=0;i<ordered.length;i++){
+    const event=ordered[i];
+    if(event.id&&!seen.has(event.id)){seen.add(event.id);for(const current of upgrade(event))marks=applyReviewEvent(marks,current,true);}
+    if(i%100===0){progress(i,ordered.length);await new Promise(resolve=>setTimeout(resolve,0));}
+  }
+  return {marks,seen};
+}
