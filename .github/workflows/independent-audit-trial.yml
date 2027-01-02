@@ -1,0 +1,31 @@
+name: Independent pronunciation worker (isolated trials)
+on:
+  workflow_dispatch:
+    inputs:
+      request:
+        description: 'Non-secret trial JSON; smoke mode uses no Azure credits. Results are workflow artifacts.'
+        required: true
+        default: '{"action":"smoke"}'
+permissions:
+  contents: read
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Run isolated pronunciation trial
+        env:
+          KJB_TRIAL_REQUEST: ${{ inputs.request }}
+          KJB_AZURE_SPEECH_KEY: ${{ secrets.KJB_AZURE_SPEECH_KEY }}
+        run: deno run --no-prompt --allow-env=KJB_TRIAL_REQUEST,KJB_AZURE_SPEECH_KEY --allow-net=southeastasia.tts.speech.microsoft.com,southeastasia.stt.speech.microsoft.com --allow-write=audit-worker-result scripts/independent-audit-trial.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: isolated-audit-trial
+          path: audit-worker-result/
+          if-no-files-found: ignore
+          retention-days: 1
