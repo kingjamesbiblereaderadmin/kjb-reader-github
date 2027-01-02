@@ -21,7 +21,7 @@ export default async function(req: Request): Promise<Response> {
   const db=client.asServiceRole, jobs=db.entities.GroupedRpBatchJob, results=db.entities.GroupedRpBatchResult;
   const body=await req.json().catch(()=>({}));
   let job=rows(await jobs.filter({key:KEY},{limit:1}))[0];
-  const report=()=>({backtrack_cursor:job?.backtrack_cursor||0,backtrack_fixed:job?.backtrack_fixed||0,total:plan.length,cursor:job?.cursor||0,published:job?.published||0,skipped:job?.skipped||0,status:job?.status||'not_started',ref:job?.ref||'',reason:job?.reason||'',complete:job?.status==='complete'});
+  const report=()=>({backtrack_cursor:job?.backtrack_cursor||0,backtrack_fixed:job?.backtrack_fixed||0,total:plan.length,cursor:job?.cursor||0,published:job?.published||0,skipped:job?.skipped||0,status:job?.status||'not_started',ref:job?.ref||'',reason:job?.reason||'',complete:job?.status==='complete'&&job?.skipped===0});
   // The Word Audit needs to know which reviewed words each published take
   // covers. The plan itself is far too large to hand a browser, so the audit
   // asks for just those targets in one read-only call.
@@ -227,8 +227,8 @@ export default async function(req: Request): Promise<Response> {
       await finish('published','Awaiting listening review; no Word Audit mark changed.',applied.data.hash,applied.data.url);
       await sleep(1200);
     }
-    const finished=job.cursor===plan.length&&!(await unretried()).length;
-    await update({status:finished?'complete':job.status,ref:'',lease:''});
+    const exhausted=job.cursor===plan.length&&!(await unretried()).length;
+    await update({status:exhausted?(job.skipped===0?'complete':'blocked'):job.status,reason:exhausted&&job.skipped>0?'Outstanding recordings require reference alignment or listening review; retained paid trials preserved.':'',ref:'',lease:''});
     return Response.json(report());
   }catch(e){console.warn('Grouped RP batch stopped',String((e as Error).message).slice(0,180));return Response.json({...report(),error:String((e as Error).message).slice(0,240)},{status:500});}
   finally{inFlight=false;}
