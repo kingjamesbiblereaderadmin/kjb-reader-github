@@ -1,0 +1,87 @@
+{
+  "name": "IndependentAuditRequest",
+  "type": "object",
+  "properties": {
+    "owner_id": {
+      "type": "string",
+      "maxLength": 100
+    },
+    "request_id": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "queued",
+        "running",
+        "finished",
+        "failed"
+      ]
+    },
+    "request_json": {
+      "type": "string",
+      "maxLength": 4000000
+    },
+    "result_json": {
+      "type": "string",
+      "maxLength": 4000000
+    }
+  },
+  "required": [
+    "owner_id",
+    "request_id",
+    "status",
+    "request_json"
+  ],
+  "rls": {
+    "create": {
+      "$and": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.owner_id": "{{user.id}}"
+        }
+      ]
+    },
+    "read": {
+      "$and": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.owner_id": "{{user.id}}"
+        }
+      ]
+    },
+    "update": {
+      "$and": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.owner_id": "{{user.id}}"
+        }
+      ]
+    },
+    "delete": {
+      "$and": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "data.owner_id": "{{user.id}}"
+        }
+      ]
+    }
+  }
+}
