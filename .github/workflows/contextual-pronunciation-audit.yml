@@ -6,6 +6,9 @@ on:
       - '.github/workflows/contextual-pronunciation-audit.yml'
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   evidence:
     runs-on: ubuntu-latest

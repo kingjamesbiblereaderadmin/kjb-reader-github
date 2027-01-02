@@ -13,6 +13,9 @@ on:
       - 'reports/pronunciation-audit/ryan-dragon-hd-backtrack.json'
       - 'reports/pronunciation-audit/reset-chat-approvals-*.json'
       - 'reports/pronunciation-audit/listener-retest-*.json'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-latest

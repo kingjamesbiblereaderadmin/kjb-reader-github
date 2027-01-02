@@ -1,8 +1,5 @@
 name: PCE AI contextual classification
 on:
-  push:
-    paths:
-      - '.github/workflows/contextual-ai-classification.yml'
   workflow_dispatch:
     inputs:
       resume_run:
@@ -12,6 +9,9 @@ on:
 permissions:
   contents: read
   actions: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   classify:
     runs-on: ubuntu-latest
