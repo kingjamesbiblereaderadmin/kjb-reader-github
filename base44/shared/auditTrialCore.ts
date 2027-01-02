@@ -313,7 +313,15 @@ export async function runAuthorizedAuditTrial(req: Request, client: any, actorId
       if(pattern){
         const re=new RegExp('\\b('+pattern+')\\b','gi');
         ssml=ssml.replace(/<(phoneme|sub)\b[^>]*>[^<]*<\/\1>|<[^>]+>|[^<]+/g,part=>{
-          if(/^<(phoneme|sub)\b/.test(part)){const inner=part.replace(/<[^>]+>/g,'');return new RegExp('^(?:'+pattern+')
+          if(/^<(phoneme|sub)\b/.test(part)){
+            const inner=part.replace(/<[^>]+>/g,'');
+            return new RegExp('^(?:'+pattern+')$','i').test(inner)?'<break time="300ms"/>'+part+'<break time="300ms"/>':part;
+          }
+          return part.startsWith('<')?part:part.replace(re,'<break time="300ms"/>$1<break time="300ms"/>');
+        });
+      }
+    }
+    if(rpDistinctRecovery===true&&actorId.startsWith('grouped-rp-batch-')){
       ssml=ssml.replace(/<(phoneme|sub)\b[^>]*>[^<]*<\/\1>|<[^>]+>|[^<]+/g,part=>part.startsWith('<')?part:part.replace(/\b(O|Ah|See|Well|in|of|that|thou|wild|ass|as)\b/gi,'<break time="180ms"/>$1<break time="180ms"/>'));
     }
     if(rpSlowRecovery===true&&actorId.startsWith('grouped-rp-batch-')){
