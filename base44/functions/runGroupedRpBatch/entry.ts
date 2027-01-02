@@ -31,7 +31,7 @@ export default async function(req: Request): Promise<Response> {
   inFlight=true;
   try{
     if(!job)job=await jobs.create({key:KEY,cursor:0,published:0,skipped:0,status:'ready'});
-    if(job.status==='blocked'&&!mayProceed(job,body.resume)&&!(body.resume===true&&job.cursor===plan.length&&job.skipped>0&&job.reason?.startsWith('Outstanding recordings require')))return Response.json(report());
+    if(job.status==='blocked'&&!(body.reviewRef&&admin?.role==='admin')&&!mayProceed(job,body.resume)&&!(body.resume===true&&job.cursor===plan.length&&job.skipped>0&&job.reason?.startsWith('Outstanding recordings require')))return Response.json(report());
     if(job.lease&&Date.parse(job.lease)>Date.now())return Response.json({...report(),busy:true});
     const update=async(data:any)=>{await jobs.update(job.id,data);job={...job,...data};};
     // Conditional single-record claim: browser and scheduled workers cannot both acquire the same cursor.
@@ -80,6 +80,28 @@ export default async function(req: Request): Promise<Response> {
       if(!response.ok)throw new Error('Could not retrieve retained trial: '+response.status);
       return await response.json();
     };
+    if(body.reviewRef&&admin?.role==='admin'){
+      try{
+        if(job.cursor!==plan.length)throw Error('Finish the forward batch first.');
+        const item=plan.find((p:any)=>p.ref===body.reviewRef);
+        const row=rows(await results.filter({key:KEY,ref:body.reviewRef,status:'review'},{limit:1}))[0];
+        if(!item||!row?.trial_uri)throw Error('No retained trial for this reference.');
+        const saved=await loadTrial(row.trial_uri), t=saved.trial;
+        const corrections=rpCorrections(item.targets);
+        const request={ref:item.ref,text:item.text,...(corrections.length?{corrections}:{regenerate:true})};
+        if(saved.request.ref!==item.ref||saved.request.text!==item.text||JSON.stringify(saved.request.corrections||[])!==JSON.stringify(corrections))throw Error('Retained trial differs from current plan.');
+        if(body.reviewAction==='load')return Response.json({ref:item.ref,text:clean(item.text),audio:t.audio,reason:row.reason});
+        if(body.reviewAction!=='manual'||body.confirmed!==true)throw Error('Explicit listening confirmation required.');
+        const aligned=await invoke({...request,action:'align-manual',audio:t.audio,token:t.pendingToken||t.alignmentToken||t.token,timing:t.timing,parent:t.parent,manualWords:body.words,manualDuration:body.duration,confirmed:true});
+        if(aligned.status!==200||!aligned.data.token||!buildWordClock(clean(item.text),aligned.data.timing))throw Error(aligned.data.error||'Invalid alignment');
+        const m=aligned.data;
+        const applied=await invoke({...request,action:'apply',audio:m.audio,timing:m.timing,token:m.token,parent:m.parent});
+        if(applied.status!==200||applied.data.ref!==item.ref||!applied.data.hash||!applied.data.url)throw Error(applied.data.error||'Publication failed');
+        await results.update(row.id,{status:'published',reason:'Manually aligned and listening confirmed.',recording_hash:applied.data.hash,url:applied.data.url,trial_uri:''});
+        await update({published:job.published+1,skipped:job.skipped-1,status:job.skipped===1?'complete':'blocked',reason:job.skipped===1?'':'Outstanding recordings require reference alignment or listening review; retained paid trials preserved.'});
+        return Response.json(report());
+      }finally{await update({lease:'',ref:''});}
+    }
     let held:any=null;
     const keepTrial=async()=>{if(held&&!job.pending)await update({pending:await saveTrial(held)});};
     const finish=async(status:string,reason:string,hash='',url='')=>{
