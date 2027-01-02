@@ -138,7 +138,7 @@ export default async function(req: Request): Promise<Response> {
       if((job.backtrack_cursor||0)<job.cursor){await update({lease:''});return Response.json(report());}
     }
     // Reuse signed audio before spending another synthesis request.
-    const marker='[recovery-v12] ';
+    const marker='[recovery-v13] ';
     if(job.cursor===plan.length&&job.skipped>0&&body.resume===true&&['blocked','complete'].includes(job.status))await update({status:'ready',reason:''});
     const unretried=async()=>rows(await results.filter({key:KEY,status:'review'},{sort:'created_date',limit:500})).filter((r:any)=>!String(r.reason||'').startsWith(marker));
     for(const row of (job.cursor===plan.length?await unretried():[]).slice(0,2)){
@@ -171,12 +171,12 @@ export default async function(req: Request): Promise<Response> {
       };
       let m=await measure(saved?.trial);
       if(m==='limited')break;
-      if(!m&&saved?.trial?.audio){await note(diagnostic+'; retained trial preserved; no further synthesis.');continue;}
-      if(!m){await note(diagnostic+'; no new synthesis.');continue;}
+      if(!m&&saved?.trial?.audio&&!['EXO:15:17','EXO:16:29','DEU:1:33','1SA:10:5','2SA:3:13','2SA:6:22'].includes(item.ref)){await note(diagnostic+'; retained trial preserved; no further synthesis.');continue;}
+      if(!m&&!saved?.trial?.audio){await note(diagnostic+'; no new synthesis.');continue;}
       if(!m){
         if(!await storageReady())return Response.json(report());
         await note('Fresh take started; previous trial: '+(row.trial_uri||'none')+'; do not automatically repeat if interrupted.');
-        const trial=await invoke({...request,action:'synthesize',rpRecovery:true});
+        const trial=await invoke({...request,action:'synthesize',rpRecovery:true,rpSlowRecovery:true});
         if(trial.status===429){await results.update(row.id,{reason:row.reason||''});break;}
         if(trial.status!==200||!trial.data.audio||!trial.data.pendingToken){await note(trial.data.error||'Fresh synthesis failed');continue;}
         await results.update(row.id,{trial_uri:await saveTrial({request,trial:trial.data})});
