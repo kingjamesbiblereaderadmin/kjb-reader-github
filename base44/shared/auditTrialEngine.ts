@@ -258,6 +258,11 @@ export async function runAuthorizedAuditTrial(req: Request, client: any, actorId
         const spoken=root(speechText(spelling).text);
         // The verse normaliser can join capitalised compound names even
         // when the lowercase standalone spelling is retained.
+        // Contextual speech normalization turns the infinitive into re-cord.
+        if(spelling==='record' && printedCount(text,'re-cord')===0 && expected===1){
+          const candidate=overrideWord(ssml,'re-cord',String(reading),index,spelling);
+          if(candidate.hits===expected)result=candidate;
+        }
         const joined=spelling.replace(/-/g,'');
         if (joined!==spelling && printedCount(text,joined)===0) {
           const candidate=overrideWord(ssml,joined,String(reading),index,spelling);
@@ -275,6 +280,10 @@ export async function runAuthorizedAuditTrial(req: Request, client: any, actorId
     }
     // Give Dragon HD an explicit clause boundary for the reported repeated ending.
     // No spoken words or saved IPA are changed.
+    if(['2KI:5:18','2KI:2:16','1KI:18:36','2SA:15:2','JDG:19:9','DEU:7:1'].includes(ref)){
+      // Separate clauses without changing any printed words or IPA.
+      ssml=ssml.replace(/([;:])(?= )/g,'$1<break time="300ms"/>');
+    }
     if(ref==='JDG:11:35')ssml=ssml.replace('trouble me: for I have opened','trouble me: <break time="350ms"/>for I have opened');
     const started=Date.now();
     console.info('Audit synthesis started',ref);

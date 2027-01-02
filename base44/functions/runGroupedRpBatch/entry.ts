@@ -111,11 +111,13 @@ export default async function(req: Request): Promise<Response> {
     }
     // Each review item gets one fresh take. The marker is saved before synthesis,
     // so a lost response can never cause a second paid retry.
-    const unretried=async()=>rows(await results.filter({key:KEY,status:'review'},{sort:'created_date',limit:500})).filter((r:any)=>!String(r.reason||'').startsWith(RETRY));
+    const repairRefs=new Set(['2KI:5:18','2KI:2:16','1KI:18:36','2SA:17:21','2SA:15:2','2SA:6:22','2SA:3:13','1SA:10:5','JDG:19:9','JDG:18:10','DEU:31:28','DEU:30:19','DEU:7:1','DEU:1:33','NUM:10:31','NUM:6:21','EXO:28:15','EXO:27:4','EXO:16:29','EXO:15:17']);
+    const repairMarker='[repair-v2] ';
+    const unretried=async()=>rows(await results.filter({key:KEY,status:'review'},{sort:'created_date',limit:500})).filter((r:any)=>(!String(r.reason||'').startsWith(RETRY)&&!String(r.reason||'').startsWith(repairMarker))||(repairRefs.has(r.ref)&&String(r.reason||'').startsWith(RETRY)));
     for(const row of (await unretried()).slice(0,2)){
       const item=plan.find((p:any)=>p.ref===row.ref);
       if(!item||Date.now()>=deadline)break;
-      const note=(msg:string)=>results.update(row.id,{reason:(RETRY+msg+' | Earlier: '+(row.reason||'')).slice(0,1000)});
+      const note=(msg:string)=>results.update(row.id,{reason:((repairRefs.has(row.ref)?repairMarker:RETRY)+msg+' | Earlier: '+(row.reason||'')).slice(0,1000)});
       await update({lease:new Date(Date.now()+330000).toISOString()});
       const [bookCode,chapter,verse]=item.ref.split(':');
       const edits=rows(await db.entities.BibleTextOverride.filter({book:BOOK_ORDER[BOOK_CODES.indexOf(bookCode)],chapter:Number(chapter),verse:verse==='sub'?0:Number(verse)},{limit:10}));
