@@ -30,7 +30,7 @@ export default async function(req: Request): Promise<Response> {
   inFlight=true;
   try{
     if(!job)job=await jobs.create({key:KEY,cursor:0,published:0,skipped:0,status:'ready'});
-    if(job.status==='blocked'||(job.status==='complete'&&(job.backtrack_cursor||0)>=job.cursor))return Response.json(report());
+    if(job.status==='blocked')return Response.json(report());
     if(job.lease&&Date.parse(job.lease)>Date.now())return Response.json({...report(),busy:true});
     const update=async(data:any)=>{await jobs.update(job.id,data);job={...job,...data};};
     // Conditional single-record claim: browser and scheduled workers cannot both acquire the same cursor.
@@ -109,32 +109,46 @@ export default async function(req: Request): Promise<Response> {
       }
       if((job.backtrack_cursor||0)<job.cursor){await update({lease:''});return Response.json(report());}
     }
-    // Each review item gets one fresh take. The marker is saved before synthesis,
-    // so a lost response can never cause a second paid retry.
-    const repairRefs=new Set(['2KI:5:18','2KI:2:16','1KI:18:36','2SA:17:21','2SA:15:2','2SA:6:22','2SA:3:13','1SA:10:5','JDG:19:9','JDG:18:10','DEU:31:28','DEU:30:19','DEU:7:1','DEU:1:33','NUM:10:31','NUM:6:21','EXO:28:15','EXO:27:4','EXO:16:29','EXO:15:17']);
-    const repairMarker='[repair-v2] ';
-    const unretried=async()=>rows(await results.filter({key:KEY,status:'review'},{sort:'created_date',limit:500})).filter((r:any)=>(!String(r.reason||'').startsWith(RETRY)&&!String(r.reason||'').startsWith(repairMarker))||(repairRefs.has(r.ref)&&String(r.reason||'').startsWith(RETRY)));
+    // Reuse signed audio before spending another synthesis request.
+    const marker='[recovery-v3] ';
+    const unretried=async()=>rows(await results.filter({key:KEY,status:'review'},{sort:'created_date',limit:500})).filter((r:any)=>!String(r.reason||'').startsWith(marker));
     for(const row of (await unretried()).slice(0,2)){
       const item=plan.find((p:any)=>p.ref===row.ref);
       if(!item||Date.now()>=deadline)break;
-      const note=(msg:string)=>results.update(row.id,{reason:((repairRefs.has(row.ref)?repairMarker:RETRY)+msg+' | Earlier: '+(row.reason||'')).slice(0,1000)});
+      const note=(msg:string)=>results.update(row.id,{reason:(marker+msg+' | Earlier: '+(row.reason||'')).slice(0,1000)});
       await update({lease:new Date(Date.now()+330000).toISOString()});
       const [bookCode,chapter,verse]=item.ref.split(':');
       const edits=rows(await db.entities.BibleTextOverride.filter({book:BOOK_ORDER[BOOK_CODES.indexOf(bookCode)],chapter:Number(chapter),verse:verse==='sub'?0:Number(verse)},{limit:10}));
-      if(edits.some((e:any)=>e.text!==item.text)){await note('Printed text override differs from the reviewed source.');continue;}
-      await note('Fresh take started.');
+      if(edits.some((e:any)=>e.text!==item.text)){await note('Printed text override differs.');continue;}
       const corrections=rpCorrections(item.targets);
       const request={ref:item.ref,text:item.text,...(corrections.length?{corrections}:{regenerate:true})};
-      const trial=await invoke({...request,action:'synthesize'});
-      if(trial.status===429){await results.update(row.id,{reason:row.reason||''});break;}
-      if(trial.status!==200||!trial.data.audio||!trial.data.pendingToken){await note(trial.data.error||'Synthesis failed: '+trial.status);continue;}
-      const measured=await invoke({...request,action:'measure',audio:trial.data.audio,token:trial.data.pendingToken,parent:trial.data.parent});
+      let saved:any=null;
+      if(row.trial_uri){
+        try{saved=await loadTrial(row.trial_uri);}catch{await note('Retained trial unavailable; manual recovery required.');continue;}
+        if(saved.request?.ref!==request.ref||saved.request?.text!==request.text||JSON.stringify(saved.request.corrections||[])!==JSON.stringify(corrections)){await note('Retained trial does not match current RP plan.');continue;}
+      }
+      const repeated=/repeated phrase/i.test(row.reason||'');
+      if(!saved||repeated){
+        if(!saved && /Fresh take started|response lost/i.test(row.reason||'') && row.ref!=='JDG:18:10'){await note('Interrupted synthesis requires manual reconciliation.');continue;}
+        await note('Fresh take started; do not automatically repeat if interrupted.');
+        const trial=await invoke({...request,action:'synthesize'});
+        if(trial.status===429){await results.update(row.id,{reason:row.reason||''});break;}
+        if(trial.status!==200||!trial.data.audio||!trial.data.pendingToken){await note(trial.data.error||'Synthesis failed');continue;}
+        saved={request,trial:trial.data};
+        await results.update(row.id,{trial_uri:await saveTrial(saved)});
+      }else await note('Remeasuring retained audio.');
+      const t=saved.trial;
+      const pending=t.pendingToken||t.alignmentToken;
+      if(!t.audio||!pending){await note('No signed retained audio; manual recovery required.');continue;}
+      const measured=await invoke({...request,action:'measure',audio:t.audio,token:pending,parent:t.parent});
       if(measured.status!==200||!measured.data.token){await note(measured.data.timingError||measured.data.error||'Timestamp measurement failed');continue;}
-      const t=measured.data;
-      if(!buildWordClock(clean(item.text),t.timing)){await note('Still does not match. Recognised: '+(t.timing?.words||[]).map((w:any)=>w.text).join(' '));continue;}
-      const applied=await invoke({...request,action:'apply',audio:t.audio,timing:t.timing,token:t.token,parent:t.parent});
+      const m=measured.data;
+      if(m.audio!==t.audio||m.parent!==t.parent)throw Error('Recovery measurement changed audio');
+      await results.update(row.id,{trial_uri:await saveTrial({request,trial:m})});
+      if(!buildWordClock(clean(item.text),m.timing)){await note('Needs listening or reference alignment. Recognised: '+(m.timing?.words||[]).map((w:any)=>w.text).join(' '));continue;}
+      const applied=await invoke({...request,action:'apply',audio:m.audio,timing:m.timing,token:m.token,parent:m.parent});
       if(applied.status!==200||applied.data.ref!==item.ref||!applied.data.hash||!applied.data.url){await note(applied.data.error||'Publication failed');continue;}
-      await results.update(row.id,{status:'published',reason:'Published on a fresh take. Awaiting listening review; no Word Audit mark changed.',recording_hash:applied.data.hash,url:applied.data.url,trial_uri:''});
+      await results.update(row.id,{status:'published',reason:'Recovered and validated. Awaiting listening review; no Word Audit mark changed.',recording_hash:applied.data.hash,url:applied.data.url,trial_uri:''});
       await update({published:job.published+1,skipped:job.skipped-1});
       await sleep(1200);
     }
