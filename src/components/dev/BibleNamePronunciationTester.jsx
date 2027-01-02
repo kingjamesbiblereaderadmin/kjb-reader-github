@@ -254,7 +254,7 @@ export default function BibleNamePronunciationTester() {
     const categoryRefs=category==='all'?refs:auditReviewRefs(readRows,refs,()=>true);
     return scope.filter(u=>categoryRefs.has(u.ref)&&!excludedUnitRefs.has(u.ref));
   },[readInventory,readFilters,readRows,readTerms,category,excludedUnitRefs,rpReviewRefs,units]);
-  const readUnits=useMemo(()=>sectionMode&&ready?(rpReviewRefs?readScope:filterBookReviewUnits(readScope,readRows,marks,{status:readFilters.status,byUnit:bookProgress.byUnit,terms:readTerms,exact:readFilters.exact})):[],[sectionMode,ready,readScope,readRows,marks,readFilters.status,bookProgress,readTerms,readFilters.exact,rpReviewRefs]);
+  const readUnits=useMemo(()=>sectionMode&&ready?(rpReviewRefs?readScope.filter(u=>unitReviewProgress(u,marks).remaining!==0):filterBookReviewUnits(readScope,readRows,marks,{status:readFilters.status,byUnit:bookProgress.byUnit,terms:readTerms,exact:readFilters.exact})):[],[sectionMode,ready,readScope,readRows,marks,readFilters.status,bookProgress,readTerms,readFilters.exact,rpReviewRefs]);
   const readCurrent=ready?((readRevisit?readScope.find(u=>u.ref===readCursor):null)||selectBookReviewUnit(readScope,readUnits,active?.ref||readCursor)):undefined;
   const readIndex=readUnits.findIndex(u=>u.ref===readCurrent?.ref);
   const readScopeIndex=readScope.findIndex(u=>u.ref===readCurrent?.ref);
