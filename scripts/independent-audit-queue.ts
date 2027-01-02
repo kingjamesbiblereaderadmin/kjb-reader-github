@@ -12,6 +12,18 @@ const queue = client.entities.IndependentAuditRequest;
 const rows = (page:any) => Array.isArray(page) ? page : page?.items || [];
 const requestId = Deno.env.get('KJB_QUEUE_REQUEST_ID');
 if (!requestId || !/^[a-zA-Z0-9-]{1,64}$/.test(requestId)) throw new Error('Explicit request ID required');
+if (requestId === 'smoke') {
+  const id = crypto.randomUUID();
+  const row = await queue.create({owner_id:user.id,request_id:id,status:'queued',request_json:JSON.stringify({action:'smoke'})});
+  const found = rows(await queue.filter({owner_id:user.id,request_id:id}));
+  if (found.length !== 1 || found[0].id !== row.id) throw new Error('Queue readback failed');
+  await queue.update(row.id,{status:'running'});
+  await queue.update(row.id,{status:'finished',result_json:JSON.stringify({status:200,result:{smoke:true}})});
+  const done = rows(await queue.filter({owner_id:user.id,request_id:id}));
+  if (done.length !== 1 || done[0].status !== 'finished' || JSON.parse(done[0].result_json).result.smoke !== true) throw new Error('Queue result readback failed');
+  console.log('Queue create, claim, finish and readback passed; no synthesis');
+  Deno.exit(0);
+}
 const matches = rows(await queue.filter({owner_id:user.id,request_id:requestId}));
 if (matches.length !== 1 || matches[0].status !== 'queued') throw new Error('Request missing, duplicated or already claimed; no synthesis started');
 const row = matches[0];
