@@ -68,7 +68,7 @@ const duplicateError=(phrase:string)=>Response.json({error:'The recognised words
 export async function runAuthorizedAuditTrial(req: Request, client: any, actorId: string) {
   const user = {id: actorId};
   try {
-    let {ref, text, word = '', ipa = '', respell = '', directRespell = '', original = false, regenerate = false, corrections, action = 'try', audio, timing, token, wav, manualWords, manualDuration, confirmed = false, parent = '', occurrence: requestedOccurrence} = await req.json().catch(()=>({}));
+    let {ref, text, word = '', ipa = '', respell = '', directRespell = '', original = false, regenerate = false, corrections, action = 'try', audio, timing, token, wav, manualWords, manualDuration, confirmed = false, parent = '', rpRecovery = false, occurrence: requestedOccurrence} = await req.json().catch(()=>({}));
     const combined=corrections!==undefined;
     if (combined&&(!Array.isArray(corrections)||corrections.length<1||corrections.length>40))return Response.json({error:'Choose between 1 and 40 individual word corrections.'},{status:400});
     if (typeof ref !== 'string' || !AUDIT_REF.test(ref) || typeof text !== 'string' || !text.trim() || text.length > 1000
@@ -293,6 +293,10 @@ export async function runAuthorizedAuditTrial(req: Request, client: any, actorId
       ssml=ssml.replace(/([;:])(?= )/g,'$1<break time="300ms"/>');
     }
     if(ref==='JDG:11:35')ssml=ssml.replace('trouble me: for I have opened','trouble me: <break time="350ms"/>for I have opened');
+    // Recovery only: add clause boundaries in text nodes, never inside IPA or XML attributes.
+    if(rpRecovery===true&&actorId.startsWith('grouped-rp-batch-')){
+      ssml=ssml.replace(/<(phoneme|sub)\b[^>]*>[^<]*<\/\1>|<[^>]+>|[^<]+/g,part=>part.startsWith('<')?part:part.replace(/([,;:])(?=\s)/g,'$1<break time="220ms"/>'));
+    }
     const started=Date.now();
     console.info('Audit synthesis started',ref);
     const response = await fetch('https://southeastasia.tts.speech.microsoft.com/cognitiveservices/v1', {
