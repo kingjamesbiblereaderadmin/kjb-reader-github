@@ -1167,6 +1167,7 @@ export default function BibleNamePronunciationTester() {
     const rpDraft=commonRpDraft(rpEntry,occurrenceKey(verse),!!prior||!!override||originalApproved);
     const canonicalIpa=approvedIpaFor(row.word,printedText(verse.text).slice(0,verse.start),printedText(verse.text).slice(verse.end));
     const approvedTarget=canonicalIpa||(row.word==='neither'?'ˈniːðə':row.word==='either'?'ˈiːðə':row.word==='bowing'?'ˈbaʊɪŋ':row.word==='refuse'?(['1SA:15:9','LAM:3:45','AMO:8:6'].includes(verse.ref)?'ˈrɛfjuːs':'rɪˈfjuːz'):'');
+    const heteronymChoices=Array.from(new Set([...(row.word==='refuse'?['rɪˈfjuːz','ˈrɛfjuːs']:[]),...Object.values(rpEntry?.targets||{}),approvedTarget,rpTarget].filter(v=>typeof v==='string'&&v&&validCopyIpa(v))));
     const savedIpa=savedReading.startsWith('direct:')||savedReading==='original:'?'':savedReading;
     const ipa=drafts[draftKey]??(savedIpa||approvedTarget||(rpEntry?.kind==='context_verified'?rpDraft:reviewIpa)||rpDraft);
     const respellValue=respells[draftKey]??(savedReading.startsWith('direct:')?savedReading.slice(7):'');
@@ -1238,6 +1239,12 @@ export default function BibleNamePronunciationTester() {
         {rpEntry.source&&<a href={rpEntry.source} target="_blank" rel="noreferrer" className="underline">Dictionary reference</a>}
         {rpTarget&&<button type="button" className={button+' ml-2'} disabled={locked||!ready||!!applying||!!regenActive} onClick={()=>{if(rejectPendingEdit(verse.ref))return;chooseMode(draftKey,'ipa');setDrafts(old=>({...old,[draftKey]:rpTarget}));}}>Use reference in IPA draft</button>}
       </details>}
+      {heteronymChoices.length>1&&<label className="flex flex-wrap items-center gap-2 text-xs font-semibold">Heteronym reading
+        <select className="border rounded px-2 py-1" value={heteronymChoices.includes(ipa)?ipa:''} disabled={locked||!ready||!!applying||!!regenActive} onChange={e=>{const value=e.target.value;if(!value||rejectPendingEdit(verse.ref))return;chooseMode(draftKey,'ipa');setDrafts(old=>({...old,[draftKey]:value}));}}>
+          <option value="">Choose pronunciation</option>
+          {heteronymChoices.map(value=><option key={value} value={value}>{row.word==='refuse'?(value==='rɪˈfjuːz'?'Verb — reject: ':value==='ˈrɛfjuːs'?'Noun — rubbish: ':''):''}/{value}/</option>)}
+        </select>
+      </label>}
       <div className="audit-recorded-reading" aria-label={'Saved reader pronunciation of '+name}>
         <span className="text-xs font-semibold">Reader recording</span>
         <span className={'audit-recorded-method audit-recorded-'+recorded.kind.toLowerCase()}>{recorded.kind==='Unknown'&&recordingPhase==='loading'?'Checking…':recorded.kind}</span>
