@@ -56,9 +56,10 @@ if (requestId === 'storage-smoke') {
   console.log('GitHub audio repository push permission verified; no assets written');
   Deno.exit(0);
 }
-if (requestId === 'audio-smoke') {
+if (requestId === 'audio-smoke' || requestId === 'publish-success-smoke') {
   const payload={action:'synthesize',ref:'GEN:1:1',text:'In the beginning God created the heaven and the earth.',regenerate:true};
-  const db={entities:{TtsClip:{filter:(query:any,options:any={})=>client.entities.TtsClip.filter(query,options.sort||'-created_date',options.limit||1)}}};
+  const writes:string[]=[];
+  const db={entities:{TtsClip:{filter:(query:any,options:any={})=>client.entities.TtsClip.filter(query,options.sort||'-created_date',options.limit||1),create:async()=>{writes.push('clip');return {}; }},AudioTiming:{create:async()=>{writes.push('timing');return {};}}}};
   const invoke=(body:any)=>runAuthorizedAuditTrial(new Request('https://worker.invalid/trial',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}),{asServiceRole:db},user.id,key);
   const response=await invoke(payload);
   const trial=await response.json();
@@ -68,6 +69,11 @@ if (requestId === 'audio-smoke') {
   const result=await measured.json();
   if(!measured.ok||!result.token||!result.timing) throw Error('Measurement test failed: '+measured.status+' '+String(result.error||result.timingError||'missing timing').slice(0,200));
   console.log('Timestamp measurement passed; no production changes');
+  if(requestId==='publish-success-smoke'){
+    const response=await runAuthorizedAuditTrial(new Request('https://worker.invalid/trial',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...payload,action:'apply',audio:trial.audio,token:result.token,parent:trial.parent,timing:result.timing})}),{asServiceRole:db},user.id,key,undefined,async()=>{writes.push('storage');return 'https://worker.invalid/diagnostic.mp3';});
+    if(!response.ok||writes.join(',')!=='storage,timing,clip')throw Error('Simulated publishing failed: '+response.status+' '+writes.join(','));
+    console.log('Successful publishing simulation passed; storage, timing, clip order verified; no production writes');
+  }
   Deno.exit(0);
 }
 if (requestId === 'smoke') {
